@@ -16,6 +16,8 @@ oa_add_module(oa_ui
     game_core_session.cpp
     gwindow.cpp
     # The help window (helpwin.cpp).
+    # A film's HD pictures.
+    hd_film.cpp
     help_wnd.cpp
     list_box.cpp
     # The remake's own settings (options.cfg).

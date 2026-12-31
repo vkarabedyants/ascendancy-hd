@@ -35,6 +35,9 @@ Flic::Flic(UiServices& services, std::string_view file)
   flc_ = std::make_unique<FlcFile>(services.files.load(file), file);
   x_ = (kScreenWidth - flc_->header().width) / 2;
   y_ = (kScreenHeight - flc_->header().height) / 2;
+  if (services.gsystem.screen().hd_canvas() != nullptr) {
+    hd_film_ = HdFilm::open(file);
+  }
 }
 
 void Flic::preload() {
@@ -93,12 +96,20 @@ std::optional<bool> Flic::play_frame() {
   }
   const auto colors = [&](int index, std::uint8_t r, std::uint8_t g, std::uint8_t b) {
     gs.set_dac(index, r >> 2, g >> 2, b >> 2);
+    const std::size_t at = static_cast<std::size_t>(index) * 3;
+    target_.dac.at(at) = static_cast<std::uint8_t>(r >> 2);
+    target_.dac.at(at + 1) = static_cast<std::uint8_t>(g >> 2);
+    target_.dac.at(at + 2) = static_cast<std::uint8_t>(b >> 2);
   };
   // Flic_decode_color256 0x2938c resets the palette fade before its entries.
   const FlcFrameChunks chunks =
       flc_->decode_frame(frame_, gs.screen(), x_, y_, colors, script_.palette_start, script_.palette_count);
   if (chunks.color256) {
     palette_step_ = 0;
+  }
+  if (HdCanvas* hd = gs.screen().hd_canvas(); hd != nullptr && hd_film_) {
+    hd_film_->draw(*hd, frame_);
+    hd->set_film_target(target_, script_.palette_start);
   }
   if (chunks.brun) {
     // Flic_decode_brun 0x29474: the frame's palette becomes the fade target.
@@ -138,6 +149,14 @@ void Flic::run_script_events() {
         gs.set_palette_entries(script_.palette_start, script_.palette_count, font_palette_);
         gs.set_dac_range(script_.palette_start, script_.palette_count);
         font_->draw_wrapped(gs.screen(), s.dx, s.dy, s.text, kFontWipe, kDefault, kDefault, 0);
+        if (HdCanvas* hd = gs.screen().hd_canvas(); hd != nullptr && hd_film_) {
+          const std::size_t first = static_cast<std::size_t>(script_.palette_start) * 3;
+          for (std::size_t i = 0; i < font_palette_.size() && first + i < target_.dac.size(); ++i) {
+            target_.dac[first + i] = font_palette_[i];
+          }
+          HdFilm::draw_text(*hd, font_->font(), s.text, script_.title_x0 + s.dx, script_.title_y0 + s.dy);
+          hd->set_film_target(target_, script_.palette_start);
+        }
         fade_mode_ = 1;
         break;
       }

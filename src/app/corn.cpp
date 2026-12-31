@@ -222,10 +222,10 @@ class Host final : public DisplayControl {
     const InputState& s = input_.state();
     draw_pointer(frame_, s.x, s.y);
     palette_ = Palette::from_vga(gs.dac());
-    // A film is shown from the 8-bit screen, its frames' palettes changing.
-    hd_ = gs.screen().hd() != nullptr && display_.scaling() == Scaling::kHd;
+    HdCanvas* hd = gs.screen().hd_canvas();
+    hd_ = hd != nullptr && hd->shown() && display_.scaling() == Scaling::kHd;
     if (hd_) {
-      display_.present_hd(*gs.screen().hd(), gs.dac(), hd_pointer(*gs.screen().hd()));
+      display_.present_hd(*hd, hd->shown_dac(gs.dac()), hd_pointer(*hd));
     } else {
       display_.present(frame_, palette_);
     }
@@ -233,8 +233,8 @@ class Host final : public DisplayControl {
     ++frames_;
     if (headless_ && frames_ >= options_.frames) {
       save_bmp(*options_.screenshot, frame_, palette_);
-      if (HdCanvas* hd = gs.screen().hd()) {
-        save_hd_screenshot(*hd, gs.dac());
+      if (hd != nullptr && hd->shown()) {
+        save_hd_screenshot(*hd, hd->shown_dac(gs.dac()));
       }
       throw ScreenshotTaken();
     }

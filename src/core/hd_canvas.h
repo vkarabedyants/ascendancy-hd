@@ -87,10 +87,21 @@ class HdCanvas {
     return r;
   }
 
-  // A film is playing: its frames change the palette as they go and are
-  // shown from the 8-bit screen; the twin is not drawn.
-  void set_film(bool film) { film_ = film; }
+  // A film is playing: its frames change the palette as they go. The twin is
+  // not drawn by the screen's functions; it holds the HD pictures of the
+  // film's frames when there are some (`film_target`), else the 8-bit screen
+  // is shown.
+  void set_film(bool film);
   bool film() const { return film_; }
+  // The twin's pixels are now those of a film's frame as it looks with the
+  // palette `target` (its entries from `text_first` on: the subtitles'). Its
+  // pixels have index 0, the subtitles' pixels index 1.
+  void set_film_target(const VgaPalette& target, int text_first);
+  // Whether to show the twin: always but in a film without HD pictures.
+  bool shown() const { return !film_ || film_shown_; }
+  // The DAC to show the twin with for the screen's `dac`: in a film, the
+  // brightness of its palette on its way to the target.
+  VgaPalette shown_dac(const VgaPalette& dac) const;
 
  private:
   int width_ = 0;
@@ -100,6 +111,9 @@ class HdCanvas {
   HdColors colors_{};
   Rect dirty_;
   bool film_ = false;
+  bool film_shown_ = false;
+  std::shared_ptr<VgaPalette> film_target_;
+  int film_text_ = 256;
 };
 
 // Writes to `out` (rows of `width` pixels) the twin's rows `y0..y1-1` as

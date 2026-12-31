@@ -9,6 +9,10 @@
 // Without `--data` (or when it is not an install) the game files are those
 // remembered by the install setup (app/install_setup.h), which runs when
 // there are none or they are gone; `--setup` runs it again.
+// `--hd` names the HD art pack (`assets/hd_store.h`), `--strings` the
+// translations of the engine's own texts (`ui/tr.h`).
+// `--save-dir` names the folder of the saves, `ascend.cfg`, the options and
+// the Alt+G screenshots (the player's SDL preference directory otherwise).
 // `--sharp` scales the picture with nearest-neighbour pixels, `--smooth`
 // with bilinear smoothing; `--fullscreen` and `--window` start in that
 // display mode; `--variant` sets the variant of new games. These override
@@ -30,8 +34,7 @@
 // virtual clock) until N frames have been shown (default 2; a frame is shown
 // at each main-loop pass and at each vertical blank a fade waits for), saves
 // the last one as an 8-bit BMP and exits; it reads no save of the install
-// and writes nothing, unless `--save-dir` names the folder of the saves,
-// `ascend.cfg` and the Alt+G screenshots.
+// and writes nothing, unless `--save-dir` names the folder.
 // `--seed` starts as with a `cosmos.txt` of 50 stars, 7 races and that seed
 // (the original's developer file, read from the user folder otherwise): the
 // galaxies of the oracle's runs (`docs/12-oracle.md`).
@@ -62,9 +65,9 @@ namespace oa {
 
 // The usage line's options, after the program's name.
 inline constexpr std::string_view kUsageOptions =
-    "[--data <install dir> | --setup] [--hd <pack dir>] [--strings <file>] [--sharp | --smooth] [--fullscreen | --window] "
-    "[--variant standard|antagonizer] [--keys <k1,k2,...>] [--screenshot <file.bmp> [--frames N] "
-    "[--save-dir <dir>]] [--seed N] [--trace <file.bin>]";
+    "[--data <install dir> | --setup] [--hd <pack dir>] [--strings <file>] [--save-dir <dir>] [--sharp | --smooth] [--fullscreen | --window] "
+    "[--variant standard|antagonizer] [--keys <k1,k2,...>] [--screenshot <file.bmp> [--frames N]] "
+    "[--seed N] [--trace <file.bin>]";
 
 struct CommandLine {
   std::optional<std::string> data_dir;

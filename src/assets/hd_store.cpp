@@ -361,14 +361,21 @@ std::shared_ptr<const HdFont> HdStore::font(std::string_view file, std::size_t c
   const std::uint32_t lines = r.u32();
   const std::uint32_t top = r.u32();
   const std::uint32_t rows = r.u32();
-  if (glyphs != count || lines != static_cast<std::uint32_t>(height) || rows > 1024) {
+  // The file may have more glyphs than the font: a translation's are added
+  // after the original's.
+  bool same = glyphs >= count && glyphs <= 256 && lines == static_cast<std::uint32_t>(height) && rows <= 1024 &&
+              data.size() >= 16 + glyphs;
+  for (std::size_t i = 0; same && i < widths.size(); ++i) {
+    same = data[16 + i] == widths[i];
+  }
+  if (!same) {
     log_warning("HD pack: the font {} is of another game font", name);
     return nullptr;
   }
   auto out = std::make_shared<HdFont>();
   out->top = static_cast<int>(top);
   out->rows = static_cast<int>(rows);
-  std::size_t pos = 16;
+  std::size_t pos = 16 + glyphs;
   for (const int w : widths) {
     const std::size_t n = static_cast<std::size_t>(w * kHdScale) * rows;
     if (pos + n > data.size()) {

@@ -1,5 +1,7 @@
 #include "core/hd_canvas.h"
 
+#include <algorithm>
+
 #include "core/image.h"
 #include "core/parallel.h"
 
@@ -22,6 +24,48 @@ void HdCanvas::set_palette(const VgaPalette& palette) {
     colors_[i] =
         (static_cast<std::uint32_t>(i) << 24) | (std::uint32_t{c.r} << 16) | (std::uint32_t{c.g} << 8) | c.b;
   }
+}
+
+void HdCanvas::set_film(bool film) {
+  film_ = film;
+  film_shown_ = false;
+  // The palette on both ways: a film's pictures are shown through a grey one.
+  VgaPalette palette{};
+  if (film) {
+    palette.dac.fill(63);
+  }
+  set_palette(palette);
+  std::ranges::fill(pixels_, 0U);
+  touch(0, 0, width_ / kHdScale - 1, height_ / kHdScale - 1);
+}
+
+void HdCanvas::set_film_target(const VgaPalette& target, int text_first) {
+  film_target_ = std::make_shared<VgaPalette>(target);
+  film_text_ = text_first;
+  film_shown_ = true;
+}
+
+VgaPalette HdCanvas::shown_dac(const VgaPalette& dac) const {
+  if (!film_) {
+    return dac;
+  }
+  const auto level = [&](std::size_t first, std::size_t last) {
+    int now = 0;
+    int full = 0;
+    for (std::size_t i = first * 3; i < last * 3; ++i) {
+      const int t = film_target_->dac[i];
+      now += dac.dac[i] * t;
+      full += t * t;
+    }
+    return static_cast<std::uint8_t>(full == 0 ? 0 : std::min(63, (now * 63 + full / 2) / full));
+  };
+  VgaPalette out = palette();
+  const auto text = static_cast<std::size_t>(film_text_);
+  const std::uint8_t picture = level(0, text);
+  const std::uint8_t words = level(text, 256);
+  std::fill_n(out.dac.begin(), 3, picture);
+  std::fill_n(out.dac.begin() + 3, 3, words);
+  return out;
 }
 
 void hd_through_dac(const HdCanvas& canvas, const VgaPalette& dac, int y0, int y1, std::uint32_t* out) {

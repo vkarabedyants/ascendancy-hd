@@ -12,7 +12,9 @@
 
 #include "assets/flc.h"
 #include "assets/flic_script.h"
+#include "core/image.h"
 #include "gfx/font.h"
+#include "ui/hd_film.h"
 #include "ui/winmgr.h"
 
 namespace oa {
@@ -67,6 +69,10 @@ class Flic {
   std::unique_ptr<GameFont> font_;
   std::vector<std::uint8_t> font_palette_;
   std::vector<Subtitle> subtitles_;
+  // The HD pack's pictures of the film, and the palette its frames are made
+  // for (the DAC may be on its way there).
+  std::unique_ptr<HdFilm> hd_film_;
+  VgaPalette target_{};
   std::unique_ptr<FlcFile> flc_;
   int x_ = 0;
   int y_ = 0;

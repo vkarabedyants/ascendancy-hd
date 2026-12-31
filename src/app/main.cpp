@@ -217,7 +217,8 @@ int main(int argc, char** argv) {
         game.user_dir = *options.save_dir;
       }
     } else {
-      game.user_dir = oa::user_dir();
+      game.user_dir = options.save_dir ? std::filesystem::path(*options.save_dir) : oa::user_dir();
+      std::filesystem::create_directories(game.user_dir);
     }
     if (options.hd) {
       if (std::error_code ec; !std::filesystem::is_directory(*options.hd, ec)) {
