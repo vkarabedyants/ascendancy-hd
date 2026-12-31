@@ -18,4 +18,7 @@ std::vector<std::uint8_t> encode_bmp(const Image8& image, const Palette& palette
 // the file cannot be written.
 void save_bmp(const std::filesystem::path& path, const Image8& image, const Palette& palette);
 
+// Writes `width` x `height` pixels 0x..RRGGBB to `path` as a 24-bit BMP.
+void save_bmp24(const std::filesystem::path& path, const std::vector<std::uint32_t>& pixels, int width, int height);
+
 }  // namespace oa

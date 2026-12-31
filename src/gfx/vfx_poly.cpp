@@ -5,6 +5,8 @@
 #include <cstddef>
 #include <vector>
 
+#include "gfx/hd_draw.h"
+
 namespace oa {
 
 namespace {
@@ -30,6 +32,9 @@ std::int32_t x_slope(std::int32_t a, std::int32_t dy) {
 // The clip rectangle as the rasterizers compute it: the origin clamped to 0
 // and the extent.
 struct Clip {
+  // The same box for the HD twin.
+  HdClip hd() const { return {x0, y0, x0 + max_x, y0 + max_y}; }
+
   std::int32_t x0 = 0;
   std::int32_t y0 = 0;
   std::int32_t max_x = -1;  // last column, relative to x0
@@ -187,6 +192,16 @@ std::vector<PolyPoint> to_clip(const Pane& pane, const Clip& clip, std::span<con
     p.y += pane.y0 - clip.y0;
   }
   return out;
+}
+
+// The polygon `v` of `pane` on the HD twin.
+void draw_hd_polygon(HdCanvas& hd, const Pane& pane, const Clip& clip, std::span<const PolyPoint> v,
+                     std::uint8_t color, const HazeTable* table) {
+  std::vector<HdPoint> p;
+  for (const PolyPoint& q : v) {
+    p.push_back(HdPoint{static_cast<float>(q.x + pane.x0), static_cast<float>(q.y + pane.y0)});
+  }
+  hd_polygon(hd, clip.hd(), p, color, table);
 }
 
 // A corner of the textured quad of the transformed draw: screen position
@@ -368,6 +383,9 @@ void vfx_flat_polygon(Image8& window, const Pane& pane, std::span<const PolyPoin
   if (v.empty() || !make_clip(window, pane, clip)) {
     return;
   }
+  if (HdCanvas* hd = window.hd()) {
+    draw_hd_polygon(*hd, pane, clip, v, color, nullptr);
+  }
   const std::vector<PolyPoint> p = to_clip(pane, clip, v);
   scan_polygon(clip, p, [&](std::int32_t row, std::int32_t xa, std::int32_t xb) {
     auto line = window.row(clip.y0 + row);
@@ -379,6 +397,9 @@ void vfx_translate_polygon(Image8& window, const Pane& pane, std::span<const Pol
   Clip clip;
   if (v.empty() || !make_clip(window, pane, clip)) {
     return;
+  }
+  if (HdCanvas* hd = window.hd()) {
+    draw_hd_polygon(*hd, pane, clip, v, 0, &table);
   }
   const std::vector<PolyPoint> p = to_clip(pane, clip, v);
   scan_polygon(clip, p, [&](std::int32_t row, std::int32_t xa, std::int32_t xb) {
@@ -422,6 +443,12 @@ void vfx_shape_transform_draw(Image8& window, const Pane& pane, const Shape& sha
                       std::min(pane.y1, window.height() - 1)};
   if (clip.right < clip.left || clip.bottom < clip.top) {
     return;
+  }
+  if (HdCanvas* hd = window.hd()) {
+    hd_shape_scaled(*hd, HdClip{clip.left, clip.top, clip.right, clip.bottom}, shape,
+                    static_cast<float>(x + pane.x0), static_cast<float>(y + pane.y0),
+                    static_cast<float>(scale_x) / static_cast<float>(kScaleOne),
+                    static_cast<float>(scale_y) / static_cast<float>(kScaleOne), table);
   }
   const int w = scratch.width();
   const int h = scratch.height();

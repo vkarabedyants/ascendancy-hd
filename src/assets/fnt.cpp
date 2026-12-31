@@ -3,6 +3,7 @@
 #include <format>
 #include <string>
 
+#include "assets/hd_store.h"
 #include "core/byte_reader.h"
 
 namespace oa {
@@ -34,6 +35,9 @@ Font parse_font(std::span<const std::uint8_t> data, std::string_view context) {
     const auto pixels = r.bytes(std::size_t{w} * height);
     font.widths.push_back(static_cast<int>(w));
     font.glyphs.emplace_back(pixels.begin(), pixels.end());
+  }
+  if (const HdStore* store = hd_store()) {
+    font.hd = store->font(context, font.widths.size(), font.height, font.widths);
   }
   return font;
 }

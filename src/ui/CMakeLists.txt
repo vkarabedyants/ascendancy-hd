@@ -27,6 +27,8 @@ oa_add_module(oa_ui
     shape_button.cpp
     text_box.cpp
     toggle_button.cpp
+    # Translations of the engine's own texts.
+    tr.cpp
     window_factory.cpp
     winmgr.cpp
   DEPS oa_core oa_assets oa_gfx oa_audio oa_platform oa_game)

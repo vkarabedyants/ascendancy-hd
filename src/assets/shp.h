@@ -3,6 +3,7 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
 #include <span>
 #include <string_view>
 #include <vector>
@@ -10,6 +11,8 @@
 #include "core/image.h"
 
 namespace oa {
+
+class HdArt;
 
 // One shape of a table: its header and RLE rows (a view into the table's
 // data). The box `x0..x1`, `y0..y1` (inclusive) is relative to the hotspot:
@@ -27,6 +30,8 @@ struct Shape {
   // of row, `b = 1` skip (next byte = transparent pixels), even `b` run of
   // `n` copies of the next byte, odd `b` literal of the next `n` bytes.
   std::span<const std::uint8_t> rows;
+  // Its picture on the HD twin (`assets/hd_store.h`), none without a pack.
+  std::shared_ptr<HdArt> hd;
 
   int width() const { return x1 - x0 + 1; }
   int height() const { return y1 - y0 + 1; }

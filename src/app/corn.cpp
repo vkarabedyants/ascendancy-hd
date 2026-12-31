@@ -7,14 +7,18 @@
 #include <cstdint>
 #include <ctime>
 #include <deque>
+#include <algorithm>
 #include <functional>
+#include <map>
 #include <memory>
 #include <optional>
 #include <stdexcept>
 #include <utility>
+#include <vector>
 
 #include "assets/cfile.h"
 #include "assets/gif.h"
+#include "assets/hd_store.h"
 #include "assets/shp.h"
 #include "audio/mixer.h"
 #include "audio/sound_system.h"
@@ -22,6 +26,7 @@
 #include "core/log.h"
 #include "game/new_game.h"
 #include "gfx/gsystem.h"
+#include "gfx/hd_draw.h"
 #include "platform/audio_device.h"
 #include "platform/clock.h"
 #include "platform/input.h"
@@ -100,6 +105,10 @@ class Host final : public DisplayControl {
   }
   Scaling scaling() const override { return display_.scaling(); }
   void set_scaling(Scaling scaling) override { display_.set_scaling(scaling); }
+  // `Display::set_scaling_listener`.
+  void set_scaling_listener(std::function<void(Scaling)> listener) {
+    display_.set_scaling_listener(std::move(listener));
+  }
   Input& input() { return input_; }
   // The mixer when there is a sound output (headless runs have none).
   Mixer* mixer() { return headless_ || audio_ ? &mixer_ : nullptr; }
@@ -206,17 +215,27 @@ class Host final : public DisplayControl {
 
   // Shows the screen with the DAC and the pointer. In a headless run, saves
   // the frame and throws `ScreenshotTaken` once it is the last.
-  void present(const GSystem& gs) {
+  void present(GSystem& gs) {
     background_ = gs.screen();
+    background_hd_ = gs.screen().hd_canvas();
     frame_ = background_;
     const InputState& s = input_.state();
     draw_pointer(frame_, s.x, s.y);
     palette_ = Palette::from_vga(gs.dac());
-    display_.present(frame_, palette_);
+    // A film is shown from the 8-bit screen, its frames' palettes changing.
+    hd_ = gs.screen().hd() != nullptr && display_.scaling() == Scaling::kHd;
+    if (hd_) {
+      display_.present_hd(*gs.screen().hd(), gs.dac(), hd_pointer(*gs.screen().hd()));
+    } else {
+      display_.present(frame_, palette_);
+    }
     presented_ns_ = SDL_GetTicksNS();
     ++frames_;
     if (headless_ && frames_ >= options_.frames) {
       save_bmp(*options_.screenshot, frame_, palette_);
+      if (HdCanvas* hd = gs.screen().hd()) {
+        save_hd_screenshot(*hd, gs.dac());
+      }
       throw ScreenshotTaken();
     }
   }
@@ -231,12 +250,60 @@ class Host final : public DisplayControl {
     }
   }
 
+  // The pointer over the HD picture, where it was last drawn.
+  std::optional<HdPointer> hd_pointer(const HdCanvas& hd) {
+    if (!pointer_shown_ || touch_pointer_) {
+      return std::nullopt;
+    }
+    const auto n = static_cast<std::size_t>(pointer_frame_);
+    const Shape& shape = pointer_->at(n);
+    if (!shape.hd || shape.empty()) {
+      return std::nullopt;
+    }
+    std::shared_ptr<HdFrame>& frame = hd_pointers_[n];
+    if (!frame) {
+      frame = shape.hd->frame(shape, hd.colors());
+    }
+    return HdPointer{.width = frame->width,
+                     .height = frame->height,
+                     .pixels = frame->pixels.data(),
+                     .alpha = frame->alpha.empty() ? nullptr : frame->alpha.data(),
+                     .x = (pointer_x_ + shape.x0) * kHdScale,
+                     .y = (pointer_y_ + shape.y0) * kHdScale};
+  }
+
+  // The HD picture as shown, beside the 8-bit screenshot (`<file>.hd.bmp`).
+  void save_hd_screenshot(HdCanvas& hd, const VgaPalette& dac) {
+    std::vector<std::uint32_t> px(static_cast<std::size_t>(hd.width()) * static_cast<std::size_t>(hd.height()));
+    hd_through_dac(hd, dac, 0, hd.height(), px.data());
+    if (const std::optional<HdPointer> p = hd_pointer(hd)) {
+      for (int y = std::max(0, -p->y); y < std::min(p->height, hd.height() - p->y); ++y) {
+        for (int x = std::max(0, -p->x); x < std::min(p->width, hd.width() - p->x); ++x) {
+          const std::size_t i = static_cast<std::size_t>(y) * static_cast<std::size_t>(p->width) + static_cast<std::size_t>(x);
+          if (p->alpha == nullptr || p->alpha[i] >= 128) {
+            px[static_cast<std::size_t>(p->y + y) * static_cast<std::size_t>(hd.width()) + static_cast<std::size_t>(p->x + x)] = p->pixels[i];
+          }
+        }
+      }
+    }
+    std::filesystem::path path = *options_.screenshot;
+    path += ".hd.bmp";
+    save_bmp24(path, px, hd.width(), hd.height());
+  }
+
   // Shows the last frame again with the pointer where the mouse is now
   // (`idle`).
   void refresh_pointer() {
     const auto [x, y] = input_.pointer();
     if (frames_ == 0 || !pointer_shown_ || touch_pointer_ || (x == pointer_x_ && y == pointer_y_) ||
         SDL_GetTicksNS() - presented_ns_ < kPointerRefreshNs) {
+      return;
+    }
+    if (hd_ && background_hd_ != nullptr) {
+      pointer_x_ = x;
+      pointer_y_ = y;
+      display_.move_hd_pointer(hd_pointer(*background_hd_));
+      presented_ns_ = SDL_GetTicksNS();
       return;
     }
     refreshed_ = background_;
@@ -286,6 +353,11 @@ class Host final : public DisplayControl {
   Image8 frame_;
   Palette palette_;
   Image8 refreshed_;
+  // Whether the last frame was the HD twin's, that twin, and the pointer's
+  // pictures.
+  bool hd_ = false;
+  const HdCanvas* background_hd_ = nullptr;
+  std::map<std::size_t, std::shared_ptr<HdFrame>> hd_pointers_;
   // Where the pointer was last drawn, and when the last frame was shown
   // (`SDL_GetTicksNS`).
   int pointer_x_ = 0;
@@ -318,10 +390,13 @@ void run(const GameOptions& options, const GameFiles& files) {
   vfx_pane_wipe(gs.screen(), GSystem::kScreenPane, 0);
   gs.load_palette(files, "data\\logo.pal", 0, 256);
   gs.set_dac_range(0, 256);
-  const Image8 logo = decode_gif(files.load("data\\logo.gif"), "data\\logo.gif");
+  Image8 logo = decode_gif(files.load("data\\logo.gif"), "data\\logo.gif");
+  hd_picture(logo, "data\\logo.gif", gs.shadow());
   for (int y = 0; y < kScreenHeight; ++y) {
     for (int x = 0; x < kScreenWidth; ++x) {
-      gs.screen().set(x, y, logo.contains(x, y) ? logo.at(x, y) : 0);
+      if (logo.contains(x, y)) {
+        gs.screen().copy_pixel(x, y, logo, x, y);
+      }
     }
   }
   gs.wait_vblank();
@@ -397,6 +472,13 @@ void run(const GameOptions& options, const GameFiles& files) {
       }
     });
   }
+
+  host.set_scaling_listener([&](Scaling scaling) {
+    settings.scaling = scaling;
+    if (!options.settings_file.empty()) {
+      save_options(options.settings_file, settings);
+    }
+  });
 
   gs.fade_window_colors(VgaPalette{}, kLogoFadeOut);
   wm.start_pending_fade();

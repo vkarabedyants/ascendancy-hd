@@ -2,11 +2,14 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
 #include <span>
 #include <string_view>
 #include <vector>
 
 namespace oa {
+
+struct HdFont;
 
 // A decoded VFX font. Layout (little-endian): "1.\0\0", `u32 char_count`,
 // `u32 char_height`, `u32 font_background` (pixels of that value are not
@@ -17,6 +20,8 @@ struct Font {
   std::uint32_t background = 0;
   std::vector<int> widths;                        // per character code
   std::vector<std::vector<std::uint8_t>> glyphs;  // per character code
+  // Its glyphs on the HD twin (`assets/hd_store.h`), none without a pack.
+  std::shared_ptr<const HdFont> hd;
 
   // Returns the width of character `c` (0 for codes beyond the font), as
   // `vfx_character_width` (0x5ba63).

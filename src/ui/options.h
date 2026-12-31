@@ -8,7 +8,7 @@
 //
 //     variant=standard        # or antagonizer: the variant of new games
 //     fullscreen=1            # or 0: a window
-//     scaling=smooth          # or sharp
+//     scaling=smooth          # or sharp, or hd (with an HD pack)
 //     music_volume=100        # 0..100, percent of the original's volume
 //     sfx_volume=60           # 0..100, likewise for the sound effects
 //

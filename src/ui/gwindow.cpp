@@ -6,6 +6,7 @@
 #include <limits>
 
 #include "core/error.h"
+#include "gfx/hd_draw.h"
 #include "ui/winmgr.h"
 
 namespace oa {
@@ -101,10 +102,18 @@ void GWindow::grey_out(std::uint8_t background) {
     }
   }
   Image8& screen = wm_.screen();
+  if (HdCanvas* hd = screen.hd()) {
+    HazeTable table{};
+    std::copy_n(grey.begin(), table.size(), table.begin());
+    table[background] = background;
+    hd_translate(*hd, HdClip{std::max(pane_.x0, 0), std::max(pane_.y0, 0), std::min(pane_.x1, screen.width() - 1),
+                             std::min(pane_.y1, screen.height() - 1)},
+                 table);
+  }
   for (int y = std::max(pane_.y0, 0); y <= std::min(pane_.y1, screen.height() - 1); ++y) {
     for (int x = std::max(pane_.x0, 0); x <= std::min(pane_.x1, screen.width() - 1); ++x) {
       if (const std::uint8_t c = screen.at(x, y); c != background) {
-        screen.set(x, y, grey[c]);
+        screen.set_lo(x, y, grey[c]);
       }
     }
   }

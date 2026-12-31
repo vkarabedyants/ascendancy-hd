@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <format>
 
+#include "assets/hd_store.h"
 #include "core/error.h"
 
 namespace oa {
@@ -32,7 +33,11 @@ void check_range(int first, int count) {
 
 }  // namespace
 
-GSystem::GSystem(VblankWait wait_vblank) : wait_vblank_(std::move(wait_vblank)) {}
+GSystem::GSystem(VblankWait wait_vblank) : wait_vblank_(std::move(wait_vblank)) {
+  if (hd_store() != nullptr) {
+    screen_.enable_hd();
+  }
+}
 
 void GSystem::wait_vblank() const {
   if (wait_vblank_) {
@@ -43,6 +48,9 @@ void GSystem::wait_vblank() const {
 void GSystem::load_palette(const GameFiles& files, std::string_view file, int first, int count) {
   const std::vector<std::uint8_t> data = files.load(file);
   const int n = oa::load_palette(shadow_, data, first, count, file);
+  if (HdCanvas* hd = screen_.hd_canvas()) {
+    hd->set_palette(shadow_);
+  }
   set_dac_range(first, n, std::span(shadow_.dac).subspan(static_cast<std::size_t>(first) * 3));
 }
 

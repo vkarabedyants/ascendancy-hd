@@ -10,6 +10,8 @@ oa_add_module(oa_assets
     gif_writer.cpp
     # The help files' topics (helpwin.cpp).
     help_txt.cpp
+    # The HD art pack.
+    hd_store.cpp
     pal.cpp
     pcm.cpp
     shp.cpp

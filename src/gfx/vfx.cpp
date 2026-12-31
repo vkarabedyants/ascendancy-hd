@@ -5,10 +5,14 @@
 #include <format>
 
 #include "core/byte_reader.h"
+#include "gfx/hd_draw.h"
 
 namespace oa {
 
 namespace {
+
+// The ink of the game's fonts, recoloured through the text colour's entry.
+constexpr std::uint8_t kFontInk = 0xf3;
 
 // The clip box of `pane`: the pane intersected with the window.
 struct ClipBox {
@@ -24,6 +28,9 @@ ClipBox clip_box(const Image8& window, const Pane& pane) {
   return {std::max(pane.x0, 0), std::max(pane.y0, 0), std::min(pane.x1, window.width() - 1),
           std::min(pane.y1, window.height() - 1)};
 }
+
+// The clip box of a draw on the HD twin.
+HdClip hd_clip(const ClipBox& c) { return {c.x0, c.y0, c.x1, c.y1}; }
 
 // Draws the RLE rows of `shape` at window position (ox, oy) of its box's
 // top-left corner, each pixel through `put(x, y, v)` when inside `clip`.
@@ -74,9 +81,12 @@ void draw_rle(const Shape& shape, int ox, int oy, const ClipBox& clip, Put put) 
 
 void vfx_pane_wipe(Image8& window, const Pane& pane, std::uint8_t color) {
   const ClipBox c = clip_box(window, pane);
+  if (HdCanvas* hd = window.hd()) {
+    hd_wipe(*hd, hd_clip(c), color);
+  }
   for (int y = c.y0; y <= c.y1; ++y) {
     for (int x = c.x0; x <= c.x1; ++x) {
-      window.set(x, y, color);
+      window.set_lo(x, y, color);
     }
   }
 }
@@ -90,6 +100,9 @@ void vfx_line_draw(Image8& window, const Pane& pane, int x0, int y0, int x1, int
   x1 += pane.x0;
   y0 += pane.y0;
   y1 += pane.y0;
+  if (HdCanvas* hd = window.hd()) {
+    hd_line(*hd, hd_clip(c), x0, y0, x1, y1, color);
+  }
   const int dx = x1 - x0;
   const int dy = y1 - y0;
   // The sign masks (0 or -1) of the deltas and of their product.
@@ -100,7 +113,7 @@ void vfx_line_draw(Image8& window, const Pane& pane, int x0, int y0, int x1, int
   const int ady = std::abs(dy);
   const auto put_run = [&](int x, int y, int step_x, int step_y, int count) {
     for (; count > 0; --count, x += step_x, y += step_y) {
-      window.set(x, y, color);
+      window.set_lo(x, y, color);
     }
   };
   if (dx == 0) {
@@ -199,7 +212,7 @@ void vfx_line_draw(Image8& window, const Pane& pane, int x0, int y0, int x1, int
   int x = ax;
   int y = ay;
   for (; count > 0; --count) {
-    window.set(x, y, color);
+    window.set_lo(x, y, color);
     const std::uint32_t next = acc + slope;
     const bool carry = next < acc;
     acc = next;
@@ -218,7 +231,10 @@ void vfx_pixel_write(Image8& window, const Pane& pane, int x, int y, std::uint8_
   x += pane.x0;
   y += pane.y0;
   if (c.contains(x, y)) {
-    window.set(x, y, color);
+    if (HdCanvas* hd = window.hd()) {
+      hd_dot(*hd, hd_clip(c), x, y, color);
+    }
+    window.set_lo(x, y, color);
   }
 }
 
@@ -233,11 +249,14 @@ void vfx_ellipse_draw(Image8& window, const Pane& pane, int x, int y, int rx, in
   }
   const int cx = x + pane.x0;
   const int cy = y + pane.y0;
+  if (HdCanvas* hd = window.hd()) {
+    hd_ellipse(*hd, hd_clip(c), cx, cy, rx, ry, false, color);
+  }
   const auto plot4 = [&](int px, int py) {
     for (const auto& [ex, ey] : {std::pair{cx + px, cy + py}, std::pair{cx + px, cy - py}, std::pair{cx - px, cy + py},
                                  std::pair{cx - px, cy - py}}) {
       if (c.contains(ex, ey)) {
-        window.set(ex, ey, color);
+        window.set_lo(ex, ey, color);
       }
     }
   };
@@ -295,6 +314,9 @@ void vfx_ellipse_fill(Image8& window, const Pane& pane, int x, int y, int rx, in
   }
   const int cx = x + pane.x0;
   const int cy = y + pane.y0;
+  if (HdCanvas* hd = window.hd()) {
+    hd_ellipse(*hd, hd_clip(c), cx, cy, rx, ry, true, color);
+  }
   const auto spans = [&](int px, int py) {
     if (cx + px < c.x0 || cx - px > c.x1) {
       return;
@@ -304,7 +326,7 @@ void vfx_ellipse_fill(Image8& window, const Pane& pane, int x, int y, int rx, in
     for (const int ey : {cy + py, cy - py}) {
       if (ey >= c.y0 && ey <= c.y1) {
         for (int ex = x0; ex <= x1; ++ex) {
-          window.set(ex, ey, color);
+          window.set_lo(ex, ey, color);
         }
       }
     }
@@ -352,14 +374,20 @@ void vfx_ellipse_fill(Image8& window, const Pane& pane, int x, int y, int rx, in
 }
 
 void vfx_shape_draw(Image8& window, const Pane& pane, const Shape& shape, int x, int y) {
+  if (HdCanvas* hd = window.hd()) {
+    hd_shape(*hd, hd_clip(clip_box(window, pane)), shape, x + pane.x0, y + pane.y0, nullptr);
+  }
   draw_rle(shape, x + pane.x0 + shape.x0, y + pane.y0 + shape.y0, clip_box(window, pane),
-           [&](int px, int py, std::uint8_t v) { window.set(px, py, v); });
+           [&](int px, int py, std::uint8_t v) { window.set_lo(px, py, v); });
 }
 
 void vfx_shape_translate_draw(Image8& window, const Pane& pane, const Shape& shape, int x, int y,
                               const HazeTable& table) {
+  if (HdCanvas* hd = window.hd()) {
+    hd_shape(*hd, hd_clip(clip_box(window, pane)), shape, x + pane.x0, y + pane.y0, &table);
+  }
   draw_rle(shape, x + pane.x0 + shape.x0, y + pane.y0 + shape.y0, clip_box(window, pane),
-           [&](int px, int py, std::uint8_t v) { window.set(px, py, table[v]); });
+           [&](int px, int py, std::uint8_t v) { window.set_lo(px, py, table[v]); });
 }
 
 int vfx_character_draw(Image8& window, const Pane& pane, int x, int y, const Font& font, std::uint8_t c,
@@ -372,11 +400,19 @@ int vfx_character_draw(Image8& window, const Pane& pane, int x, int y, const Fon
   const std::vector<std::uint8_t>& glyph = font.glyphs[c];
   const int ox = x + pane.x0;
   const int oy = y + pane.y0;
+  HdCanvas* const hd = window.hd();
+  if (hd != nullptr && font.hd) {
+    // The game's fonts have one ink.
+    hd_character(*hd, hd_clip(clip), *font.hd, w, ox, oy, c, table[kFontInk]);
+  }
   for (int gy = 0; gy < font.height; ++gy) {
     for (int gx = 0; gx < w; ++gx) {
       const std::uint8_t v = table[glyph[static_cast<std::size_t>(gy * w + gx)]];
       if (v != 0xff && clip.contains(ox + gx, oy + gy)) {
-        window.set(ox + gx, oy + gy, v);
+        if (hd != nullptr && !font.hd) {
+          hd->fill_block(ox + gx, oy + gy, v);
+        }
+        window.set_lo(ox + gx, oy + gy, v);
       }
     }
   }
@@ -396,6 +432,11 @@ void vfx_shape_draw_half(Image8& window, const Pane& pane, const Shape& shape, i
   if (shape.empty()) {
     return;
   }
+  if (HdCanvas* hd = window.hd()) {
+    // The original shows the odd pixels: half a pixel up and left.
+    hd_shape_scaled(*hd, hd_clip(clip_box(window, pane)), shape, static_cast<float>(x + pane.x0) - 0.5F,
+                    static_cast<float>(y + pane.y0) - 0.5F, 0.5F, 0.5F, nullptr);
+  }
   const DecodedShape d = decode_shape(shape);
   const auto source = [](int dest) { return 2 * dest + (dest >= 0 ? 1 : 0); };
   for (int dy = d.y0 / 2 - 1; dy <= (d.y0 + d.pixels.height()) / 2; ++dy) {
@@ -411,7 +452,7 @@ void vfx_shape_draw_half(Image8& window, const Pane& pane, const Shape& shape, i
       const int px = pane.x0 + x + dx;
       const int py = pane.y0 + y + dy;
       if (px >= pane.x0 && px <= pane.x1 && py >= pane.y0 && py <= pane.y1 && window.contains(px, py)) {
-        window.set(px, py, d.pixels.at(sx, sy));
+        window.set_lo(px, py, d.pixels.at(sx, sy));
       }
     }
   }

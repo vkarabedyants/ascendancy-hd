@@ -64,6 +64,9 @@ bool FlicWnd::handle_event(int type, int a, int b) {
       }
       s.sound.stop_tune();
       s.gsystem.set_dac_range(0, 256);
+      if (HdCanvas* hd = s.gsystem.screen().hd_canvas()) {
+        hd->set_film(false);
+      }
       vfx_pane_wipe(s.gsystem.screen(), GSystem::kScreenPane, 0);
       s.gsystem.load_palette(s.files, "DATA\\game.pal", 0, 256);
       s.gsystem.set_dac_range(0, 256);

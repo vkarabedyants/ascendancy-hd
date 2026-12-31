@@ -82,6 +82,18 @@ struct Display::Impl {
   // The Enter key of the last Alt+Enter, until its release.
   std::optional<SDL_Keycode> toggle_key;
   std::function<void(bool)> fullscreen_listener;
+  std::function<void(Scaling)> scaling_listener;
+  // The HD picture: its texture, whether it is what is shown, the DAC it was
+  // last converted with, and the pointer over it (its texture kept as long
+  // as the same frame is shown).
+  SDL_Texture* hd_texture = nullptr;
+  bool hd_shown = false;
+  bool hd_seen = false;
+  std::optional<VgaPalette> hd_dac;
+  std::vector<std::uint32_t> hd_pixels;
+  SDL_Texture* pointer_texture = nullptr;
+  const std::uint32_t* pointer_pixels = nullptr;
+  std::optional<SDL_FRect> pointer;
   // The picture's place in the output, in pixels.
   SDL_FRect picture{0, 0, kScreenWidth, kScreenHeight};
   // The rectangle the system pointer is confined to, none when it is free.
@@ -129,8 +141,47 @@ struct Display::Impl {
   void render() {
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
     SDL_RenderClear(renderer);
-    SDL_RenderTexture(renderer, texture, nullptr, &picture);
+    if (hd_shown) {
+      SDL_RenderTexture(renderer, hd_texture, nullptr, &picture);
+      if (pointer) {
+        const float k = picture.w / (kScreenWidth * kHdScale);
+        const SDL_FRect to{picture.x + pointer->x * k, picture.y + pointer->y * k, pointer->w * k, pointer->h * k};
+        const SDL_Rect clip{static_cast<int>(picture.x), static_cast<int>(picture.y), static_cast<int>(picture.w),
+                            static_cast<int>(picture.h)};
+        SDL_SetRenderClipRect(renderer, &clip);
+        SDL_RenderTexture(renderer, pointer_texture, nullptr, &to);
+        SDL_SetRenderClipRect(renderer, nullptr);
+      }
+    } else {
+      SDL_RenderTexture(renderer, texture, nullptr, &picture);
+    }
     SDL_RenderPresent(renderer);
+  }
+
+  void set_pointer(const std::optional<HdPointer>& p) {
+    pointer.reset();
+    if (!p || p->width <= 0 || p->height <= 0) {
+      return;
+    }
+    if (pointer_texture == nullptr || pointer_pixels != p->pixels) {
+      SDL_DestroyTexture(pointer_texture);
+      pointer_texture =
+          SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, p->width, p->height);
+      if (pointer_texture == nullptr) {
+        return;
+      }
+      std::vector<std::uint32_t> argb(static_cast<std::size_t>(p->width) * static_cast<std::size_t>(p->height));
+      for (std::size_t i = 0; i < argb.size(); ++i) {
+        const std::uint32_t a = p->alpha != nullptr ? p->alpha[i] : 255U;
+        argb[i] = (a << 24) | (p->pixels[i] & 0xffffffU);
+      }
+      SDL_UpdateTexture(pointer_texture, nullptr, argb.data(), p->width * 4);
+      SDL_SetTextureBlendMode(pointer_texture, SDL_BLENDMODE_BLEND);
+      SDL_SetTextureScaleMode(pointer_texture, SDL_SCALEMODE_LINEAR);
+      pointer_pixels = p->pixels;
+    }
+    pointer = SDL_FRect{static_cast<float>(p->x), static_cast<float>(p->y), static_cast<float>(p->width),
+                        static_cast<float>(p->height)};
   }
 
   // Reads the display cutout again (Android: the insets come after the
@@ -205,6 +256,8 @@ Display::Display(std::string_view title, int scale, Scaling scaling) : impl_(std
 }
 
 Display::~Display() {
+  SDL_DestroyTexture(impl_->pointer_texture);
+  SDL_DestroyTexture(impl_->hd_texture);
   SDL_DestroyTexture(impl_->texture);
   SDL_DestroyRenderer(impl_->renderer);
   SDL_DestroyWindow(impl_->window);
@@ -232,8 +285,50 @@ void Display::present(const Image8& frame, const Palette& palette) {
     impl_->update_cutout();
   }
 #endif
+  impl_->hd_shown = false;
   impl_->place();
   impl_->render();
+}
+
+void Display::present_hd(HdCanvas& canvas, const VgaPalette& dac, const std::optional<HdPointer>& pointer) {
+  Impl& d = *impl_;
+  const int w = canvas.width();
+  const int h = canvas.height();
+  if (d.hd_texture == nullptr) {
+    d.hd_texture = SDL_CreateTexture(d.renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_STREAMING, w, h);
+    if (d.hd_texture == nullptr) {
+      sdl_fail("SDL_CreateTexture");
+    }
+    SDL_SetTextureScaleMode(d.hd_texture, SDL_SCALEMODE_LINEAR);
+  }
+  HdCanvas::Rect r = canvas.take_dirty();
+  if (d.hd_dac != dac) {
+    d.hd_dac = dac;
+    r = HdCanvas::Rect{0, 0, w / kHdScale - 1, h / kHdScale - 1};
+  }
+  if (!r.empty()) {
+    if (dac == canvas.palette()) {
+      const SDL_Rect at{r.x0 * kHdScale, r.y0 * kHdScale, (r.x1 - r.x0 + 1) * kHdScale, (r.y1 - r.y0 + 1) * kHdScale};
+      SDL_UpdateTexture(d.hd_texture, &at, canvas.row(at.y) + at.x, w * 4);
+    } else {
+      const SDL_Rect at{0, r.y0 * kHdScale, w, (r.y1 - r.y0 + 1) * kHdScale};
+      d.hd_pixels.resize(static_cast<std::size_t>(w) * static_cast<std::size_t>(h));
+      hd_through_dac(canvas, dac, at.y, at.y + at.h, d.hd_pixels.data());
+      SDL_UpdateTexture(d.hd_texture, &at, d.hd_pixels.data(), w * 4);
+    }
+  }
+  d.hd_shown = true;
+  d.hd_seen = true;
+  d.set_pointer(pointer);
+  d.place();
+  d.render();
+}
+
+void Display::move_hd_pointer(const std::optional<HdPointer>& pointer) {
+  if (impl_->hd_shown) {
+    impl_->set_pointer(pointer);
+    impl_->render();
+  }
 }
 
 PictureRect Display::picture() const {
@@ -278,6 +373,10 @@ void Display::set_scaling(Scaling scaling) {
   impl_->scaling = scaling;
 }
 
+void Display::set_scaling_listener(std::function<void(Scaling)> listener) {
+  impl_->scaling_listener = std::move(listener);
+}
+
 std::optional<InputEvent> Display::poll() {
   SDL_Event e;
   while (SDL_PollEvent(&e)) {
@@ -316,6 +415,15 @@ std::optional<InputEvent> Display::poll() {
             }
           }
           impl_->toggle_key = e.key.key;
+          break;
+        }
+        if (e.key.key == SDLK_F12 && impl_->hd_seen) {
+          if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat) {
+            set_scaling(impl_->scaling == Scaling::kHd ? Scaling::kSharp : Scaling::kHd);
+            if (impl_->scaling_listener) {
+              impl_->scaling_listener(impl_->scaling);
+            }
+          }
           break;
         }
         if (e.type == SDL_EVENT_KEY_UP && impl_->toggle_key == e.key.key) {

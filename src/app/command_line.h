@@ -62,7 +62,7 @@ namespace oa {
 
 // The usage line's options, after the program's name.
 inline constexpr std::string_view kUsageOptions =
-    "[--data <install dir> | --setup] [--sharp | --smooth] [--fullscreen | --window] "
+    "[--data <install dir> | --setup] [--hd <pack dir>] [--strings <file>] [--sharp | --smooth] [--fullscreen | --window] "
     "[--variant standard|antagonizer] [--keys <k1,k2,...>] [--screenshot <file.bmp> [--frames N] "
     "[--save-dir <dir>]] [--seed N] [--trace <file.bin>]";
 
@@ -79,6 +79,9 @@ struct CommandLine {
   std::optional<std::string> save_dir;
   std::optional<std::int32_t> seed;
   std::optional<std::string> trace;
+  // The HD art pack, and the translations of the engine's own texts.
+  std::optional<std::string> hd;
+  std::optional<std::string> strings;
   bool pop = false;
   bool nougat = false;
 };

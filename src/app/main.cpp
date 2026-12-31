@@ -9,6 +9,8 @@
 #include <cstdio>
 #include <exception>
 #include <filesystem>
+#include <format>
+#include <memory>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -19,9 +21,11 @@
 #include "app/corn.h"
 #include "app/install_setup.h"
 #include "app/install_source.h"
+#include "assets/hd_store.h"
 #include "core/edition.h"
 #include "core/error.h"
 #include "core/log.h"
+#include "ui/tr.h"
 
 #ifdef SDL_PLATFORM_ANDROID
 #include <SDL3/SDL_iostream.h>
@@ -215,9 +219,25 @@ int main(int argc, char** argv) {
     } else {
       game.user_dir = oa::user_dir();
     }
+    if (options.hd) {
+      if (std::error_code ec; !std::filesystem::is_directory(*options.hd, ec)) {
+        throw std::runtime_error(std::format("no HD pack in {}", *options.hd));
+      }
+      oa::set_hd_store(std::make_unique<oa::HdStore>(*options.hd));
+      game.settings.scaling = oa::Scaling::kHd;
+    }
+    if (options.strings) {
+      oa::load_translations(*options.strings);
+    }
     if (!game.user_dir.empty()) {
       game.settings_file = game.user_dir / oa::kOptionsFile;
-      game.settings = oa::load_options(game.settings_file);
+      const oa::Scaling scaling = game.settings.scaling;
+      if (std::error_code ec; std::filesystem::exists(game.settings_file, ec)) {
+        game.settings = oa::load_options(game.settings_file);
+      } else {
+        game.settings = {};
+        game.settings.scaling = scaling;
+      }
     }
     game.settings.scaling = options.scaling.value_or(game.settings.scaling);
     game.settings.fullscreen = options.fullscreen.value_or(game.settings.fullscreen);

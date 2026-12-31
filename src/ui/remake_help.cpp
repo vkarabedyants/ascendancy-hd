@@ -5,6 +5,7 @@
 
 #include "core/error.h"
 #include "ui/help_wnd.h"
+#include "ui/tr.h"
 
 namespace oa {
 
@@ -172,8 +173,8 @@ void show_remake_help(WinMgr& wm, std::string_view topic) {
   if (help == nullptr) {
     throw DataError("windows.txt: no HELPWINDOW");
   }
-  help->open_topic(kHelpFile, std::span(reinterpret_cast<const std::uint8_t*>(kHelpText.data()), kHelpText.size()),
-                   topic);
+  const std::string_view text = translated_help().empty() ? kHelpText : translated_help();
+  help->open_topic(kHelpFile, std::span(reinterpret_cast<const std::uint8_t*>(text.data()), text.size()), topic);
   if (!wm.in_modal()) {
     wm.do_modal(*help, true);
   }

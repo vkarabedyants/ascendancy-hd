@@ -74,4 +74,39 @@ void save_bmp(const std::filesystem::path& path, const Image8& image, const Pale
   }
 }
 
+void save_bmp24(const std::filesystem::path& path, const std::vector<std::uint32_t>& pixels, int width, int height) {
+  const auto w = static_cast<std::uint32_t>(width);
+  const auto h = static_cast<std::uint32_t>(height);
+  const std::uint32_t stride = (w * 3 + 3) & ~3u;
+  const std::uint32_t data_offset = kFileHeaderSize + kInfoHeaderSize;
+  std::vector<std::uint8_t> out;
+  out.reserve(data_offset + std::size_t{stride} * h);
+  out.push_back('B');
+  out.push_back('M');
+  put32(out, data_offset + stride * h);
+  put32(out, 0);
+  put32(out, data_offset);
+  put32(out, kInfoHeaderSize);
+  put32(out, w);
+  put32(out, h);
+  put16(out, 1);
+  put16(out, 24);
+  for (const std::uint32_t v : {0U, stride * h, 2835U, 2835U, 0U, 0U}) {
+    put32(out, v);
+  }
+  for (std::uint32_t y = h; y-- > 0;) {
+    for (std::uint32_t x = 0; x < w; ++x) {
+      const std::uint32_t c = pixels[std::size_t{y} * w + x];
+      out.push_back(static_cast<std::uint8_t>(c & 0xff));
+      out.push_back(static_cast<std::uint8_t>((c >> 8) & 0xff));
+      out.push_back(static_cast<std::uint8_t>((c >> 16) & 0xff));
+    }
+    out.insert(out.end(), stride - w * 3, 0);
+  }
+  std::ofstream file(path, std::ios::binary);
+  if (!file.write(reinterpret_cast<const char*>(out.data()), static_cast<std::streamsize>(out.size()))) {
+    throw std::runtime_error(std::format("cannot write {}", path.string()));
+  }
+}
+
 }  // namespace oa

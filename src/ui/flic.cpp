@@ -47,6 +47,10 @@ void Flic::preload() {
     gs.fade_to_color_step(i);
     gs.wait_vblank();
   }
+  if (HdCanvas* hd = gs.screen().hd_canvas()) {
+    // The film's frames bring their palettes: shown from the 8-bit screen.
+    hd->set_film(true);
+  }
   vfx_pane_wipe(gs.screen(), GSystem::kScreenPane, 0);
 }
 

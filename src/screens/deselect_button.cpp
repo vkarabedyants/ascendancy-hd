@@ -144,7 +144,7 @@ void mix_recess(Image8& screen, const std::array<SlotCorner, kRecessSources.size
       const int fx = src.x + (sy != 0 && sx == 0 ? w - x : x);
       const int fy = src.y + (sx != 0 && sy == 0 ? h - y : y);
       if (screen.contains(fx, fy) && screen.contains(to.x0 + x, to.y0 + y)) {
-        screen.set(to.x0 + x, to.y0 + y, screen.at(fx, fy));
+        screen.copy_pixel(to.x0 + x, to.y0 + y, screen, fx, fy);
       }
     }
   }

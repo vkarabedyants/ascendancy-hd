@@ -19,6 +19,7 @@
 #include "game/raceneg.h"
 #include "game/session.h"
 #include "game/tables.h"
+#include "gfx/hd_draw.h"
 #include "ui/button_group.h"
 #include "ui/dbg_wnd.h"
 #include "ui/edit_field.h"
@@ -243,10 +244,39 @@ void restore_under(Image8& screen, const Pane& pane, std::span<const std::uint8_
   for (int y = 0; y < h; ++y) {
     for (int x = 0; x < w; ++x) {
       if (screen.contains(pane.x0 + x, pane.y0 + y)) {
-        screen.set(pane.x0 + x, pane.y0 + y, buffer[static_cast<std::size_t>(y * w + x)]);
+        screen.set_lo(pane.x0 + x, pane.y0 + y, buffer[static_cast<std::size_t>(y * w + x)]);
       }
     }
   }
+}
+
+// The same on the HD twin: its rows under `pane`, one after the other
+// (none without a twin).
+std::vector<std::uint32_t> save_hd_under(Image8& screen, const Pane& pane) {
+  std::vector<std::uint32_t> out;
+  if (const HdCanvas* hd = screen.hd()) {
+    const int x0 = std::max(pane.x0, 0) * kHdScale;
+    const int x1 = std::min(pane.x1 + 1, screen.width()) * kHdScale;
+    for (int y = std::max(pane.y0, 0) * kHdScale; y < std::min(pane.y1 + 1, screen.height()) * kHdScale; ++y) {
+      out.insert(out.end(), hd->row(y) + x0, hd->row(y) + std::max(x0, x1));
+    }
+  }
+  return out;
+}
+
+void restore_hd_under(Image8& screen, const Pane& pane, const std::vector<std::uint32_t>& saved) {
+  HdCanvas* hd = screen.hd();
+  if (hd == nullptr || saved.empty()) {
+    return;
+  }
+  const int x0 = std::max(pane.x0, 0) * kHdScale;
+  const int w = std::min(pane.x1 + 1, screen.width()) * kHdScale - x0;
+  auto from = saved.begin();
+  for (int y = std::max(pane.y0, 0) * kHdScale; y < std::min(pane.y1 + 1, screen.height()) * kHdScale; ++y, from += w) {
+    std::copy_n(from, w, hd->row(y) + x0);
+  }
+  hd->touch(std::max(pane.x0, 0), std::max(pane.y0, 0), std::min(pane.x1, screen.width() - 1),
+            std::min(pane.y1, screen.height() - 1));
 }
 
 }  // namespace
@@ -465,11 +495,12 @@ void WinMgr::install_screen_handlers() {
   // main 0x1c424: screen 0 shows 0opening.gif, the others their .tmp
   // background.
   set_enter_handler(kScreenOpening, [this](int /*screen*/) {
-    const Image8 gif = decode_gif(services_.files.load("DATA\\0OPENING.GIF"), "DATA\\0OPENING.GIF");
+    Image8 gif = decode_gif(services_.files.load("DATA\\0OPENING.GIF"), "DATA\\0OPENING.GIF");
+    hd_picture(gif, "DATA\\0OPENING.GIF", services_.gsystem.shadow());
     Image8& out = screen();
     for (int y = 0; y < std::min(gif.height(), out.height()); ++y) {
       for (int x = 0; x < std::min(gif.width(), out.width()); ++x) {
-        out.set(x, y, gif.at(x, y));
+        out.copy_pixel(x, y, gif, x, y);
       }
     }
   });
@@ -1570,7 +1601,9 @@ int WinMgr::do_modal(GWindow& dialog, bool remake_window) {
   broadcast(kEventHide, 0, 0, true);
   const Pane under = dialog.pane();
   const bool saved = save_under_;
+  std::vector<std::uint32_t> hd_under;
   if (saved) {
+    hd_under = save_hd_under(screen(), under);
     save_under(screen(), under, scratch_buffer(remake_window));
   }
   add_to_screen(dialog.id(), current_);
@@ -1598,6 +1631,7 @@ int WinMgr::do_modal(GWindow& dialog, bool remake_window) {
   hot_ = -1;
   if (saved) {
     restore_under(screen(), under, scratch_buffer(remake_window));
+    restore_hd_under(screen(), under, hd_under);
   }
   broadcast(kEventShow, 0, 0, true);
   save_under_ = true;

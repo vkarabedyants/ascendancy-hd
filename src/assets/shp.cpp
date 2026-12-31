@@ -4,6 +4,7 @@
 #include <format>
 #include <string>
 
+#include "assets/hd_store.h"
 #include "core/byte_reader.h"
 #include "core/error.h"
 
@@ -49,6 +50,9 @@ ShapeTable::ShapeTable(std::vector<std::uint8_t> data, std::string_view context)
     s.y1 = r.i32();
     if (end > off + kShapeHeader) {
       s.rows = std::span<const std::uint8_t>(data_).subspan(off + kShapeHeader, end - off - kShapeHeader);
+    }
+    if (HdStore* store = hd_store(); store != nullptr && !s.empty()) {
+      s.hd = std::make_shared<HdArt>(*store, HdStore::key(context), shapes_.size());
     }
     shapes_.push_back(s);
   }

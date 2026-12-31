@@ -1,18 +1,24 @@
 #include "screens/options_wnd.h"
 
 #include <algorithm>
+#include <array>
 #include <format>
 #include <memory>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <utility>
 
 #include "assets/gif.h"
+#include "assets/hd_store.h"
+#include "assets/pal.h"
 #include "audio/mixer.h"
 #include "audio/sound_system.h"
 #include "core/error.h"
+#include "gfx/hd_draw.h"
 #include "platform/input.h"
 #include "ui/remake_help.h"
+#include "ui/tr.h"
 
 namespace oa {
 
@@ -84,7 +90,7 @@ void draw_stone_frame(Image8& screen, const Image8& gif, const Pane& inner) {
   const int h = inner.y1 - inner.y0 + 1;
   const auto copy = [&](int dx, int dy, int sx, int sy) {
     if (screen.contains(dx, dy) && gif.contains(sx, sy)) {
-      screen.set(dx, dy, gif.at(sx, sy));
+      screen.copy_pixel(dx, dy, gif, sx, sy);
     }
   };
   for (int f = 0; f < kFrame; ++f) {
@@ -263,7 +269,7 @@ class VolumeSlider final : public GWindow {
     }
     GameFont& font = wm_.large_font();
     font.pane() = pane_;
-    const std::string caption = level_ == 0 ? "Off" : std::format("{} %", level_);
+    const std::string caption = level_ == 0 ? std::string(tr("Off")) : std::format("{} %", level_);
     font.draw_wrapped(screen, 0, 0, caption, kFontCenterH | kFontCenterV, kDefault, 0xff, 0);
   }
 
@@ -295,17 +301,33 @@ struct Setting {
 // The rows, in order (their indices are `OptionsWnd`'s).
 enum SettingRow : std::size_t { kRowVariant, kRowDisplay, kRowScaling, kRowMusic, kRowSound };
 
+// The choices of the Scaling row, in order: the HD art first, with a pack.
+std::span<const Scaling> scalings() {
+  static constexpr std::array<Scaling, 3> kAll = {Scaling::kHd, Scaling::kSmooth, Scaling::kSharp};
+  return std::span(kAll).subspan(hd_store() != nullptr ? 0 : 1);
+}
+
+int scaling_choice(Scaling scaling) {
+  const auto all = scalings();
+  const auto it = std::ranges::find(all, scaling);
+  return it == all.end() ? 0 : static_cast<int>(it - all.begin());
+}
+
 std::vector<Setting> settings() {
   std::vector<std::string_view> variants;
   for (const game::VariantInfo& v : game::kVariants) {
-    variants.push_back(v.label);
+    variants.push_back(tr(v.label));
+  }
+  std::vector<std::string_view> scaling_labels;
+  for (const Scaling s : scalings()) {
+    scaling_labels.push_back(tr(s == Scaling::kHd ? "HD" : s == Scaling::kSmooth ? "Smooth" : "Sharp"));
   }
   return {
-      {"Game Variant", "For the next new game", "oa_variant", std::move(variants)},
-      {"Display", "", "oa_display", {"Window", "Full Screen"}},
-      {"Scaling", "", "oa_scaling", {"Smooth", "Sharp"}},
-      {"Music", "", "oa_music", {}},
-      {"Sound Effects", "", "oa_sound", {}},
+      {tr("Game Variant"), tr("For the next new game"), "oa_variant", std::move(variants)},
+      {tr("Display"), "", "oa_display", {tr("Window"), tr("Full Screen")}},
+      {tr("Scaling"), "", "oa_scaling", std::move(scaling_labels)},
+      {tr("Music"), "", "oa_music", {}},
+      {tr("Sound Effects"), "", "oa_sound", {}},
   };
 }
 
@@ -314,7 +336,7 @@ std::vector<Setting> settings() {
 class OptionsWnd final : public GWindow {
  public:
   OptionsWnd(WinMgr& wm, OptionsContext context, std::shared_ptr<const Image8> gif)
-      : GWindow(wm, "Options", kBodyPane), context_(std::move(context)), gif_(std::move(gif)), settings_(settings()) {
+      : GWindow(wm, std::string(tr("Options")), kBodyPane), context_(std::move(context)), gif_(std::move(gif)), settings_(settings()) {
     selected_.assign(settings_.size(), 0);
     sliders_.assign(settings_.size(), nullptr);
   }
@@ -342,7 +364,7 @@ class OptionsWnd final : public GWindow {
         std::make_unique<RemakeButton>(wm_, wm_.static_string(kOkString), choice_pane(0, 2, kButtonsTop), "oa_ok");
     ok->set_message(kMessageOk, 0, 0);
     add(std::move(ok));
-    auto cancel = std::make_unique<RemakeButton>(wm_, "Cancel", choice_pane(1, 2, kButtonsTop), "oa_cancel");
+    auto cancel = std::make_unique<RemakeButton>(wm_, std::string(tr("Cancel")), choice_pane(1, 2, kButtonsTop), "oa_cancel");
     cancel->set_message(kMessageCancel, 0, 0);
     add(std::move(cancel));
   }
@@ -488,7 +510,7 @@ class OptionsWnd final : public GWindow {
     const bool fullscreen = context_.display != nullptr ? context_.display->fullscreen() : o.fullscreen;
     const Scaling scaling = context_.display != nullptr ? context_.display->scaling() : o.scaling;
     select(kRowDisplay, fullscreen ? 1 : 0);
-    select(kRowScaling, scaling == Scaling::kSharp ? 1 : 0);
+    select(kRowScaling, scaling_choice(scaling));
     saved_options_ = o;
     saved_display_ = DisplayState{.variant = variant, .fullscreen = fullscreen, .scaling = scaling};
     const SoundSystem& sound = wm_.services().sound;
@@ -503,6 +525,14 @@ class OptionsWnd final : public GWindow {
   void sync_display() {
     if (context_.display == nullptr) {
       return;
+    }
+    // F12 changes the scaling.
+    if (const int choice = scaling_choice(context_.display->scaling()); selected_[kRowScaling] != choice) {
+      select(kRowScaling, choice);
+      context_.options->scaling = context_.display->scaling();
+      for (RemakeButton* button : rows_[kRowScaling]) {
+        button->draw(kDrawNormal);
+      }
     }
     const int choice = context_.display->fullscreen() ? 1 : 0;
     if (selected_[kRowDisplay] != choice) {
@@ -554,7 +584,7 @@ class OptionsWnd final : public GWindow {
     RemakeOptions& o = *context_.options;
     o.variant = game::kVariants.at(static_cast<std::size_t>(selected_[kRowVariant])).variant;
     o.fullscreen = selected_[kRowDisplay] == 1;
-    o.scaling = selected_[kRowScaling] == 1 ? Scaling::kSharp : Scaling::kSmooth;
+    o.scaling = scalings()[static_cast<std::size_t>(selected_[kRowScaling])];
     apply(DisplayState{.variant = o.variant, .fullscreen = o.fullscreen, .scaling = o.scaling});
   }
 
@@ -642,7 +672,7 @@ class MenuLayout {
       items_.push_back(w->items());
     }
     spread_ = spread_menu_buttons(panes_, static_cast<int>(panes_.size()) + 1);
-    auto options = std::make_unique<RemakeButton>(wm, "Options", spread_[kOptionsButtonIndex], "oa_options");
+    auto options = std::make_unique<RemakeButton>(wm, std::string(tr("Options")), spread_[kOptionsButtonIndex], "oa_options");
     options->set_message(kMessageChangeScreen, kScreenOptions, 1);
     options_id_ = wm.register_window(std::move(options));
   }
@@ -667,7 +697,7 @@ class MenuLayout {
     Image8& screen = wm_.screen();
     for (int y = 0; y < std::min(gif_->height(), screen.height()); ++y) {
       for (int x = 0; x < std::min(gif_->width(), screen.width()); ++x) {
-        screen.set(x, y, gif_->at(x, y));
+        screen.copy_pixel(x, y, *gif_, x, y);
       }
     }
     if (!original) {
@@ -721,7 +751,7 @@ class MenuLayout {
     Image8& screen = wm_.screen();
     const auto copy_row = [&](int dst, int src) {
       for (int x = kMenuPanel.x0; x <= kMenuPanel.x1; ++x) {
-        screen.set(x, dst, gif_->at(x, src));
+        screen.copy_pixel(x, dst, *gif_, x, src);
       }
     };
     const auto rows = [&](int dst0, int n, int src0, int src1) {
@@ -775,8 +805,11 @@ FullscreenToggled install_options(WinMgr& wm, OptionsContext context) {
   if (context.options == nullptr) {
     throw std::invalid_argument("install_options: no settings");
   }
-  const auto gif =
-      std::make_shared<const Image8>(decode_gif(wm.services().files.load(kOpeningGif), std::string(kOpeningGif)));
+  Image8 picture = decode_gif(wm.services().files.load(kOpeningGif), std::string(kOpeningGif));
+  VgaPalette palette;
+  load_palette(palette, wm.services().files.load("DATA\\game.pal"));
+  hd_picture(picture, kOpeningGif, palette);
+  const auto gif = std::make_shared<const Image8>(std::move(picture));
   auto layout = std::make_shared<MenuLayout>(wm, gif);
   wm.set_enter_handler(0, [layout](int /*screen*/) { layout->enter(); });
 

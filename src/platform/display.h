@@ -19,6 +19,7 @@ namespace oa {
 enum class Scaling : std::uint8_t {
   kSmooth,  // bilinear (the default)
   kSharp,   // nearest neighbour: the original pixels
+  kHd,      // the HD art (`assets/hd_store.h`); without a pack, as kSmooth
 };
 
 // Where the 640x480 picture goes in the window's output, in pixels.
@@ -54,6 +55,17 @@ struct WindowRect {
 // the picture's every edge pixel, and never more than one unit past them.
 WindowRect pointer_confinement(const PictureRect& picture, float density);
 
+// The game's pointer over the HD picture: a frame's pixels (0x00RRGGBB and
+// their coverage, none when opaque), its corner in twin pixels.
+struct HdPointer {
+  int width = 0;
+  int height = 0;
+  const std::uint32_t* pixels = nullptr;
+  const std::uint8_t* alpha = nullptr;
+  int x = 0;
+  int y = 0;
+};
+
 // The game window. The indexed frame is converted through the palette and
 // scaled to the window keeping its 4:3 aspect ratio (black bars), clear of
 // the display cutout on Android, where the window is always the full screen
@@ -75,6 +87,11 @@ class Display {
   // Shows the 640x480 `frame` with `palette`.
   void present(const Image8& frame, const Palette& palette);
 
+  // Shows the HD twin of the frame with the DAC `dac`, `pointer` over it.
+  void present_hd(HdCanvas& canvas, const VgaPalette& dac, const std::optional<HdPointer>& pointer);
+  // Shows the last HD picture again with `pointer`.
+  void move_hd_pointer(const std::optional<HdPointer>& pointer);
+
   // Returns the next pending input event, if any. Alt+Enter (either Enter
   // key) toggles fullscreen, as in DOSBox: its key down, repeats and release
   // never reach the caller.
@@ -95,6 +112,9 @@ class Display {
   void set_fullscreen_listener(std::function<void(bool)> listener);
   Scaling scaling() const;
   void set_scaling(Scaling scaling);
+  // Sets the function called with the new scaling each time F12 changes it:
+  // between the HD art and the original pixels (only once a twin was shown).
+  void set_scaling_listener(std::function<void(Scaling)> listener);
 
  private:
   struct Impl;
