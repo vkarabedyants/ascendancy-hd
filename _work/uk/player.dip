@@ -1,0 +1,164 @@
+Diplomacy text for player.
+
+Everything above the upper-case 'dipvalues' below is comments.  
+Probably should write a personality description up here at the
+top to help keep dialogue consisent.
+
+Humans are curious bipeds that take on wide array of personality traits.
+Depending on the human in question, their attitude could be nearly anything.
+
+DIPVALUES
+
+DECLARE_WAR        70
+ACCEPT_PEACE       100
+PROPOSE_PEACE      150
+BREAK_ALLIANCE     170
+ACCEPT_ALLIANCE    200
+PROPOSE_ALLIANCE   250
+START_ATTITUDE     100
+SHIP_PATIENCE      100
+
+
+ACTIONS
+
+DA_Discover
+%y, ми, %m, шлемо вам вітання. Хай зорі осяють вашу справу істинним світлом.
+
+DA_DiscoverAskHelp
+Яка удача! Ми щойно познайомилися, та нам не завадила б ваша підмога в системі %s.
+
+DA_DeclareWar
+Ми оголошуємо вам війну. Готуйтеся до смерті.
+
+DA_ProposeAlliance
+Пропонуємо союз між нашими народами.
+
+DA_TradeStarlanes
+Ми хотіли б обмінятися знаннями про зоряні шляхи.
+
+DA_TradeStars
+Обміняймося відомостями про зоряні системи.
+
+DA_TradeResearch
+Не бажаєте обмінятися дослідженнями?
+
+DA_OfferPeaceToOtherRace
+Війна потворна. Будь ласка, запропонуйте мир расі %t.
+
+DA_BreakAlliance,
+Ми прийшли повідомити, що наш союз розірвано.
+
+DA_DeclareWarOnOtherRace
+Раса %t шкодить нам обом. Оголосіть їй війну.
+
+DA_BreakAllianceWithOtherRace
+Ваш союз із расою %t не має сенсу. Розірвіть його!
+
+DA_ProposeAllianceToOtherRace
+Раса %t може посприяти нашій справі. Запропонуйте їй союз.
+
+DA_HelpControlSystem
+Нам треба очистити систему %s від ворожих кораблів. Допоможете?
+
+DA_OfferPeace
+Пропонуємо мир, щоб покласти край цьому марному кровопролиттю.
+
+DA_NoDipAction
+До побачення. Сподіваюся, ми ще поговоримо.
+
+
+RESPONSES
+
+DR_RESPONSE_Discover
+Чекаємо на безліч цікавих зустрічей.
+
+DR_ACCEPT_DiscoverAskHelp
+Ви просите чимало, та ми подивимося, чим зарадити.
+
+DR_REJECT_DiscoverAskHelp
+Ми воліємо не встрявати в бої без потреби.
+
+DR_RESPONSE_DeclareWar
+Це було вкрай нерозумно. Ви пошкодуєте про свою безглузду агресію.
+
+DR_ACCEPT_Alliance
+Так! Разом ми принесемо зорям гармонію.
+
+DR_REJECT_Alliance
+Зараз це видається нерозумним. Можливо, згодом.
+
+
+DR_ACCEPT_TradeStarlanes
+Згода. Негайно передам свої дані про зоряні шляхи.
+
+DR_REJECT_TradeStarlanes
+Ні, щось не хочеться малювати вам карту до свого порога.
+
+DR_ACCEPT_TradeStars
+Ми згодні обмінятися відомостями про зоряні системи.
+  
+DR_REJECT_TradeStars
+Ні. Поділишся знаннями про зорі - викажеш свій рідний світ!
+
+DR_ACCEPT_TradeResearch
+Авжеж, міняймося.
+
+DR_REJECT_TradeResearch
+Ні, наші дослідження надто передові, щоб це нам чимось допомогло.
+
+DR_ACCEPT_OfferPeaceToOtherRace
+Мабуть, ви маєте рацію. Ми негайно запропонуємо мир.
+
+DR_REJECT_OfferPeaceToOtherRace
+Боюся, ми дивимося на це по-різному. Війна триває.
+
+DR_RESPONSE_BreakAlliance
+Ось так і псуються стосунки...
+
+DR_ACCEPT_DeclareWarOnOtherRace
+Ми з вами. Негайно оголосимо війну.
+
+DR_REJECT_DeclareWarOnOtherRace
+Ми воліємо вести лише справді необхідні війни.
+
+DR_ACCEPT_BreakAllianceWithOtherRace
+Колись раса %t була нам другом. Та ваша правда... Союз розірвано.
+
+DR_REJECT_BreakAllianceWithOtherRace,
+Тільки не з расою %t. Ні, цей союзник нам украй потрібен.
+
+DR_ACCEPT_ProposeAllianceToOtherRace
+Так, раса %t, мабуть, і справді ставиться до нас мирно.
+
+DR_REJECT_ProposeAllianceToOtherRace
+Наразі нам досить просто миру з расою %t.
+
+DR_ACCEPT_HelpControlSystem
+Ми негайно надішлемо вільні кораблі до системи %s.
+
+DR_REJECT_HelpControlSystem
+Кораблів до системи %s не пошлемо, та допоможемо, якщо будемо поруч.
+
+DR_NOSHIPS_HelpControlSystem
+Наші кораблі надто далеко від системи %s, щоб допомогти. Хай щастить...
+
+DR_NOWAR_HelpControlSystem
+Раси, з якими ми зараз воюємо, не мають кораблів у системі %s.
+
+DR_NOMORESHIPS_HelpControlSystem
+Допоможемо кораблями, що вже в системі %s, але інших вільних немає.
+
+DR_MORESHIPS_HelpControlSystem
+Авжеж. Наші кораблі вже в системі %s, і ми надішлемо ще.
+
+DR_ACCEPT_OfferPeace,
+Згода. Війні між нами кінець.
+
+DR_REJECT_OfferPeace,
+За нинішніх обставин мир неможливий.
+
+DR_NoDipResponse
+Що у вас на думці?
+
+
+END DIPLOMACY

@@ -81,6 +81,7 @@ class Host final : public DisplayControl {
     touch_pointer_ = true;
 #endif
     if (!headless_) {
+      display_.set_stretched(options.settings.stretch);
       if (options.settings.fullscreen) {
         display_.set_fullscreen(true);
       }
@@ -99,6 +100,8 @@ class Host final : public DisplayControl {
   DisplayControl* display_control() { return headless_ ? nullptr : this; }
   bool fullscreen() const override { return display_.fullscreen(); }
   void set_fullscreen(bool fullscreen) override { display_.set_fullscreen(fullscreen); }
+  bool stretched() const override { return display_.stretched(); }
+  void set_stretched(bool stretched) override { display_.set_stretched(stretched); }
   // `Display::set_fullscreen_listener`.
   void set_fullscreen_listener(std::function<void(bool)> listener) {
     display_.set_fullscreen_listener(std::move(listener));

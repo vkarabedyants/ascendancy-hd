@@ -80,9 +80,9 @@ RemakeOptions parse_options(std::string_view text) {
       } else {
         known = false;
       }
-    } else if (key == "fullscreen") {
+    } else if (key == "fullscreen" || key == "stretch") {
       if (const std::optional<bool> v = parse_flag(value)) {
-        options.fullscreen = *v;
+        (key == "stretch" ? options.stretch : options.fullscreen) = *v;
       } else {
         known = false;
       }
@@ -109,8 +109,8 @@ RemakeOptions parse_options(std::string_view text) {
 }
 
 std::string format_options(const RemakeOptions& options) {
-  return std::format("variant={}\nfullscreen={}\nscaling={}\nmusic_volume={}\nsfx_volume={}\n",
-                     game::variant_info(options.variant).key, options.fullscreen ? 1 : 0,
+  return std::format("variant={}\nfullscreen={}\n{}scaling={}\nmusic_volume={}\nsfx_volume={}\n",
+                     game::variant_info(options.variant).key, options.fullscreen ? 1 : 0, options.stretch ? "stretch=1\n" : "",
                      options.scaling == Scaling::kSharp ? "sharp"
                      : options.scaling == Scaling::kHd  ? "hd"
                                                         : "smooth", options.music_volume, options.sfx_volume);

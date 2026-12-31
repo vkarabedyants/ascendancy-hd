@@ -71,7 +71,7 @@ endtext
 pos 0 15
 flags TJ_HC
 text
-Plays in a window or on the full screen.)" OA_KEY_HINT("Alt+Enter also switches between them.") R"(
+Plays in a window or on the full screen. With the HD art, 4:3 keeps the original's proportions, with black bars at the sides.)" OA_KEY_HINT("Alt+Enter also switches between them.") R"(
 endtext
 pos 5 50
 button

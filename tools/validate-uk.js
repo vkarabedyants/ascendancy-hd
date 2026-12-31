@@ -8,6 +8,10 @@ const ALLOWED = /^[\x20-\x7E\x1A\t\r\nА-ЩЬЮЯа-щьюяҐґЄєІіЇї]*$/
 const BANNED_RU = /[ЁЫЭЪёыэъ]/u;
 const HELP_FILES = new Set(['help.txt', 'battle.txt', 'beginnew.txt', 'galactic.txt', 'gizhelp.txt', 'planet.txt',
   'planhelp.txt', 'ship.txt', 'species.txt', 'tutintro.txt', 'tutorial.txt']);
+// Only file names and numbers: nothing to translate.
+const DATA_FILES = new Set(['batfx.txt', 'cosmos.txt', 'gwshare.txt', 'music.txt', 'soundfx.txt', 'starstat.txt']);
+// The engine's buffers: a help text with its line ends, and a sentence of a .dip file (the rest is cut).
+const MAX_HELP_TEXT = 595, MAX_DIP_SENTENCE = 127;
 const TEXT_BLOCKS = { text: 'endtext', intro: 'endintro', power: 'endpower', peace: 'endpeace', neutral: 'endneutral',
   hostile: 'endhostile', enddesc: 'endtext', congrat: 'endtext' };
 
@@ -50,12 +54,18 @@ function parseBlocks(text) {
   return { skeleton, blocks };
 }
 
-function checkBlocks(file, orig, uk, { titles = false, lineLimit = 0 } = {}) {
+function checkBlocks(file, orig, uk, { titles = false, ranks = false, lineLimit = 0 } = {}) {
   const a = parseBlocks(orig), b = parseBlocks(uk);
   const sa = a.skeleton.filter(s => !isComment(s.text)), sb = b.skeleton.filter(s => !isComment(s.text));
   if (sa.length !== sb.length) err(file, 0, `structure lines differ: ${sa.length} vs ${sb.length}`);
+  let inRanks = false;
   for (let i = 0; i < Math.min(sa.length, sb.length); i++) {
     const x = sa[i].text, y = sb[i].text;
+    if (ranks && inRanks && x && !/^\x1a|^end\b/i.test(x)) {
+      if (!y) err(file, sb[i].line, `empty rank for "${x}"`);
+      continue;
+    }
+    if (x === 'ranks') inRanks = true;
     if (titles && x.startsWith('title') && y.startsWith('title')) {
       const ot = x.slice(5).trim(), nt = y.slice(5).trim();
       if (!nt) err(file, sb[i].line, 'empty title');
@@ -74,6 +84,13 @@ function checkBlocks(file, orig, uk, { titles = false, lineLimit = 0 } = {}) {
     if (count(x, /_____/g) !== count(y, /_____/g)) err(file, line, `_____ indent count differs`);
     if (count(x, /\^\^\^\^\^/g) !== count(y, /\^\^\^\^\^/g)) err(file, line, `^^^^^ indent count differs`);
     if (printfSeq(x).join() !== printfSeq(y).join()) err(file, line, `printf ${printfSeq(x)} vs ${printfSeq(y)}`);
+    if (titles) {
+      // The game skips lines that begin like a comment or with a blank.
+      const shown = b.blocks[i].content.filter(l => !/^([ \t\/#]|$)/.test(l));
+      const size = shown.reduce((n, l) => n + l.length + 1, 0);
+      if (size > MAX_HELP_TEXT) err(file, line, `${size} characters, at most ${MAX_HELP_TEXT}`);
+      if (b.blocks[i].content.some(l => /^[\/#]/.test(l))) err(file, line, 'a line begins with # or /: the game skips it');
+    }
     if (x.trim() && y.trim() && y.replace(/[^A-Za-z]/g, '').length > y.length * 0.5) warn(file, line, 'block looks untranslated');
     if (lineLimit) b.blocks[i].content.forEach((l, k) => { if (l.length > lineLimit) warn(file, line + k + 1, `line ${l.length} chars`); });
   }
@@ -121,11 +138,15 @@ function checkDip(file, orig, uk) {
   if (la.length !== lb.length) err(file, 0, `ACTIONS line count ${la.length} vs ${lb.length}`);
   for (let i = 0; i < Math.min(la.length, lb.length); i++) {
     const x = la[i].trim(), y = lb[i].trim();
-    if (/^(D[A-Z]_|ACTIONS|END\b|end\b)/.test(x) || x === '') { if (x !== y) err(file, i, `key line changed: "${x}" -> "${y}"`); continue; }
+    if (/^(D[A-Z]_|ACTIONS|RESPONSES|END\b|end\b)/.test(x) || x === '') { if (x !== y) err(file, i, `key line changed: "${x}" -> "${y}"`); continue; }
     if (dipVars(x) !== dipVars(y)) err(file, i, `variables ${dipVars(x)} vs ${dipVars(y)}: ${y}`);
+    if (y.length > MAX_DIP_SENTENCE) err(file, i, `${y.length} characters, at most ${MAX_DIP_SENTENCE}: ${y}`);
     if (y.replace(/[^A-Za-z]/g, '').length > y.length * 0.6) warn(file, i, `looks untranslated: ${y}`);
   }
 }
+
+// Windows without a TEXTITEM show their NAME; no code looks these two up by it.
+const SHOWN_NAMES = /^NAME\s+(Player\^Color|Intelligence)\s*$/;
 
 function checkWindows(file, orig, uk) {
   const a = orig.split('\n'), b = uk.split('\n');
@@ -137,6 +158,8 @@ function checkWindows(file, orig, uk) {
       if (!my || mx[3].trim() !== my[3].trim()) err(file, i + 1, `TEXTITEM fields changed: ${y}`);
       else if (Math.max(...my[2].split('^').map(p => p.length)) > Math.max(...mx[2].split('^').map(p => p.length)) * 1.3 + 2)
         warn(file, i + 1, `TEXTITEM longer: ${mx[2]} -> ${my[2]}`);
+    } else if (SHOWN_NAMES.test(x)) {
+      if (!/^NAME\s+\S+\s*$/.test(y)) err(file, i + 1, `NAME must be one word (use ^): ${y}`);
     } else if (x !== y) err(file, i + 1, `line changed: "${x}" -> "${y}"`);
   });
 }
@@ -162,11 +185,12 @@ function checkLines(file, orig, uk) {
 function validate(origDir, ukDir, files) {
   for (const f of files) {
     const op = path.join(origDir, f), up = path.join(ukDir, f);
+    if (DATA_FILES.has(f)) continue;
     if (!fs.existsSync(up)) { warn(f, 0, 'not translated yet'); continue; }
     const orig = readOrig(op), uk = readUk(up);
     checkChars(f, uk);
     if (HELP_FILES.has(f)) checkBlocks(f, orig, uk, { titles: true });
-    else if (f === 'history.txt' || /^end-/.test(f)) checkBlocks(f, orig, uk, {});
+    else if (f === 'history.txt' || /^end-/.test(f)) checkBlocks(f, orig, uk, { ranks: /^end-/.test(f) });
     else if (f === 'static.txt') checkStatic(f, orig, uk);
     else if (['restree.txt', 'gizmos.txt', 'planitem.txt'].includes(f)) checkNameList(f, orig, uk);
     else if (/\.dip$/.test(f)) checkDip(f, orig, uk);

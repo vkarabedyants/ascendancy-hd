@@ -7,7 +7,8 @@ Standard=Стандартний
 Antagonizer=Antagonizer
 Display=Екран
 Window=У вікні
-Full Screen=На весь екран
+Full Screen=Весь екран
+Screen 4:3=Екран 4:3
 Scaling=Графіка
 HD=HD
 Smooth=Згладжена
@@ -70,7 +71,7 @@ endtext
 pos 0 15
 flags TJ_HC
 text
-Гра у вікні або на весь екран. Перемикає також Alt+Enter.
+Гра у вікні або на весь екран. "Екран 4:3" зберігає пропорції оригіналу, з чорними смугами з боків. Вікно й екран перемикає також Alt+Enter.
 endtext
 pos 5 50
 button

@@ -66,7 +66,7 @@ def ukrainian(out):
             with open(p, 'w', encoding='utf8', newline='') as f:
                 f.write(s)
         r = subprocess.run(['node', os.path.join(ROOT, 'tools', 'pack-uk.js'), game, uk,
-                            os.path.join(ROOT, '_work', 'intro-uk.fnt')], capture_output=True, text=True, encoding='utf8')
+                            os.path.join(ROOT, '_work', 'intro-uk.fnt'), 'full'], capture_output=True, text=True, encoding='utf8')
         if r.returncode:
             sys.exit(r.stdout + r.stderr)
         for c in ('ASCUA00.COB', 'ASCUA01.COB', 'ASCUA02.COB'):
@@ -92,12 +92,20 @@ README = '''ASCENDANCY HD
                                                усиленным ИИ Antagonizer
   Play HD (English).bat                      - оригинальный английский текст
 
-Перевод тот же, что в DOS-версии: часть длинных текстов пока на английском.
+Переведено всё: меню, справка, обучение, истории рас, дипломатия, титры
+вступления. По-английски остаются имена звёзд и кораблей в старых сохранениях
+и в уроках: они записаны внутри сохранений. В новых играх звёзды украинские.
+
+Экран
+-----
+Игра открывается на весь экран. Её картинка имеет форму 4:3, а экран шире,
+поэтому она растянута до краёв. Без растяжения (с полосами по бокам):
+"Налаштування" -> "Екран" -> "Екран 4:3". Там же можно выбрать окно.
 
 Клавиши
 -------
   F12            HD-графика / графика 1995 года, в любой момент
-  Alt+Enter      окно / полный экран
+  Alt+Enter      окно / весь экран
   Alt+L, Alt+S   загрузить, сохранить
   Alt+M, Alt+N   музыка, звуки: выключить / включить
   Alt+G          снимок экрана (папка saves)

@@ -19,6 +19,9 @@ Run from the repo root. There is no package manifest, test suite or linter; the 
 node tools\validate-uk.js _work\cob00 _work\uk
 node tools\validate-uk.js _work\cob00 _work\uk static.txt
 
+# Texts of the help, tutorials, histories and diplomacy as numbered lines, for retranslating many at once
+node tools\uk-units.js extract|check|apply   (usage in the file)
+
 # Build the Ukrainian archives into the game folder (third argument optional: adds ASCUA02.COB)
 node tools\pack-uk.js Ascendancy\GAME _work\uk _work\intro-uk.fnt
 
@@ -35,7 +38,7 @@ _work\venv\Scripts\python.exe tools\intro_font.py _work\cob02\data\intro.fnt _wo
 Ascendancy\tools\run.ps1 -Mode neural|hd|sharp|crt -Lang ua|en -Exe ASCEND.EXE|ANTAG.EXE
 ```
 
-The validator currently reports one false error per `end-*.txt` file (5 in total): the line after `ranks` is a translatable rank name, but the validator treats it as structure. Any other ERROR is real.
+The validator reports no errors now, only a dozen length warnings: any ERROR is real.
 
 ### HD version
 
@@ -48,6 +51,8 @@ node hd\tools\tour.js <data folder> <out> [filter] [parallel]  # screens: 640x48
 $env:OA_DATA='<data folder>'; $env:OA_HD='C:/code/game/hd/pack'
 hd\build\release\tests\oa_tests.exe "[hd]"           # one group of tests; runtests.js runs them all
 ```
+
+`oa_tests.exe "[text]"` measures every help, history and diplomacy text against its box: run it on a Ukrainian data folder after changing translations.
 
 47 engine tests fail and 5 hang without the CD's own saves, in the unmodified engine too (`hd\build\base`): compare lists, not counts. The engine opens a message box on a bad option, so a scripted run with one hangs.
 
@@ -81,7 +86,7 @@ The game renders 640x480 in 256 colors, so image quality comes only from scaling
 
 ### HD version (`hd/`, output `AscendancyHD/`)
 
-`hd/engine` is OpenAscendance (C++20, SDL3, MIT) with an HD layer. The game's 8-bit 640x480 screen is untouched and must stay bit-exact; beside it lives a 2560x1920 twin (`HdCanvas`, pixels `0xIIRRGGBB`, II = palette index), and each `vfx_*` drawing function draws in both (`src/gfx/hd_draw.cpp`). `HdStore` (`src/assets/hd_store.cpp`) reads the pack and falls back to the enlarged original for a missing frame; `override/<file>/<n>.png` replaces a frame. Race-coloured frames carry a matte and a shade plane, so palette tables recolour them. `tr()` translates the engine's own texts from `hd/lang/uk.txt`.
+`hd/engine` is OpenAscendance (C++20, SDL3, MIT) with an HD layer. The game's 8-bit 640x480 screen is untouched and must stay bit-exact; beside it lives a 2560x1920 twin (`HdCanvas`, pixels `0xIIRRGGBB`, II = palette index), and each `vfx_*` drawing function draws in both (`src/gfx/hd_draw.cpp`). `HdStore` (`src/assets/hd_store.cpp`) reads the pack and falls back to the enlarged original for a missing frame; `override/<file>/<n>.png` replaces a frame. Race-coloured frames carry a matte and a shade plane, so palette tables recolour them. Full screen stretches the 4:3 picture over the display unless `options.cfg` says otherwise (`Display::place`). `tr()` translates the engine's own texts from `hd/lang/uk.txt`.
 
 The pack is made by a neural network on a shared Intel GPU, which can silently return garbage under load: `make_pack.py` checks every output against its source, and nothing should skip that check.
 
@@ -90,6 +95,7 @@ The pack is made by a neural network on a shared Intel GPU, which can silently r
 - **COB**: `u32` file count, 50-byte names, `u32` offsets, data. An entry's size is implied by the next offset.
 - **FNT**: magic, `u32` glyph count, height, transparent color, offset table; each glyph is `u32` width plus row-major pixel bytes. Originals have 128 glyphs; the engine also draws codes 128-255 if the font is extended to 256, which is how CP1251 Cyrillic works.
 - **Font memory limit**: the game crashes (`Assert Failed: flic.cpp Line 1507`) when smfont and bigfont together are too large: 24.4 KB works, 31.6 KB fails, the current build is 19.1 KB. The size stays low because Cyrillic lookalikes reuse the Latin glyph and all empty codes share one glyph. Both FNT writers deduplicate by object identity, so copying a glyph object silently undoes the saving.
+- **Intro font**: the same memory limit; `pack-uk.js` keeps only the letters used in `subtitle.txt` (28 KB of 84 KB), so a changed subtitle needs a rebuild, never a hand-made `ASCUA02.COB`. The HD version needs the whole font (`pack-uk.js ... full`, as `package.py` calls it): the letters of its pack are matched against it, and with the small one its film has no titles.
 - **Text**: `_work/uk/` is UTF-8 with any line endings; `pack-uk.js` produces CP1251 and restores the original CRLF and the trailing Ctrl+Z (0x1A). The encoder accepts Russian ъ, ы and э even though the fonts have no glyphs for them; only the validator catches those.
 
 `tools/le.py` loads DOS4GW LE executables with relocations applied and provides Capstone disassembly for studying `ASCEND.EXE`. It is mainly used as an importable module (`LE(path).disasm(addr)`).

@@ -1,0 +1,167 @@
+TITLEBOX      0
+TITLERECT_X0  0
+TITLERECT_Y0  379
+TITLERECT_X1  639
+TITLERECT_Y1  419
+
+SUBFONT       1
+FONTFILE      DATA\INTRO.FNT
+FONTPALETTE   DATA\SUBFONT.PAL
+FONTPALSTART  240
+FONTPALCOUNT  16
+FONTBACKCOLOR 0
+
+DELAY         3
+FRAMENUMBER   1
+FRAME_RATE    12
+
+DIGITALMUSIC  16
+TUNEID        6
+COMMAND       1
+FRAMENUMBER   20 
+
+DIGITALMUSIC  16
+TUNEID        7
+COMMAND       1
+FRAMENUMBER   988 
+
+FADEMUSIC     11
+CHANNEL       0
+VOLUME        100
+FRAMENUMBER   966 
+
+FADEMUSIC     11
+CHANNEL       0
+VOLUME        80
+FRAMENUMBER   971 
+
+FADEMUSIC     11
+CHANNEL       0
+VOLUME        60
+FRAMENUMBER   976 
+
+FADEMUSIC     11
+CHANNEL       0
+VOLUME        30
+FRAMENUMBER   981 
+
+FADEMUSIC     11
+CHANNEL       0
+VOLUME        127
+FRAMENUMBER   988 
+
+
+
+
+SUBTITLE      2
+TEXT          ЦЯ_ГАЛАКТИКА_НАЛІЧУЄ
+FRAME_START   55
+FRAME_END     60
+
+SUBTITLE      2
+TEXT          ТРИСТА_МІЛЬЯРДІВ_ЗІРОК.
+FRAME_START   120
+FRAME_END     125
+
+SUBTITLE      2
+TEXT          ШІСТДЕСЯТ_ТИСЯЧ_СТОЛІТЬ_ТОМУ
+FRAME_START   185
+FRAME_END     190
+
+SUBTITLE      2
+TEXT          НАВКОЛО_ЦИХ_ЗІРОК_КРУЖЛЯЛО
+FRAME_START   240
+FRAME_END     230
+
+SUBTITLE      2
+TEXT          ПОНАД_ДВАДЦЯТЬ_МІЛЬЯРДІВ
+FRAME_START   280
+FRAME_END     285
+
+SUBTITLE      2
+TEXT          ПЛАНЕТ,_ПРИДАТНИХ_ДЛЯ_ЖИТТЯ.
+FRAME_START   340
+FRAME_END     345
+
+SUBTITLE      2
+TEXT          НА_ДЕЯКИХ_ІЗ_ЦИХ_ПЛАНЕТ
+FRAME_START   415
+FRAME_END     420
+
+DELAY         3
+FRAMENUMBER   474
+FRAME_RATE    10
+
+SUBTITLE      2
+TEXT          РОЗВИНУЛОСЯ_РОЗУМНЕ_ЖИТТЯ.
+FRAME_START   480
+FRAME_END     490
+
+DELAY         3
+FRAMENUMBER   544
+FRAME_RATE    10
+
+SUBTITLE      2
+TEXT          ДЕЯКІ_РАСИ_НАВЧИЛИСЯ
+FRAME_START   545
+FRAME_END     550
+
+DELAY         3
+FRAMENUMBER   604
+FRAME_RATE    12
+
+SUBTITLE      2
+TEXT          ПОДОРОЖУВАТИ_КОСМОСОМ.
+FRAME_START   605
+FRAME_END     615
+
+DELAY         3
+FRAMENUMBER   669
+FRAME_RATE    12
+
+SUBTITLE      2
+TEXT          ДОСЛІДЖУЮЧИ_ГАЛАКТИКУ,
+FRAME_START   670
+FRAME_END     675
+
+SUBTITLE      2
+TEXT          ВОНИ_ЗУСТРІЛИ_ОДНА_ОДНУ.
+FRAME_START   725
+FRAME_END     735
+
+SUBTITLE      2
+TEXT          РАЗЮЧЕ_НЕСХОЖІ_КУЛЬТУРИ
+FRAME_START   815
+FRAME_END     825
+
+SUBTITLE      2
+TEXT          ЗМАГАЛИСЯ_ЗА_ТІ_САМІ_СВІТИ.
+FRAME_START   875
+FRAME_END     880
+
+SUBTITLE      2
+TEXT          У_ВИРІ_ВЕЛИКИХ_ПОТРЯСІНЬ,
+FRAME_START   960
+FRAME_END     970
+
+SUBTITLE      2
+TEXT          ЯКІ_НАСТАЛИ_ПОТІМ,
+FRAME_START   1020
+FRAME_END     1025
+
+SUBTITLE      2
+TEXT          ОДНА_З_ЦИХ_РАС
+FRAME_START   1075
+FRAME_END     1076
+
+SUBTITLE      2
+TEXT          МАЛА_ЗДОБУТИ
+FRAME_START   1118
+FRAME_END     1119
+
+END           -1
+
+
+
+
+

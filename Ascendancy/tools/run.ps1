@@ -51,7 +51,26 @@ if (-not (Get-Process Magpie -ErrorAction SilentlyContinue)) {
 
 # Window size in physical pixels: one DOS pixel = one screen pixel before upscaling.
 $env:SDL_WINDOWS_DPI_SCALING = '0'
-Start-Process -FilePath $dosbox -WorkingDirectory $root -Wait -ArgumentList $dosboxArgs
+$dos = Start-Process -FilePath $dosbox -WorkingDirectory $root -PassThru -ArgumentList $dosboxArgs
+
+# Magpie scales only the active window, and Windows may open DOSBox behind the others: bring it to the front.
+Add-Type -Namespace Ascendancy -Name Win -MemberDefinition @'
+[DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+[DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+[DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint flags, IntPtr extra);
+'@
+for ($i = 0; $i -lt 50 -and -not $dos.HasExited; $i++) {
+    Start-Sleep -Milliseconds 200
+    $dos.Refresh()
+    $window = $dos.MainWindowHandle
+    if ($window -eq [IntPtr]::Zero) { continue }
+    if ([Ascendancy.Win]::GetForegroundWindow() -eq $window) { break }
+    # Windows lets a background program change the active window only right after a key press; F15 does nothing.
+    [Ascendancy.Win]::keybd_event(0x7E, 0, 0, [IntPtr]::Zero)
+    [Ascendancy.Win]::keybd_event(0x7E, 0, 2, [IntPtr]::Zero)
+    [void][Ascendancy.Win]::SetForegroundWindow($window)
+}
+$dos.WaitForExit()
 
 if ($startedMagpie) {
     Get-Process Magpie -ErrorAction SilentlyContinue | Stop-Process -Force

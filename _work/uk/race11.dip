@@ -1,0 +1,177 @@
+Diplomacy text for Ungooma - SA_BumpShipsInLanes
+
+Everything above the upper-case 'dipvalues' below is comments.  
+Probably should write a personality description up here at the
+top to help keep dialogue consisent.
+
+are brain parasites.  Their mind-control can leave a victim uncertain of
+which memories are real and which were implanted.
+
+The Ungooma are a relatively trustworthy and agreeable species that goes
+out of its way to build trust in others--to overcome its parasitic beginnings
+and haunting ability.  They attempt to get along with everyone (they are
+obsequious diplomats) while halting everyone's advance into space.  The
+Ungooma hope to remain undiscovered by other species.
+
+
+DIPVALUES
+
+DECLARE_WAR        200
+ACCEPT_PEACE       300
+PROPOSE_PEACE      400
+BREAK_ALLIANCE     450
+ACCEPT_ALLIANCE    600
+PROPOSE_ALLIANCE   750
+START_ATTITUDE     410
+SHIP_PATIENCE      140
+BIO_PERIOD         200
+BIO_MAXPOSITVE     3
+BIO_MAXNEGATIVE    -3
+BIO_SIN_X          2
+BIO_SIN_HALF_X     3
+BIO_SIN_TWICE_X    -1
+NEG_PLAYER_TURNS   59
+
+ACTIONS
+
+DA_Discover
+Ми - %m. Благаємо, не кривдьте нас!
+
+DA_DiscoverAskHelp
+%y, благаємо: допоможіть нам у системі %s!
+
+DA_DeclareWar
+Ми -ковть- оголошуємо вам війну.
+
+DA_ProposeAlliance
+О могутня расо %y! Будьте нашими союзниками! Ми станемо вам у пригоді!
+
+DA_TradeStarlanes
+Якщо це вас не розгніває, обміняймося знаннями про зоряні шляхи.
+
+DA_TradeStars
+Ми, %m, бачили багато зір. Чи не обміняєтеся з нами знаннями про них?
+
+DA_TradeResearch
+Ми, %m, слабкі, зате дуже розумні. Чи не обміняєтеся з нами технологіями?
+
+DA_OfferPeaceToOtherRace
+Ми, %m, слабкі, а раса %t була до нас добра. Будь ласка, запропонуйте їй мир.
+
+DA_BreakAlliance,
+%y, ми -ковть- розриваємо союз із вами.
+
+DA_DeclareWarOnOtherRace
+Будь ласка, дуже просимо: оголосіть війну расі %t! Вона всіх кривдить.
+
+DA_BreakAllianceWithOtherRace
+Краще розірвіть союз із расою %t. Вона дуже-дуже зла.
+
+DA_ProposeAllianceToOtherRace
+Укладіть союз із расою %t. Тоді ми всі разом дружитимемо!
+
+DA_HelpControlSystem
+Нам дуже-дуже потрібна підмога в боях у системі %s. Допоможіть, будь ласка.
+
+DA_OfferPeace
+Нам так прикро через цю жахливу війну. Будь ласка, помиріться з нами.
+
+DA_NoDipAction
+Ну, тоді гаразд, %y.
+
+
+RESPONSES
+
+DR_RESPONSE_Discover
+Ми - %m. Благаємо, не кривдьте нас!
+
+DR_ACCEPT_DiscoverAskHelp
+Ми слабкі й миршаві, але допоможемо вам, якщо зможемо.
+
+DR_REJECT_DiscoverAskHelp
+Ми не можемо вам допомогти. Це надто, надто небезпечно.
+
+DR_RESPONSE_DeclareWar
+О ні! Тепер ми, %m, напевно загинемо!
+
+DR_ACCEPT_Alliance
+Ми, %m, такі миршаві, а ви, %y, такі могутні! Ми залюбки укладемо з вами союз.
+
+DR_REJECT_Alliance
+Ми глибоко вас шануємо, та зараз не можемо укласти з вами союз.
+
+DR_ACCEPT_TradeStarlanes
+Ми негайно розповімо вам усе, що знаємо.
+
+DR_REJECT_TradeStarlanes
+Зараз ми б краще утрималися від обміну. Сподіваємося, ви не гніваєтеся.
+
+DR_ACCEPT_TradeStars
+Ми, %m, радо погоджуємося.
+  
+DR_REJECT_TradeStars
+Ми дуже боїмося, що ви знайдете наш рідний світ і знищите нас.
+
+DR_ACCEPT_TradeResearch
+Так! Ми, %m, розумні, але ви, %y, мабуть, значно розумніші.
+
+DR_REJECT_TradeResearch
+Для наших скромних амбіцій нам вистачає тих технологій, що є.
+
+DR_ACCEPT_OfferPeaceToOtherRace
+%y, яка мудра думка! Сподіваємося, вони погодяться.
+
+DR_REJECT_OfferPeaceToOtherRace
+Не можемо. Мусимо здолати свій страх і битися далі.
+
+DR_RESPONSE_BreakAlliance
+Ой лишенько. Як це прикро.
+
+DR_ACCEPT_DeclareWarOnOtherRace
+Раса %t могутня, і ми її боїмося, але раса %y ще могутніша. Ми скоримося вашій волі.
+
+DR_REJECT_DeclareWarOnOtherRace
+Раса %t надто сильна, а ми, %m, такі маленькі й слабкі.
+
+DR_ACCEPT_BreakAllianceWithOtherRace
+Ми зробимо, як ви просите. Сподіваємося, раса %t не розгнівається.
+
+DR_REJECT_BreakAllianceWithOtherRace,
+Але ж ми, %m, такі маленькі й бідолашні! Нам потрібен кожен друг!
+
+DR_ACCEPT_ProposeAllianceToOtherRace
+Так, запропонуємо! Може, раса %t теж із нами подружиться.
+
+DR_REJECT_ProposeAllianceToOtherRace
+Раса %t часто нас кривдила. Ми не віримо, що з неї вийде добрий союзник.
+
+DR_ACCEPT_HelpControlSystem
+Ми слабкі, але пошлемо до системи %s усі кораблі, які зможемо.
+
+DR_REJECT_HelpControlSystem
+У нас немає зайвих сил, щоб допомогти вам.
+
+DR_NOSHIPS_HelpControlSystem
+Ті кілька кораблів, що ми маємо, надто далеко. Нам дуже прикро.
+
+DR_NOWAR_HelpControlSystem
+У системі %s в нас немає ворогів, тож ми не можемо там за вас битися.
+
+DR_NOMORESHIPS_HelpControlSystem
+Ми, %m, бідні та слабкі, і вже робимо все, що можемо!
+
+DR_MORESHIPS_HelpControlSystem
+Нам це майже не до снаги, та заради могутньої раси %y ми надішлемо ще підмогу.
+
+DR_ACCEPT_OfferPeace,
+Ми з вдячністю приймаємо вашу великодушну пропозицію миру.
+
+DR_REJECT_OfferPeace,
+Ні. Ми слабкі, а ви сильні, але ми битимемося далі.
+
+DR_NoDipResponse
+Чим ми, %m, такі маленькі, можемо вам допомогти?
+
+
+END DIPLOMACY
+

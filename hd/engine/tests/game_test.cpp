@@ -106,6 +106,21 @@ TEST_CASE("loading then saving 01.SAV zeroes the AI target counts and keeps the 
   CHECK(image.races[1].target_count == 3);
 }
 
+TEST_CASE("a save of another language takes the research names of this one", "[game][content]") {
+  OA_REQUIRE_TABLES(t);
+  const auto install = test::game_install();
+  SaveImage image = parse_save(install->read("01.SAV"));
+  image.research.items[3].name = {'S', 'a', 'v', 'e', 'd'};
+  Session session(*t);
+  load_game(session, image);
+  CHECK(name_view(session.game->research.items[3].name) == name_view(t->research.items[3].name));
+  // Another tree keeps the names it was saved with.
+  --image.research.count;
+  Session other(*t);
+  load_game(other, image);
+  CHECK(name_view(other.game->research.items[3].name) == "Saved");
+}
+
 TEST_CASE("the variant is a trailer after the window state, absent for Standard", "[game][content]") {
   const auto install = test::game_install();
   if (!install) {

@@ -1,0 +1,175 @@
+Diplomacy text for MEBES - SA_MoreMaxPop
+
+Everything above the upper-case 'dipvalues' below is comments.  
+Probably should write a personality description up here at the
+top to help keep dialogue consisent.
+
+are large single-celled creatures that reproduce at will.  They are
+extremely expansionistic and hard to communicate with.
+
+They are kind of disgusting and tend to repel other species,
+so their diplomacy is plaintive and humble, although they tend to
+concentrate more on conquest and expansion than on planetary development.
+Given nutrition, an individual Mebe can explode into a large population
+very quickly.
+
+
+DIPVALUES
+
+DECLARE_WAR        170
+ACCEPT_PEACE       290
+PROPOSE_PEACE      360
+BREAK_ALLIANCE     450
+ACCEPT_ALLIANCE    550
+PROPOSE_ALLIANCE   690
+START_ATTITUDE     370
+SHIP_PATIENCE      110
+BIO_PERIOD         700
+BIO_MAXPOSITVE     3
+BIO_MAXNEGATIVE    -3
+BIO_SIN_X          0
+BIO_SIN_HALF_X     -2
+BIO_SIN_TWICE_X    1
+NEG_PLAYER_TURNS   66
+
+ACTIONS
+
+DA_Discover
+Ми, %m, вітаємо вас, дивовижна расо %y. Хай ваше потомство живе вічно.
+
+DA_DiscoverAskHelp
+Ми, %m, у небезпеці в системі %s, і нас там багато. Будь ласка, допоможіть.
+
+DA_DeclareWar
+Ми, %m, одним пронизливим голосом оголошуємо вам війну.
+
+DA_ProposeAlliance
+Заради добра нашої малечі укладімо союз.
+
+DA_TradeStarlanes
+%y, ви стільки мандрували! Обміняймося відомостями про зоряні шляхи.
+
+DA_TradeStars
+Розкажімо одне одному про дива щойно відкритих зір.
+
+DA_TradeResearch
+Ми, %m, багато чого можемо вас навчити. Обміняєтеся з нами технологіями?
+
+DA_OfferPeaceToOtherRace
+Заради прийдешніх поколінь припиніть війну з расою %t.
+
+DA_BreakAlliance,
+Ви, %y, подаєте поганий приклад нашим малим мебенятам. Наш союз розірвано.
+
+DA_DeclareWarOnOtherRace
+Будь ласка, оголосіть війну холодній, безсердечній расі %t.
+
+DA_BreakAllianceWithOtherRace
+Вашому потомству союз із расою %t нічого не дасть.
+
+DA_ProposeAllianceToOtherRace
+Запропонуйте союз расі %t, щоб ваші нащадки жили в злагоді.
+
+DA_HelpControlSystem
+Ми, %m, гинемо без ліку в боях у системі %s. Чи можете нам допомогти?
+
+DA_OfferPeace
+Покінчімо з цією страшною війною й подаруймо нашим нащадкам світліше майбутнє.
+
+DA_NoDipAction
+Ми, %m, чекаємо на ваше прохання.
+
+RESPONSES
+
+DR_RESPONSE_Discover
+Нехай ми та наші нащадки житимемо поруч у мирі.
+
+DR_ACCEPT_DiscoverAskHelp
+Ми, %m, спробуємо вам допомогти.
+
+DR_REJECT_DiscoverAskHelp
+Ми поділяємо вашу тривогу, але не можемо ризикувати життям Мебів у системі %s.
+
+DR_RESPONSE_DeclareWar
+Наші діти плачуть від вашої жорстокості.
+
+DR_ACCEPT_Alliance
+Так! На потомство рас %m та %y чекає світле майбутнє.
+
+DR_REJECT_Alliance
+Ми, %m, ще не готові до союзу з расою %y.
+
+DR_ACCEPT_TradeStarlanes
+Так. Схвильовано чекаємо на ваші дані.
+
+DR_REJECT_TradeStarlanes
+Ні. Можливо, згодом, коли ваші мандри сягнуть далі.
+
+DR_ACCEPT_TradeStars
+Розкажімо одне одному трохи про галактику.
+  
+DR_REJECT_TradeStars
+Така угода була б для нас несправедливою.
+
+DR_ACCEPT_TradeResearch
+Звісно! Може, ми подаруємо прийдешнім поколінням мудріше й світліше майбутнє.
+
+DR_REJECT_TradeResearch
+Наші дослідження далеко випередили ваші.
+
+DR_ACCEPT_OfferPeaceToOtherRace
+Ми згодні припинити цю війну, що загрожує нам і нашим дітям.
+
+DR_REJECT_OfferPeaceToOtherRace
+Ми не можемо собі дозволити пропонувати мир підступній расі %t.
+
+DR_RESPONSE_BreakAlliance
+Тепер ми починаємо боятися за себе і своє потомство.
+
+DR_ACCEPT_DeclareWarOnOtherRace
+Ми згодні, але сподіваємося, що війна буде стрімкою й короткою.
+
+DR_REJECT_DeclareWarOnOtherRace
+Ми не бажаємо вбивати сумирну расу %t та її потомство.
+
+DR_ACCEPT_BreakAllianceWithOtherRace
+Може, раса %t не така приязна, якою здається. Ми розірвемо союз.
+
+DR_REJECT_BreakAllianceWithOtherRace,
+Мусимо відмовити. До доброї раси %t ми маємо лише дружні почуття.
+
+DR_ACCEPT_ProposeAllianceToOtherRace
+Гарна думка. Наші нащадки подякують нам за це.
+
+DR_REJECT_ProposeAllianceToOtherRace
+Ми не надто довіряємо расі %t. Ми не укладемо з нею союзу.
+
+DR_ACCEPT_HelpControlSystem
+Шляхетна расо %y, ми надішлемо свої сили вам на допомогу.
+
+DR_REJECT_HelpControlSystem
+Наші кораблі невтомно боронять наші власні колонії. Ми не можемо вам допомогти.
+
+DR_NOSHIPS_HelpControlSystem
+Ми хочемо вам допомогти, але наші кораблі просто надто далеко.
+
+DR_NOWAR_HelpControlSystem
+Ми, %m, ні з ким не воюємо в системі %s. Ми не можемо вам допомогти.
+
+DR_NOMORESHIPS_HelpControlSystem
+Ми віддали всі кораблі, які могли. Доведеться обійтися ними.
+
+DR_MORESHIPS_HelpControlSystem
+Ваша дружба для нас дуже важлива. Ми надішлемо вам на допомогу ще кораблі.
+
+DR_ACCEPT_OfferPeace,
+Війні кінець. Тепер наші діти можуть бути щасливі й не боятися лиха.
+
+DR_REJECT_OfferPeace,
+%y, ви мерзенні дітовбивці! Ми відмовляємося від миру з вами.
+
+DR_NoDipResponse
+Ми та наші діти до ваших послуг.
+
+
+END DIPLOMACY

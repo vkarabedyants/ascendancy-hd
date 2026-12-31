@@ -1,0 +1,174 @@
+Diplomacy text for CAPELONS - SA_ShieldPlanets.
+
+Everything above the upper-case 'dipvalues' below is comments.  
+Probably should write a personality description up here at the
+top to help keep dialogue consisent.
+
+are adept at camoflage, self-protection, and survival.  They keep their
+motives hidden and are cunning diplomats.
+
+The Capelons are untrusting to the point of paranoia, and they are good at
+hiding their motives.  They are shrewd diplomats.  They try to avoid
+aggression, but are quick to percieve a threat.  Sometimes they seem to
+respond to threats that exist only in their paranoid minds, so their
+diplomacy seems volatile to others.
+
+DIPVALUES
+
+DECLARE_WAR        250
+ACCEPT_PEACE       350
+PROPOSE_PEACE      450
+BREAK_ALLIANCE     570
+ACCEPT_ALLIANCE    650
+PROPOSE_ALLIANCE   790
+START_ATTITUDE     310
+SHIP_PATIENCE      80
+BIO_PERIOD         800
+BIO_MAXPOSITVE     5
+BIO_MAXNEGATIVE    -5
+BIO_SIN_X          0
+BIO_SIN_HALF_X     3
+BIO_SIN_TWICE_X    -2
+NEG_PLAYER_TURNS   72
+
+ACTIONS
+
+DA_Discover
+%y... Ми про вас чули. І не зовсім певні, що про вас думати.
+
+DA_DiscoverAskHelp
+А, %y. Колись наші раси разом билися в далекому світі. Допоможіть нам у системі %s.
+
+DA_DeclareWar
+Ми давно підозрювали, що ви, %y, проти нас. І не помилилися. Отже, війна.
+
+DA_ProposeAlliance
+На думку наших радників, становище в галактиці може вимагати союзу з вами.
+
+DA_TradeStarlanes
+Повірте, ми, %m, пильно бережемо свої знання, та все ж пропонуємо обмін даними про зоряні шляхи.
+
+DA_TradeStars
+Пропонуємо обмін знаннями про зорі. Знання - це сила.
+
+DA_TradeResearch
+Наші вчені вважають, що дослідження раси %m пішли б вам на користь. Обміняємося?
+
+DA_OfferPeaceToOtherRace
+Так, расі %t не завжди можна довіряти, але, гадаємо, вам слід із нею помиритися.
+
+DA_BreakAlliance
+Між расами %y та %m зникла довіра. Ми хотіли б розірвати наш союз.
+
+DA_DeclareWarOnOtherRace
+Погляньте на расу %t нашими очима - і оголосіть їй війну!
+
+DA_BreakAllianceWithOtherRace
+Ви, %y, страшенно довіряєте расі %t. Аж надто довіряєте. Розірвіть цей союз.
+
+DA_ProposeAllianceToOtherRace
+Колись ми боялися раси %t, та на світі повно й гіршого зла. Укладіть із нею союз.
+
+DA_HelpControlSystem
+Вельмишановна расо %y! Ми, %m, воюємо в системі %s. Чи не бажаєте до нас приєднатися?
+
+DA_OfferPeace
+Ми переглянули свої мотиви й наміри щодо цієї галактики. Укладімо мир.
+
+DA_NoDipAction
+%y, маєте на думці ще щось? Тільки чесно.
+
+RESPONSES
+
+DR_RESPONSE_Discover
+%y, якщо не помиляємося? Ми, %m, народ обережний, але хай це вас не відлякує.
+
+DR_ACCEPT_DiscoverAskHelp
+Боїмося, ваші вороги зненавидять нас за це вдвічі дужче, але ми цінуємо вашу довіру. Допоможемо.
+
+DR_REJECT_DiscoverAskHelp
+Бій, у який ви встряли, не вартий нашого втручання.
+
+DR_RESPONSE_DeclareWar
+Нерозумна расо %y! Скоро ви дізнаєтеся, чому про війни раси %m не розповідають малим дітям.
+
+DR_ACCEPT_Alliance
+Ми згодні. Сила - у надійних союзниках. Хай так буде й між расами %m та %y.
+
+DR_REJECT_Alliance
+Боїмося, ваші далекі наміри розходяться з теперішніми діями. Ми мусимо відхилити пропозицію.
+
+DR_ACCEPT_TradeStarlanes
+Згода, відкриємо деякі шляхи. Знання - сила, а сила - безпека. Расам %y та %m придасться і те, й друге.
+
+DR_REJECT_TradeStarlanes
+Зараз ці відомості надто важливі. Доки становище не стане певнішим, ми мусимо вам відмовити.
+
+DR_ACCEPT_TradeStars
+Згода, але сподіваємося, що ви не посилатимете кораблів до колонізованих нами систем.
+  
+DR_REJECT_TradeStars
+Ми, %m, обережні від природи. Наразі нам було б незатишно знати, що раса %y має такі відомості.
+
+DR_ACCEPT_TradeResearch
+Наші вчені кажуть, що ви навряд чи маєте потрібні нам знання. Та ми все одно згодні.
+
+DR_REJECT_TradeResearch
+Ні. Мало яка раса може зрівнятися в дослідженнях із расою %m.
+
+DR_ACCEPT_OfferPeaceToOtherRace
+У наших колоніях теж кажуть, що війну з расою %t час закінчувати. Ми згодні.
+
+DR_REJECT_OfferPeaceToOtherRace
+Ясно, що ви, %y, не знаєте раси %t так, як знаємо її ми.
+
+DR_RESPONSE_BreakAlliance
+Ми не здивовані - зміну у ваших намірах ми відчули давно. %y, більше не зраджуйте нас.
+
+DR_ACCEPT_DeclareWarOnOtherRace
+Так, раса %t здається черствою і безвідповідальною, а користі нам від неї обмаль.
+
+DR_REJECT_DeclareWarOnOtherRace
+Нерозумно встрявати в таке без причини, а ми, %m, наразі не маємо претензій до раси %t.
+
+DR_ACCEPT_BreakAllianceWithOtherRace
+Останнім часом ми думали про те саме. Згода.
+
+DR_REJECT_BreakAllianceWithOtherRace,
+Раса %t належить до найнадійніших наших друзів, а таких завжди обмаль. Ми мусимо відмовити.
+
+DR_ACCEPT_ProposeAllianceToOtherRace
+Ми, %m, остерігаємося союзів із неперевіреними расами, та віримо вам і нині ж запропонуємо союз расі %t.
+
+DR_REJECT_ProposeAllianceToOtherRace
+%y, дивно, що ви радите нам расу %t. Ми не поділяємо вашого захвату й мусимо відмовити.
+
+DR_ACCEPT_HelpControlSystem
+%y, ми віримо, що ви зробили б для нас те саме, тож негайно шлемо вільні кораблі до системи %s.
+
+DR_REJECT_HelpControlSystem
+Участь у такій справі лише зашкодила б расі %m. Із повагою відмовляємося.
+
+DR_NOSHIPS_HelpControlSystem
+На жаль, наші бойові кораблі надто далеко від системи %s, щоб вам допомогти.
+
+DR_NOWAR_HelpControlSystem
+Ми, %m, і так насилу знаходимо раси, яким можна вірити. У системі %s ми ні з ким не воюємо.
+
+DR_NOMORESHIPS_HelpControlSystem
+У цьому районі раса %m має лише ті кораблі, що вже в системі %s.
+
+DR_MORESHIPS_HelpControlSystem
+Ми надішлемо ще кораблі з цього району до тих, що вже допомагають вам у системі %s.
+
+DR_ACCEPT_OfferPeace,
+Ми не цілком певні, що вам можна вірити, але згодні: так раси %y та %m вбережуть чимало життів.
+
+DR_REJECT_OfferPeace,
+Нерозумна расо %y! Ваші мотиви очевидні - хіба вам можна вірити? Ми, %m, вважаємо, що ні. Війна триває.
+
+DR_NoDipResponse
+Раса %m вітає расу %y. Ви чогось бажаєте?
+
+
+END DIPLOMACY

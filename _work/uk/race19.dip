@@ -1,0 +1,173 @@
+Diplomacy text for Chamachies - SA_FreeResearch.
+
+Everything above the upper-case 'dipvalues' below is comments.  
+Probably should write a personality description up here at the
+top to help keep dialogue consisent.
+
+are six-legged reptilians.  They are fascinated with technology and gadgets,
+and produce brilliant engineers and fleet captains.
+
+Their diplomacy is generally peaceful, but haughty and demanding.  They tend
+to be slightly fickle, when it suits their purposes.
+
+
+DIPVALUES
+
+DECLARE_WAR        210
+ACCEPT_PEACE       300
+PROPOSE_PEACE      450
+BREAK_ALLIANCE     550
+ACCEPT_ALLIANCE    590
+PROPOSE_ALLIANCE   700
+START_ATTITUDE     320
+SHIP_PATIENCE      80
+BIO_PERIOD         700
+BIO_MAXPOSITVE     1
+BIO_MAXNEGATIVE    -1
+BIO_SIN_X          1
+BIO_SIN_HALF_X     0
+BIO_SIN_TWICE_X    -1
+NEG_PLAYER_TURNS   129
+
+ACTIONS
+
+DA_Discover
+Ми - %m, раса, що процвітає. %y, вітаємо вас.
+
+DA_DiscoverAskHelp
+Просимо наших нових друзів про допомогу в системі %s.
+
+DA_DeclareWar
+Вважаємо подальші спроби мирного співіснування марними. Цим оголошуємо вам війну.
+
+DA_ProposeAlliance
+Пропонуємо союз, аби дружба рас %m та %y давала ще більше користі.
+
+DA_TradeStarlanes
+Пропонуємо обмін знаннями про зоряні шляхи.
+
+DA_TradeStars
+Бажаємо обмінятися з вами відомостями про зорі.
+
+DA_TradeResearch
+Вам є чого в нас повчитися. Ми великодушно пропонуємо обмін науковими даними.
+
+DA_OfferPeaceToOtherRace
+Просимо вас припинити безглузду війну з расою %t.
+
+DA_BreakAlliance
+На жаль, наш союз ослаб. Вважаємо за потрібне його розірвати.
+
+DA_DeclareWarOnOtherRace
+Ваша терпимість до раси %t нас непокоїть. Просимо оголосити їй війну.
+
+DA_BreakAllianceWithOtherRace
+Раса %t, безперечно, не гідна вашої дружби. Ми б хотіли, щоб ви розірвали союз із нею.
+
+DA_ProposeAllianceToOtherRace
+Ми переконані, що союз із величною расою %t пішов би вам на користь.
+
+DA_HelpControlSystem
+Просимо негайної допомоги в системі %s.
+
+DA_OfferPeace
+Вважаємо подальше кровопролиття безглуздим. Пропонуємо вам мир і дружбу.
+
+DA_NoDipAction
+Бажаєте чогось іще?
+
+
+RESPONSES
+
+DR_RESPONSE_Discover
+Наше шанування, брати по розуму.
+
+DR_ACCEPT_DiscoverAskHelp
+Безперечно. Ми негайно прийдемо вам на допомогу.
+
+DR_REJECT_DiscoverAskHelp
+Ми розуміємо ваші труднощі, та, на жаль, зараз не маємо змоги допомогти.
+
+DR_RESPONSE_DeclareWar
+Що ж, хай буде війна. Ви ще можете пошкодувати про це поспішне рішення.
+
+DR_ACCEPT_Alliance
+Ми, %m, вітаємо вас як товаришів і союзників. Хай наша дружба буде вірною та плідною.
+
+DR_REJECT_Alliance
+Ви ще не видаєтеся нам достатньо надійними. Мусимо відмовити.
+
+
+DR_ACCEPT_TradeStarlanes
+Так, дякуємо. Сподіваємося, ви оціните наші навігаційні дані.
+
+DR_REJECT_TradeStarlanes
+Не вважаємо, що такий обмін був би нам вигідний.
+
+DR_ACCEPT_TradeStars
+Нам справді потрібні астрономічні дані. Обміняймося.
+  
+DR_REJECT_TradeStars
+Поки що ні. Хіба що згодом, коли ваші експедиції сягнуть далі.
+
+DR_ACCEPT_TradeResearch
+Наші вчені прагнуть спілкування з іншими расами. Обміняймося знаннями негайно.
+
+DR_REJECT_TradeResearch
+Ми, %m, ревно бережемо свої знання. Ми відхиляємо вашу пропозицію.
+
+DR_ACCEPT_OfferPeaceToOtherRace
+Ваші доводи слушні. Так, ми згодні укласти з ними перемир'я.
+
+DR_REJECT_OfferPeaceToOtherRace
+Наша ненависть надто глибока. Ми не бажаємо пристати на вашу пропозицію.
+
+DR_RESPONSE_BreakAlliance
+Ви нас дивуєте. Ми не знаємо, яка кривда могла спонукати вас до такого рішення.
+
+DR_ACCEPT_DeclareWarOnOtherRace
+Надто довго ми терпіли образи від цих недоістот. Ми пристаємо до вашої боротьби.
+
+DR_REJECT_DeclareWarOnOtherRace
+Ми не маємо наміру оголошувати війну своїм друзям.
+
+DR_ACCEPT_BreakAllianceWithOtherRace
+Наші претензії до раси %t не лишають нам вибору. Ми зробимо, як ви радите.
+
+DR_REJECT_BreakAllianceWithOtherRace
+Нічого подібного ми не зробимо.
+
+DR_ACCEPT_ProposeAllianceToOtherRace
+Повіримо вам на слово, що раса %t буде вірним союзником.
+
+DR_REJECT_ProposeAllianceToOtherRace
+Ні. Ми не бажаємо воювати з расою %t, але й не довіряємо їй.
+
+DR_ACCEPT_HelpControlSystem
+Ми раді негайно прийти вам на допомогу.
+
+DR_REJECT_HelpControlSystem
+На жаль, ми не можемо виділити жодного корабля вам на допомогу.
+
+DR_NOSHIPS_HelpControlSystem
+Система %s лежить надто далеко від маршрутів наших кораблів.
+
+DR_NOWAR_HelpControlSystem
+Ми б радо допомогли, якби мали ворогів у системі %s, але там їх немає.
+
+DR_NOMORESHIPS_HelpControlSystem
+Ми допоможемо, чим зможемо. На жаль, підкріплення немає.
+
+DR_MORESHIPS_HelpControlSystem
+На щастя, поблизу є наші вільні кораблі. Ми накажемо їм допомогти вам.
+
+DR_ACCEPT_OfferPeace
+Приймаємо від щирого серця. Хай між нашими народами більше не буде розбрату.
+
+DR_REJECT_OfferPeace
+Миру не буде, доки ви не доведете, що гідні нашої довіри.
+
+DR_NoDipResponse
+Ми, %m, до ваших послуг.
+
+END DIPLOMACY

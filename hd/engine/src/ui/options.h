@@ -8,6 +8,7 @@
 //
 //     variant=standard        # or antagonizer: the variant of new games
 //     fullscreen=1            # or 0: a window
+//     stretch=1               # the full screen filled; no line: 4:3
 //     scaling=smooth          # or sharp, or hd (with an HD pack)
 //     music_volume=100        # 0..100, percent of the original's volume
 //     sfx_volume=60           # 0..100, likewise for the sound effects
@@ -35,6 +36,8 @@ inline constexpr int kDefaultSfxVolume = 60;
 struct RemakeOptions {
   game::Variant variant = game::Variant::kStandard;
   bool fullscreen = true;
+  // The full screen filled whatever its shape (offered with an HD pack).
+  bool stretch = false;
   Scaling scaling = Scaling::kSmooth;
   // The levels of `SoundSystem::set_music_level` / `set_sfx_level`.
   int music_volume = kDefaultMusicVolume;
@@ -46,7 +49,8 @@ struct RemakeOptions {
 // Returns the options of the `options.cfg` text `text`, the defaults for
 // the keys it lacks.
 RemakeOptions parse_options(std::string_view text);
-// Returns the `options.cfg` text of `options` (every key).
+// Returns the `options.cfg` text of `options` (every key; `stretch` only
+// when set).
 std::string format_options(const RemakeOptions& options);
 // Returns the options of the file `path`, the defaults when it does not
 // exist or cannot be read.
@@ -62,6 +66,8 @@ class DisplayControl {
   virtual ~DisplayControl() = default;
   virtual bool fullscreen() const = 0;
   virtual void set_fullscreen(bool fullscreen) = 0;
+  virtual bool stretched() const { return false; }
+  virtual void set_stretched(bool /*stretched*/) {}
   virtual Scaling scaling() const = 0;
   virtual void set_scaling(Scaling scaling) = 0;
 };

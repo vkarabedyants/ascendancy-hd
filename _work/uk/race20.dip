@@ -1,0 +1,172 @@
+Diplomacy text for NIMBULOIDS - SA_IndustryBoost.
+
+Everything above the upper-case 'dipvalues' below is comments.  
+
+The nimbuloids are composed of dense, cohesive gases.
+Their abilities to form tools of any shape and fit into small
+spaces make them marvellous builders.
+
+They tend to be thoughtful and peaceful, yet communicative within their
+own species.  Their diplomacy is quiet and generally neutral.
+
+
+DIPVALUES
+
+DECLARE_WAR        130
+ACCEPT_PEACE       310
+PROPOSE_PEACE      440
+BREAK_ALLIANCE     490
+ACCEPT_ALLIANCE    590
+PROPOSE_ALLIANCE   760
+START_ATTITUDE     320
+SHIP_PATIENCE      90
+BIO_PERIOD         777
+BIO_MAXPOSITVE     3
+BIO_MAXNEGATIVE    -3
+BIO_SIN_X          1
+BIO_SIN_HALF_X     -3
+BIO_SIN_TWICE_X    1
+NEG_PLAYER_TURNS   71
+
+ACTIONS
+
+DA_Discover
+Течії звели нас разом. %y, ми, %m, вітаємо вас.
+
+DA_DiscoverAskHelp
+Нам потрібна ваша допомога в системі %s.
+
+DA_DeclareWar
+Ми мусимо захищатися. На жаль, між нашими расами починається війна.
+
+DA_ProposeAlliance
+Ваш шлях праведний. Укладімо союз.
+
+DA_TradeStarlanes
+Обміняймося даними про зоряні шляхи.
+
+DA_TradeStars
+Обміняймося даними про зоряні системи.
+
+DA_TradeResearch
+Обміняймося дослідженнями.
+
+DA_OfferPeaceToOtherRace
+Припиніть війну з расою %t. Хай ваш шлях лине за течіями миру.
+
+DA_BreakAlliance,
+Ви йдете за темною течією. Наші раси більше не союзники.
+
+DA_DeclareWarOnOtherRace
+Шлях раси %t ворожий. Ідіть на неї війною, поки вона не знищила нас усіх.
+
+DA_BreakAllianceWithOtherRace
+Раса %t йде за темною течією. Не будьте більше її спільниками.
+
+DA_ProposeAllianceToOtherRace
+Заради миру укладіть союз із расою %t.
+
+DA_HelpControlSystem
+Система %s в небезпеці. Допоможіть нам її захистити.
+
+DA_OfferPeace
+Наші шляхи надто довго йшли за течією війни. Укладімо мир.
+
+DA_NoDipAction
+Течії плинуть вічно.
+
+RESPONSES
+
+DR_RESPONSE_Discover
+Хай течії допомагають вам на вашому шляху.
+
+DR_ACCEPT_DiscoverAskHelp
+Ми спробуємо вам допомогти.
+
+DR_REJECT_DiscoverAskHelp
+Ми не можемо вам допомогти.
+
+DR_RESPONSE_DeclareWar
+Ви збилися зі шляху. Ми захищатимемося.
+
+DR_ACCEPT_Alliance
+%y, ми, %m, шануємо вас. Ми приймаємо вашу пропозицію.
+
+DR_REJECT_Alliance
+%y, ми замало про вас знаємо. Ми не можемо зв'язати себе союзом.
+
+DR_ACCEPT_TradeStarlanes
+Ми згодні обмінятися даними про зоряні шляхи.
+
+DR_REJECT_TradeStarlanes
+Ми відмовляємося. Ви могли б обернути наші дані про зоряні шляхи проти нас.
+
+DR_ACCEPT_TradeStars
+Ми згодні обмінятися даними про зоряні системи.
+  
+DR_REJECT_TradeStars
+Ми відмовляємося. Якщо ваш шлях ворожий, ви обернете наші дані про зорі проти нас.
+
+DR_ACCEPT_TradeResearch
+Ми згодні обмінятися дослідженнями.
+
+DR_REJECT_TradeResearch
+Ми відмовляємося. %y, ми ще не досить вам довіряємо.
+
+DR_ACCEPT_OfferPeaceToOtherRace
+Ми згодні. Ваша течія виправляє наш шлях.
+
+DR_REJECT_OfferPeaceToOtherRace
+Ми відмовляємося. Ваша порада не йде за течією мудрості.
+
+DR_RESPONSE_BreakAlliance
+Наші шляхи розходяться. Хай лишиться мир.
+
+DR_ACCEPT_DeclareWarOnOtherRace
+Раса %t ворожа. Ми битимемося з нею.
+
+DR_REJECT_DeclareWarOnOtherRace
+Ні. Шлях раси %t нам неясний.
+
+DR_ACCEPT_BreakAllianceWithOtherRace
+Шлях раси %t більше не ясний. Ми розірвемо союз із нею.
+
+DR_REJECT_BreakAllianceWithOtherRace,
+Шлях раси %t світлий. Ми відмовляємося.
+
+DR_ACCEPT_ProposeAllianceToOtherRace
+Шлях раси %t світлий. Ми приймаємо вашу мудрість.
+
+DR_REJECT_ProposeAllianceToOtherRace
+Раса %t йде за невідомими течіями. Ми мусимо відмовити.
+
+DR_ACCEPT_HelpControlSystem
+Ми полинемо за вашою течією до системи %s.
+
+DR_REJECT_HelpControlSystem
+Якщо течії приведуть нас до системи %s, тоді, можливо, ми вам допоможемо.
+
+DR_NOSHIPS_HelpControlSystem
+Нам бракує кораблів. Хай вам допоможуть течії.
+
+DR_NOWAR_HelpControlSystem
+Ми живемо в мирі з усіма істотами системи %s.
+
+DR_NOMORESHIPS_HelpControlSystem
+У системі %s ми допоможемо тими кораблями, що вже там.
+
+DR_MORESHIPS_HelpControlSystem
+Інші кораблі раси %m линуть за вашою течією до системи %s.
+
+DR_ACCEPT_OfferPeace,
+Ми згодні на мир.
+
+DR_REJECT_OfferPeace,
+Гадаємо, ви й досі йдете за темними течіями. Ми відхиляємо вашу пропозицію.
+
+DR_NoDipResponse
+Ми, %m, готові до розмови.
+
+
+END DIPLOMACY
+

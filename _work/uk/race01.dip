@@ -1,0 +1,173 @@
+Diplomacy text for SNOVEMDOMAS - SA_DoubleHull.
+
+Everything above the upper-case 'dipvalues' below is comments.  
+Probably should write a personality description up here at the
+top to help keep dialogue consisent.
+
+are incredibly tough, and guard their territories with alarming ferocity.
+They are generally uninterested in diplomacy with other species.
+
+The Snovemdomas respect the rights and freedom of others, but they love a
+good excuse for a fight.  They will tolerate little provocation, but their
+initial attitude is peaceful.
+
+DIPVALUES
+
+DECLARE_WAR        250
+ACCEPT_PEACE       350
+PROPOSE_PEACE      400
+BREAK_ALLIANCE     450
+ACCEPT_ALLIANCE    600
+PROPOSE_ALLIANCE   760
+START_ATTITUDE     340
+SHIP_PATIENCE      35
+BIO_PERIOD         800
+BIO_MAXPOSITVE     4
+BIO_MAXNEGATIVE    -4
+BIO_SIN_X          2
+BIO_SIN_HALF_X     0
+BIO_SIN_TWICE_X    1
+NEG_PLAYER_TURNS   319
+
+ACTIONS
+
+DA_Discover
+Ми, %m, вітаємо расу %y. Поважайте наші кордони, і проблем не буде.
+
+DA_DiscoverAskHelp
+Ми тут трохи розважаємося в системі %s. Хочете долучитися?
+
+DA_DeclareWar
+Ви загрожуєте нашій свободі. Побачимо, %y, чого ви варті у війні з расою %m.
+
+DA_ProposeAlliance
+%y, ви, схоже, порядні й хоробрі. Станьте пліч-о-пліч із расою %m - і нас ніхто не здолає.
+
+DA_TradeStarlanes
+Подивимося, що раса %y знає про зоряні шляхи. Натомість покажемо вам свою карту шляхів.
+
+DA_TradeStars
+Ми, %m, хочемо більше знати про зорі. Пропонуємо чесний обмін даними про зоряні системи.
+
+DA_TradeResearch
+Розкажіть нам про свої дослідження, а ми розкажемо про наші.
+
+DA_OfferPeaceToOtherRace
+%t - гідний народ. Запропонуйте їм мир.
+
+DA_BreakAlliance,
+Не бути нам союзниками з такими, як %y. Нашому союзу кінець.
+
+DA_DeclareWarOnOtherRace
+%t - брехуни й боягузи. Ідіть на них війною, поки вони не пішли на вас.
+
+DA_BreakAllianceWithOtherRace
+Як ви терпите таких, як %t? Зробіть собі послугу: розірвіть союз із цими слабаками.
+
+DA_ProposeAllianceToOtherRace
+%t - стійкий і відважний народ. Такі союзники гідні вас, %y.
+
+DA_HelpControlSystem
+У системі %s нас обсіли вороги. Ваша допомога не завадила б.
+
+DA_OfferPeace
+Безпричинні чвари між нами лише додають сил нашим ворогам. Укладімо мир.
+
+DA_NoDipAction
+Що у вас на думці, %y?
+
+
+RESPONSES
+
+DR_RESPONSE_Discover
+Гм. Стережіться, %y. З такими, як %m, краще не зв'язуватися.
+
+DR_ACCEPT_DiscoverAskHelp
+Звучить весело. Ми вам допоможемо.
+
+DR_REJECT_DiscoverAskHelp
+Ми не певні, що ваша справа справедлива. Зараз допомагати не станемо.
+
+DR_RESPONSE_DeclareWar
+О, чудово.
+
+DR_ACCEPT_Alliance
+Так, союз. Побачимо, чи стане нашим жалюгідним ворогам духу на справжню бійку.
+
+DR_REJECT_Alliance
+Ми й самі впораємося.
+
+DR_ACCEPT_TradeStarlanes
+Ми обміняємося з вами даними про зоряні шляхи.
+
+DR_REJECT_TradeStarlanes
+Ні.
+
+DR_ACCEPT_TradeStars
+Ми поділимося з вами своєю картою зірок.
+  
+DR_REJECT_TradeStars
+Не зараз.
+
+DR_ACCEPT_TradeResearch
+Авжеж, міняймося.
+
+DR_REJECT_TradeResearch
+Ваші дослідження нас не цікавлять.
+
+DR_ACCEPT_OfferPeaceToOtherRace
+Ви нас переконали. Ми помиримося з расою %t.
+
+DR_REJECT_OfferPeaceToOtherRace
+З такими, як %t, ми не миритимемося.
+
+DR_RESPONSE_BreakAlliance
+Ми більше не союзники. Тепер бережіться.
+
+DR_ACCEPT_DeclareWarOnOtherRace
+Ми не терпимо таких, як %t. Залюбки підемо на них війною.
+
+DR_REJECT_DeclareWarOnOtherRace
+Раса %t нічим не заслужила на наш гнів. Ми з нею не воюватимемо.
+
+DR_ACCEPT_BreakAllianceWithOtherRace
+Слушно кажете. Ми розірвемо союз із расою %t.
+
+DR_REJECT_BreakAllianceWithOtherRace,
+%t - шляхетний народ, і ми його не покинемо.
+
+DR_ACCEPT_ProposeAllianceToOtherRace
+Ваша правда. Раса %t заслуговує на нашу повагу.
+
+DR_REJECT_ProposeAllianceToOtherRace
+Раса %t нікому не шкодить, але довіряти їй більше, ніж тепер, ми не готові.
+
+DR_ACCEPT_HelpControlSystem
+Звучить весело. Наші вільні кораблі вже летять до системи %s.
+
+DR_REJECT_HelpControlSystem
+У нас своїх справ досить. Якщо наші кораблі опиняться в системі %s, допоможемо.
+
+DR_NOSHIPS_HelpControlSystem
+Поблизу системи %s наших кораблів немає. Бийтеся гідно, %y.
+
+DR_NOWAR_HelpControlSystem
+У системі %s ми не маємо ворогів.
+
+DR_NOMORESHIPS_HelpControlSystem
+Наші кораблі в системі %s битимуться поруч із вами, але інших вільних немає.
+
+DR_MORESHIPS_HelpControlSystem
+Наші кораблі в системі %s битимуться поруч із вами. Інші вже в дорозі.
+
+DR_ACCEPT_OfferPeace,
+Війна без причини - порожня справа. Ми згодні на мир.
+
+DR_REJECT_OfferPeace,
+Тільки не тоді, коли на кону наша свобода. Війна палатиме й далі.
+
+DR_NoDipResponse
+Що у вас на думці, %y?
+
+
+END DIPLOMACY

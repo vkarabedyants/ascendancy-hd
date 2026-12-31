@@ -1,0 +1,172 @@
+Diplomacy text for FRUTMAKA - SA_RepelAlienShips
+
+Everything above the upper-case 'dipvalues' below is comments.  
+Probably should write a personality description up here at the
+top to help keep dialogue consisent.
+
+share a common homeworld and ascestry with the Swaparamans.  Their
+black-hole god, Graveesha, has given them the ability to warp space.
+
+The Frutmaka are poor negotiators, due to severe dedication to Graveesha
+that makes compromise for them seem unacceptable.  They are xenophobic.
+
+
+DIPVALUES
+
+DECLARE_WAR        300
+ACCEPT_PEACE       400
+PROPOSE_PEACE      500
+BREAK_ALLIANCE     600
+ACCEPT_ALLIANCE    700
+PROPOSE_ALLIANCE   800
+START_ATTITUDE     310
+SHIP_PATIENCE      100
+BIO_PERIOD         180
+BIO_MAXPOSITVE     2
+BIO_MAXNEGATIVE    -2
+BIO_SIN_X          -1
+BIO_SIN_HALF_X     -2
+BIO_SIN_TWICE_X    1
+NEG_PLAYER_TURNS   79
+
+ACTIONS
+
+DA_Discover
+Ми, %m, смиренні слуги Ґравіші, шлемо вітання расі %y.
+
+DA_DiscoverAskHelp
+Ми хочемо, щоб ви допомогли нам у битві в системі %s.
+
+DA_DeclareWar
+Раса %m оголошує вам війну. Ґравіша сказав своє слово.
+
+DA_ProposeAlliance
+Ґравіша велить расі %y укласти союз із расою %m.
+
+DA_TradeStarlanes
+Дайте нам знання про зоряні шляхи.
+
+DA_TradeStars
+Дайте нам відомості про нові зорі.
+
+DA_TradeResearch
+Поділіться з нами своїми технологічними проривами.
+
+DA_OfferPeaceToOtherRace
+Ґравіша каже, що вам слід припинити війну з расою %t.
+
+DA_BreakAlliance,
+Раса %m не терпить віроломства. Наш союз розірвано.
+
+DA_DeclareWarOnOtherRace
+Ґравіша повідав нам, що ви мусите оголосити війну расі %t.
+
+DA_BreakAllianceWithOtherRace
+Ґравішу гнівить ваш запобігливий союз із расою %t.
+
+DA_ProposeAllianceToOtherRace
+Запропонуйте союз расі %t, інакше накличете на себе гнів Ґравіші.
+
+DA_HelpControlSystem
+Допоможіть нам знищити ворогів у системі %s.
+
+DA_OfferPeace
+Мудрий і терпимий Ґравіша повелів нам запропонувати вам мир.
+
+DA_NoDipAction
+Хвала Ґравіші.
+
+
+RESPONSES
+
+DR_RESPONSE_Discover
+Сподівайтеся, що Ґравіша буде до вас милостивим.
+
+DR_ACCEPT_DiscoverAskHelp
+Хоч ми вас майже не знаємо, та великодушно допоможемо.
+
+DR_REJECT_DiscoverAskHelp
+Не можемо. Ґравіша заборонив нам допомагати вам.
+
+DR_RESPONSE_DeclareWar
+Невірні! Відчуйте гнів всемогутнього Ґравіші!
+
+DR_ACCEPT_Alliance
+Ми з осторогою приймаємо вашу пропозицію.
+
+DR_REJECT_Alliance
+Ні. Слуги Ґравіші не матимуть із вами жодних справ.
+
+DR_ACCEPT_TradeStarlanes
+Так. Обміняймося відомостями.
+
+DR_REJECT_TradeStarlanes
+Мусимо відмовити. Така воля Ґравіші.
+
+DR_ACCEPT_TradeStars
+Так. Ось дещиця того, що ми знаємо.
+  
+DR_REJECT_TradeStars
+Ні. Ми не можемо відкрити, де святилище Ґравіші.
+
+DR_ACCEPT_TradeResearch
+Так. Наші науковці шукають технологій на славу Ґравіші.
+
+DR_REJECT_TradeResearch
+Наші дослідження значно випередили ваші. Мусимо відмовити.
+
+DR_ACCEPT_OfferPeaceToOtherRace
+Ґравіша не проти вашого прохання, тож ми його виконаємо.
+
+DR_REJECT_OfferPeaceToOtherRace
+Ні. Ґравіша ніколи не пробачить блюзнірств раси %t.
+
+DR_RESPONSE_BreakAlliance
+Ваше рішення розгніває Ґравішу.
+
+DR_ACCEPT_DeclareWarOnOtherRace
+Ґравіша велить нам скоритися вашому наказу. Ми негайно оголосимо війну.
+
+DR_REJECT_DeclareWarOnOtherRace
+Не можемо. Ґравіша відчуває до раси %t лише ніжність і милосердя.
+
+DR_ACCEPT_BreakAllianceWithOtherRace
+Так. Безбожна раса %t не варта союзу зі слугами Ґравіші.
+
+DR_REJECT_BreakAllianceWithOtherRace,
+Ми не покинемо своїх друзів, підступна расо %y.
+
+DR_ACCEPT_ProposeAllianceToOtherRace
+Якщо Ґравіша схвалить, ми так і зробимо.
+
+DR_REJECT_ProposeAllianceToOtherRace
+Ні. Ґравіша не потерпить союзу з мерзенною расою %t.
+
+DR_ACCEPT_HelpControlSystem
+Ви здобули прихильність Ґравіші. Ми надамо вам допомогу.
+
+DR_REJECT_HelpControlSystem
+Ґравіша забороняє нам військове втручання.
+
+DR_NOSHIPS_HelpControlSystem
+Усі наші кораблі виконують волю Ґравіші в далеких системах.
+
+DR_NOWAR_HelpControlSystem
+У системі %s Ґравіша не має ворогів. Ми не можемо вам допомогти.
+
+DR_NOMORESHIPS_HelpControlSystem
+Ми надіслали вам усю допомогу, яку могли.
+
+DR_MORESHIPS_HelpControlSystem
+Милосердний Ґравіша велить нам погодитися. Додаткові кораблі вже в дорозі.
+
+DR_ACCEPT_OfferPeace,
+Ґравіша сповнений жалю й милосердя до вас. Ми згодні припинити війну.
+
+DR_REJECT_OfferPeace,
+Ні. Ми зітремо вас на порох, %y, блюзнірські вороги Ґравіші.
+
+DR_NoDipResponse
+Хай буде воля Ґравіші.
+
+END DIPLOMACY

@@ -1,0 +1,176 @@
+Diplomacy text for the Minions - SA_SuperMarines.
+
+Everything above the upper-case 'dipvalues' below is comments.  
+Probably should write a personality description up here at the
+top to help keep dialogue consisent.
+
+are a mysterious group of robot creatures controlled by an unknown
+extra-galactic super force. They are hideously strong and quick.
+
+Their diplomacy is mysterious and long term.  They have no feeling for the
+needs of other species, and act strictly as their self-interest formulas
+dictate.  Unfortunately for other species, these formulas are incredibly
+complex and hard to predict.
+
+
+DIPVALUES
+
+DECLARE_WAR        290
+ACCEPT_PEACE       360
+PROPOSE_PEACE      450
+BREAK_ALLIANCE     510
+ACCEPT_ALLIANCE    600
+PROPOSE_ALLIANCE   750
+START_ATTITUDE     340
+SHIP_PATIENCE      95
+BIO_PERIOD         400
+BIO_MAXPOSITVE     4
+BIO_MAXNEGATIVE    -4
+BIO_SIN_X          3
+BIO_SIN_HALF_X     0
+BIO_SIN_TWICE_X    0
+NEG_PLAYER_TURNS   99
+
+
+ACTIONS
+
+DA_Discover
+Раса %y. Ми - %m.
+
+DA_DiscoverAskHelp
+Потрібна негайна військова допомога. Система %s.
+
+DA_DeclareWar
+Стан миру завершено. Переходимо в стан війни з расою %y.
+
+DA_ProposeAlliance
+Пропонуємо союз расі %y.
+
+DA_TradeStarlanes
+Потрібні знання про зоряні шляхи. Запитуємо обмін.
+
+DA_TradeStars
+Відвідано недостатньо зірок. Запитуємо обмін даними про зорі.
+
+DA_TradeResearch
+Потрібні технології. Запитуємо обмін дослідженнями.
+
+DA_OfferPeaceToOtherRace
+Війна між расами %y і %t нас обмежує. Просимо запропонувати мир расі %t.
+
+DA_BreakAlliance
+Раса %y більше не має цінності як союзник. Розриваємо союз.
+
+DA_DeclareWarOnOtherRace
+Запит: раса %y оголошує війну расі %t.
+
+DA_BreakAllianceWithOtherRace
+Запит: раса %y розриває союз із расою %t.
+
+DA_ProposeAllianceToOtherRace
+Запит: раса %y пропонує союз расі %t.
+
+DA_HelpControlSystem
+Запит: раса %y допомагає нам контролювати систему %s.
+
+DA_OfferPeace
+Війна з расою %y не має для нас цінності. Запитуємо перемир'я.
+
+DA_NoDipAction
+Очікуємо на передачу від раси %y.
+
+
+RESPONSES
+
+DR_RESPONSE_Discover
+Вітаємо расу %y. Наші наміри мирні.
+
+DR_ACCEPT_DiscoverAskHelp
+Ми надішлемо допомогу расі %y.
+
+DR_REJECT_DiscoverAskHelp
+Запит про допомогу відхилено.
+
+DR_RESPONSE_DeclareWar
+Початок стану війни з расою %y підтверджено. Програму асиміляції запущено.
+
+DR_ACCEPT_Alliance
+Пропозицію прийнято. Відтепер раса %y - наш союзник.
+
+DR_REJECT_Alliance
+Цінність союзу з расою %y недостатня. Пропозицію відхилено.
+
+DR_ACCEPT_TradeStarlanes
+Пропозицію раси %y прийнято. Починаємо передачу даних.
+
+DR_REJECT_TradeStarlanes
+Очікувана вигода недостатня. Пропозицію раси %y відхилено.
+
+DR_ACCEPT_TradeStars
+Погоджуємося на обмін із расою %y.
+  
+DR_REJECT_TradeStars
+Очікувана вигода недостатня. Пропозицію раси %y відхилено.
+
+DR_ACCEPT_TradeResearch
+Технології нам потрібні. Пропозицію раси %y прийнято.
+
+DR_REJECT_TradeResearch
+Раса %y демонструє застарілі технології. Пропозицію відхилено.
+
+DR_ACCEPT_OfferPeaceToOtherRace
+Запит раси %y прийнято. Ми запропонуємо мир расі %t.
+
+DR_REJECT_OfferPeaceToOtherRace
+Стан війни з расою %t необхідно зберегти. Пропозицію відхилено.
+
+DR_RESPONSE_BreakAlliance
+Розірвання союзу з расою %y підтверджено.
+
+DR_ACCEPT_DeclareWarOnOtherRace
+Стан війни з расою %t має цінність. Запит раси %y прийнято.
+
+DR_REJECT_DeclareWarOnOtherRace
+Стан війни з расою %t надто збитковий для нас. Запит раси %y відхилено.
+
+DR_ACCEPT_BreakAllianceWithOtherRace
+Союз із расою %t має низьку цінність. Запит раси %y прийнято.
+
+DR_REJECT_BreakAllianceWithOtherRace,
+Союз із расою %t має високу цінність. Запит раси %y відхилено.
+
+DR_ACCEPT_ProposeAllianceToOtherRace
+Задоволеність раси %y має цінність. Запит раси %y прийнято.
+
+DR_REJECT_ProposeAllianceToOtherRace
+Союзники нам не потрібні. Запит раси %y відхилено.
+
+DR_ACCEPT_HelpControlSystem
+Ми надамо расі %y підтримку в системі %s.
+
+DR_REJECT_HelpControlSystem
+Расі %y відмовлено в підтримці в системі %s.
+
+DR_NOSHIPS_HelpControlSystem
+Для підтримки раси %y в системі %s немає доступних кораблів.
+
+DR_NOWAR_HelpControlSystem
+У системі %s ворогів не маємо. Пропозицію раси %y відхилено.
+
+DR_NOMORESHIPS_HelpControlSystem
+Додаткова підтримка раси %y в системі %s неможлива.
+
+DR_MORESHIPS_HelpControlSystem
+Ми надамо расі %y додаткову підтримку в системі %s.
+
+DR_ACCEPT_OfferPeace,
+Погоджуємося на стан миру з расою %y.
+
+DR_REJECT_OfferPeace
+Мирну пропозицію раси %y відхилено.
+
+DR_NoDipResponse
+Очікуємо на передачу від раси %y.
+
+END DIPLOMACY
+

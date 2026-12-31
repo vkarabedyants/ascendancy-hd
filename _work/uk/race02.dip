@@ -1,0 +1,175 @@
+Diplomacy text for Orfa.
+
+Everything above the upper-case 'dipvalues' below is comments.  
+Probably should write a personality description up here at the
+top to help keep dialogue consisent.
+
+are from a seething, volcanic world, and they are able to subsist on raw
+minerals.  They are slothful but highly intelligent.
+
+
+The Orfa are laid back and peaceful.  They are highly intelligent, however,
+and they won't sit back while others abuse them.  They are steady, and don't
+change their minds without good reason.
+
+
+DIPVALUES
+
+DECLARE_WAR        210
+ACCEPT_PEACE       310
+PROPOSE_PEACE      410
+BREAK_ALLIANCE     470
+ACCEPT_ALLIANCE    570
+PROPOSE_ALLIANCE   750
+START_ATTITUDE     420
+SHIP_PATIENCE      60
+BIO_PERIOD         750
+BIO_MAXPOSITVE     4
+BIO_MAXNEGATIVE    -4
+BIO_SIN_X          -1
+BIO_SIN_HALF_X     0
+BIO_SIN_TWICE_X    2
+NEG_PLAYER_TURNS   74
+
+ACTIONS
+
+DA_Discover
+Вітаємо, %y. Ми - %m. Бажаємо вашій расі не загинути.
+
+DA_DiscoverAskHelp
+Щось у нас не складається в системі %s. Ми відчайдушно потребуємо допомоги.
+
+DA_DeclareWar
+Ми оголошуємо вам війну. Мабуть, це найгірше рішення в нашій історії.
+
+DA_ProposeAlliance
+Якби ви стали нашими союзниками, майбутнє, може, не здавалося б таким безрадісним.
+
+DA_TradeStarlanes
+Ми б обмінялися знаннями про зоряні шляхи, хоча навряд чи комусь із того буде користь.
+
+DA_TradeStars
+Зорі, які ми відвідали, стали нудними й гнітючими. Обміняєтеся з нами знаннями про зорі?
+
+DA_TradeResearch
+Усі наші науковці застрайкували. Обміняєтеся з нами технологіями?
+
+DA_OfferPeaceToOtherRace
+Гадаємо, вам варто запропонувати мир расі %t. Але ви, мабуть, не згодні.
+
+DA_BreakAlliance
+Ми розриваємо наш союз. Нічого особистого.
+
+DA_DeclareWarOnOtherRace
+Ми б хотіли, щоб ви оголосили війну расі %t. Саме її існування нас гнітить.
+
+DA_BreakAllianceWithOtherRace
+Нам було б трохи менш безнадійно, якби ви розірвали союз із расою %t.
+
+DA_ProposeAllianceToOtherRace
+Запропонуйте союз расі %t. Вона далеко не така гнітюча, як ми.
+
+DA_HelpControlSystem
+Самим нам повік не втримати систему %s. Допоможете?
+
+DA_OfferPeace
+Ця війна геть безглузда й гнітюча. Покладімо їй край.
+
+DA_NoDipAction
+Ще щось? Дуже сподіваємося, що ні.
+
+
+RESPONSES
+
+DR_RESPONSE_Discover
+Сподіваємося, наші раси процвітатимуть у злагоді. Хоча навряд.
+
+DR_ACCEPT_DiscoverAskHelp
+Користі з нас, мабуть, не буде, але спробуємо.
+
+DR_REJECT_DiscoverAskHelp
+Краще не треба. Нам зазвичай страшенно не щастить.
+
+DR_RESPONSE_DeclareWar
+Ми так і думали, що до цього дійде.
+
+DR_ACCEPT_Alliance
+Ми згодні. Хоча невдовзі ми вам, мабуть, остогиднемо.
+
+DR_REJECT_Alliance
+Ні, не зараз. Це надто добре, щоб бути правдою.
+
+DR_ACCEPT_TradeStarlanes
+Покажемо ту дещицю, яку знаємо.
+
+DR_REJECT_TradeStarlanes
+Ні, дякуємо. Навряд чи нам із того буде якесь добро.
+
+DR_ACCEPT_TradeStars
+Гаразд. Тільки не чекайте чогось особливого.
+  
+DR_REJECT_TradeStars
+Краще не треба. Ви, мабуть, використаєте ці дані проти нас.
+
+DR_ACCEPT_TradeResearch
+Звісно. Нам згодяться будь-які технології.
+
+DR_REJECT_TradeResearch
+Радше ні. Воно не варте зусиль.
+
+DR_ACCEPT_OfferPeaceToOtherRace
+Ми запропонуємо їм мир, хоча вони напевно встромлять нам ножа в спину.
+
+DR_REJECT_OfferPeaceToOtherRace
+Ні. Воювати з расою %t гнітюче, але не воювати з нею - ще гнітючіше.
+
+DR_RESPONSE_BreakAlliance
+Ми знали, що набриднемо вам.
+
+DR_ACCEPT_DeclareWarOnOtherRace
+Згодні. Цікаво буде глянути, як швидко вони зітруть нас на порох.
+
+DR_REJECT_DeclareWarOnOtherRace
+Нізащо. Усе й так доволі безрадісно.
+
+DR_ACCEPT_BreakAllianceWithOtherRace
+Ваша правда. Краще відступитися, поки не втратили ще більше.
+
+DR_REJECT_BreakAllianceWithOtherRace,
+Та нізащо. Нам потрібен кожен друг, якого вдасться знайти.
+
+DR_ACCEPT_ProposeAllianceToOtherRace
+Ми спробуємо, хоча вони, без сумніву, відмовлять.
+
+DR_REJECT_ProposeAllianceToOtherRace
+Не хочемо. Вони все одно відмовлять.
+
+DR_ACCEPT_HelpControlSystem
+Надішлемо, що зможемо, але багато не чекайте.
+
+DR_REJECT_HelpControlSystem
+Вільних кораблів у нас, як завжди, немає. Вибачте.
+
+DR_NOSHIPS_HelpControlSystem
+Усі наші кораблі задалеко, щоб допомогти. Як завжди, не щастить.
+
+DR_NOWAR_HelpControlSystem
+У системі %s ми не маємо ворогів. Та й користі з нас було б небагато.
+
+DR_NOMORESHIPS_HelpControlSystem
+Вибачте, але вільних кораблів у нас більше немає.
+
+DR_MORESHIPS_HelpControlSystem
+Ми надішлемо ще трохи допомоги. Хоча її, мабуть, підірвуть дорогою.
+
+DR_ACCEPT_OfferPeace,
+Ми згодні. Тепер доведеться шукати інший привід для смутку.
+
+DR_REJECT_OfferPeace,
+Мабуть, варто було б погодитися, але зараз це не здається доброю ідеєю.
+
+DR_NoDipResponse
+Ой-ой. Що вже знову не так?
+
+END DIPLOMACY
+

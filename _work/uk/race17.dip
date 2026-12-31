@@ -1,0 +1,175 @@
+Diplomacy text for MARMOSIANS - SA_CauseWar.
+
+Everything above the upper-case 'dipvalues' below is comments.  
+Probably should write a personality description up here at the
+top to help keep dialogue consisent.
+
+are territorial insects.  They use complex pheremone signals to manipulate
+other creatures into protecting their territory for them.
+
+The Marmosians see other species only as potential tools or obsticles.
+They think in the long term, and percieve subtleties in negotiation that
+are beyond the grasp of other species.  Their diplomacy is self-serving and
+expansionistic, and their attitude tends to remain steady over long periods.
+
+
+DIPVALUES
+
+DECLARE_WAR        320
+ACCEPT_PEACE       450
+PROPOSE_PEACE      560
+BREAK_ALLIANCE     570
+ACCEPT_ALLIANCE    700
+PROPOSE_ALLIANCE   850
+START_ATTITUDE     360
+SHIP_PATIENCE      90
+BIO_PERIOD         288
+BIO_MAXPOSITVE     2
+BIO_MAXNEGATIVE    -2
+BIO_SIN_X          2
+BIO_SIN_HALF_X     0
+BIO_SIN_TWICE_X    0
+NEG_PLAYER_TURNS   59
+
+ACTIONS
+
+DA_Discover
+Привіт, %y, малюки. Ми, %m, потішені зустріччю з вами.
+
+DA_DiscoverAskHelp
+Ми приймемо вашу допомогу в системі %s як знак вашої доброї волі.
+
+DA_DeclareWar
+Зараз ми, %m, розчавимо кволу расу %y, як брила чавить мурашку.
+
+DA_ProposeAlliance
+Пропонуємо вам союз - задля вашого ж захисту.
+
+DA_TradeStarlanes
+Якщо хочете обмінятися з нами знаннями про зоряні шляхи, ми згодні.
+
+DA_TradeStars
+Ми б глянули, які зорі ви, малюки, спромоглися дослідити. Обміняємося?
+
+DA_TradeResearch
+Якщо бажаєте, ми готові обмінятися з вами кількома технологіями.
+
+DA_OfferPeaceToOtherRace
+%y, малюки, краще запропонуйте расі %t мир, поки вона вас не знищила.
+
+DA_BreakAlliance,
+%y, малюки, ми втомилися вас няньчити. Нашому союзу кінець.
+
+DA_DeclareWarOnOtherRace
+Якщо справді хочете довести нам свою вірність, оголосіть війну расі %t.
+
+DA_BreakAllianceWithOtherRace
+Нас тішить ваша наївна віра в расу %t. Цей союз вам слід розірвати.
+
+DA_ProposeAllianceToOtherRace
+%y, таким малюкам, як ви, потрібен кожен союзник. Запропонуйте союз расі %t.
+
+DA_HelpControlSystem
+Ану допоможіть нам у бою в системі %s - може, й винагороду дістанете.
+
+DA_OfferPeace
+%y, ви ж не хочете тягти цю війну далі. Ми милостиво пропонуємо перемир'я.
+
+DA_NoDipAction
+Цікаво.
+
+
+RESPONSES
+
+DR_RESPONSE_Discover
+Сподіваємося ще не раз потішитися розмовою з вами.
+
+DR_ACCEPT_DiscoverAskHelp
+Не можемо дивитися, як бідує слабка раса. Ми вас урятуємо.
+
+DR_REJECT_DiscoverAskHelp
+Цю проблему вам доведеться розв'язувати самотужки.
+
+DR_RESPONSE_DeclareWar
+Ха! Скоро ви благатимете про пощаду.
+
+DR_ACCEPT_Alliance
+Авжеж. %y, вам, малюкам, потрібен друг і захисник.
+
+DR_REJECT_Alliance
+Нам ніколи панькатися з такими дрібними расами, як ви.
+
+DR_ACCEPT_TradeStarlanes
+Гаразд. Може, ви, %y, кращі дослідники, ніж здається.
+
+DR_REJECT_TradeStarlanes
+Ні-ні. %y, малюки, звідки у вас відомості, цікаві для нас?
+
+DR_ACCEPT_TradeStars
+Гаразд. Може, ви, %y, кращі дослідники, ніж здається.
+  
+DR_REJECT_TradeStars
+Повертайтеся, коли дослідите щось по-справжньому.
+
+DR_ACCEPT_TradeResearch
+Авжеж. Погляньмо, що там вивчають ваші маленькі дослідники.
+
+DR_REJECT_TradeResearch
+Наші дослідження сягнули надто далеко. Ми б нічого не виграли.
+
+DR_ACCEPT_OfferPeaceToOtherRace
+Ми нічого особливого не маємо проти раси %t. Запропонуємо їй мир.
+
+DR_REJECT_OfferPeaceToOtherRace
+Підлизуєтеся до раси %t, га? На жаль, тут ми вам не помічники.
+
+DR_RESPONSE_BreakAlliance
+Гаразд. Ваша дружба для нас не надто важлива.
+
+DR_ACCEPT_DeclareWarOnOtherRace
+Авжеж. Яку загрозу може становити квола раса %t?
+
+DR_REJECT_DeclareWarOnOtherRace
+Ні-ні, %y, малі забіяки. Ми не маємо бажання воювати з расою %t.
+
+DR_ACCEPT_BreakAllianceWithOtherRace
+Згода. Друзі чи вороги - нам байдуже.
+
+DR_REJECT_BreakAllianceWithOtherRace,
+%y, малюки, з чого ви взяли, що ми цього захочемо?
+
+DR_ACCEPT_ProposeAllianceToOtherRace
+Як бажаєте. Нам забавно бачити вас щасливими.
+
+DR_REJECT_ProposeAllianceToOtherRace
+Ні, зараз ми не хочемо обтяжувати себе ще одним союзом.
+
+DR_ACCEPT_HelpControlSystem
+Що, малі бешкетники, знову вскочили в халепу? Не бійтеся, ми допоможемо.
+
+DR_REJECT_HelpControlSystem
+Мусимо відмовити. Вчіться давати собі раду самі.
+
+DR_NOSHIPS_HelpControlSystem
+Не пощастило вам. Усі наші кораблі надто далеко.
+
+DR_NOWAR_HelpControlSystem
+%y, малюки, але ж у системі %s ми не маємо ворогів.
+
+DR_NOMORESHIPS_HelpControlSystem
+Ми й так допомагаємо вам більше, ніж ви заслужили.
+
+DR_MORESHIPS_HelpControlSystem
+Ваша слабкість сповнює нас жалем. Ми надішлемо ще кораблі.
+
+DR_ACCEPT_OfferPeace,
+Авжеж. Ми не маємо бажання вас знищувати.
+
+DR_REJECT_OfferPeace,
+Ми відкидаємо ваше жалюгідне благання про пощаду.
+
+DR_NoDipResponse
+Привіт, %y, малюки.
+
+
+END DIPLOMACY

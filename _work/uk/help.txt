@@ -1,0 +1,3172 @@
+//------------
+// this file can have // and # comments at start of lines!
+//------------
+
+help 0
+
+text
+Ця довідка ще в розробці.
+endtext
+pos 0 40
+
+button
+title OK
+msg 0
+
+//------------
+// intro
+
+help intro
+
+text
+Вступ
+endtext
+pos 0 15
+flags TJ_HC
+
+text 
+Натисніть цю кнопку, щоб переглянути вступ до Ascendancy.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//------------
+// tutorial
+
+help tutorial
+
+text
+Навчання
+endtext
+pos 0 15
+flags TJ_HC
+
+text 
+Ця кнопка відкриває Екран навчання, де можна обрати інтерактивний урок і
+навчитися грати в Ascendancy.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//------------
+// newgame
+
+help newgame
+
+text
+Нова гра
+endtext
+pos 0 15
+flags TJ_HC
+
+text 
+Натисніть цю кнопку, щоб почати нову гру в Ascendancy.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//------------
+// resume
+
+help resume
+
+text
+Продовжити гру
+endtext
+pos 0 15
+flags TJ_HC
+
+text 
+Ця кнопка поверне вас до останньої гри, у яку ви грали або граєте зараз.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//------------
+// loadgame
+
+help loadgame
+
+text
+Завантажити гру
+endtext
+pos 0 15
+flags TJ_HC
+
+text 
+Натисніть цю кнопку, щоб відкрити Екран завантаження, де можна завантажити
+раніше збережені ігри.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//------------
+// savegame
+
+help savegame
+
+text
+Зберегти гру
+endtext
+pos 0 15
+flags TJ_HC
+
+text 
+Натисніть цю кнопку, щоб відкрити Екран збереження, де можна зберегти
+поточну гру.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//------------
+// exitdos
+
+help exitdos
+
+text
+Вийти в DOS
+endtext
+pos 0 15
+flags TJ_HC
+
+text 
+Натисніть цю кнопку, щоб вийти з Ascendancy. Наступного разу ви зможете
+повернутися до своєї гри кнопкою "Продовжити гру".
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// races button
+
+help 1races
+
+text
+Раси
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка відкриває меню рас, де можна зв'язатися з іншими расами або
+перейти на Екран розвідки.
+endtext
+pos 0 40
+
+button
+title OK
+msg 0
+
+//-----------
+// coswnd
+
+help coswnd
+
+text
+Карта галактики
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Це карта галактики. На ній позначено кораблі й колонії біля відкритих вами
+зір і на відкритих зоряних шляхах. Кнопки внизу праворуч визначають, що саме
+показано.
+@@Відкриті вами зорі позначено чотирма точками вашого кольору або, якщо там
+є ваші колонії, позначкою колонії. Клацніть зорю, щоб увійти в її систему.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+
+//-----------
+// rotation, zoom, etc.
+
+help 1spin
+
+text
+Керування видом
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка змінює вид Карти галактики. Щоб масштабувати або обертати її
+безперервно, користуйтеся правою кнопкою миші.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+
+//-----------
+// 1center
+
+help 1center
+
+text
+Центрувати
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка центрує Карту галактики.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+
+//-----------
+// toglane
+
+help toglane
+
+text
+Перемикач зоряних шляхів
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка вмикає й вимикає показ зоряних шляхів - маршрутів, якими кораблі
+літають від однієї зорі до іншої. Навіть коли її ввімкнено, видно лише
+відкриті вами зоряні шляхи.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// togemp
+
+help togemp
+
+text
+Перемикач імперій
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка змінює спосіб показу відкритих вами зоряних шляхів.
+@@Коли її вимкнено, шляхи мають нейтральні кольори. Коли ввімкнено, ділянки
+карти, які ви дослідили й на які не претендують інші раси, позначено вашим
+кольором.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+
+//-----------
+// togship
+
+help togship
+
+text
+Перемикач кораблів
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка вмикає й вимикає позначки кораблів. Коли її ввімкнено, Карта
+галактики показує всі кораблі на відкритих вами зоряних шляхах і біля
+відкритих зір.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// togcol
+
+help togcol
+
+text
+Перемикач інформації про зорі
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка вмикає й вимикає прапори рідних світів, позначки колоній і
+позначки відомих вам зір - тих, які ви відвідали або про які дізналися від
+іншої раси.
+@@Чотири точки навколо зорі означають, що ви її відкрили, але не
+колонізували. Коло вашого кольору позначає зорю, біля якої є ваші колонії.
+endtext
+pos 5 50
+
+newpage
+
+text
+Перемикач інформації про зорі
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Прапори рідних світів показують, де розташований рідний світ кожної раси -
+місце, з якого вона почала цю гру.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// rcontrol
+
+help rcontrol
+
+text
+Фільтр рас
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ці кольорові кнопки відбирають відомості на Карті галактики за расами.
+@@Буде показано лише те, що стосується рас, чиї кольори обведено рамкою.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// research button
+
+help 1res
+
+text
+Дослідження
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Кнопка "Дослідження" відкриває Екран досліджень, де можна дізнатися про свій
+технічний поступ, а також обрати нові напрями наукового пошуку.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// ships button
+
+help 1ships
+
+text
+Кораблі
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Кнопка "Кораблі" відкриває Екран кораблів, де наведено список усіх ваших
+кораблів і місця їх перебування.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// planets button
+
+help 1plan
+
+text
+Планети
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Кнопка "Планети" відкриває Екран планет, де наведено список усіх ваших
+колоній та їхніх поточних проєктів.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// special ability button
+
+help 1special
+
+text
+Особлива здібність
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Натисніть кнопку "Особлива здібність", щоб дізнатися про особливу силу вашої
+раси або скористатися нею.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// single next day
+
+help 1next1
+
+text
+Наступний день
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка переводить гру на один день уперед.
+@@За цей час ваші колонії просунуться у виконанні проєктів, кораблі - у
+своїх мандрівках, а науковці - у дослідженнях.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// continuous next day
+
+help 1next2
+
+text
+Безперервний плин часу
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Після натискання цієї кнопки час плине безперервно, доки не станеться подія,
+яка потребує вашої уваги.
+@@Тоді він автоматично зупиниться, і ви отримаєте повідомлення про цю подію.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// continuous next day
+
+help turncnt
+
+text
+Минуло днів
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+У цій частині екрана показано, скільки ігрових днів минуло від початку гри.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// new game window
+
+help ngwnd
+
+text
+Екран нової гри
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+У цій частині екрана показано вибрані вами налаштування нової гри.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// gmore
+
+help gmore
+
+text
+Щільність зірок
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка по черзі перемикає п'ять розмірів галактики.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// spemore
+
+help spemore
+
+text
+Раси
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка по черзі змінює кількість рас - від трьох до семи.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// atmos_h
+
+help atmos_h
+
+text
+Атмосфера
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка по черзі перемикає три види галактичної атмосфери: мирну,
+нейтральну й ворожу.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+
+//-----------
+// pcolor
+
+help pcolor
+
+text
+Колір гравця
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Тут можна обрати колір вашої раси для нової гри. Клацніть той колір, який
+вам до вподоби.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// beghelp
+
+help beghelp
+
+text
+Почати нову гру
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка починає нову гру з вибраними налаштуваннями.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+
+//-----------
+// pspeci
+
+help pspeci
+
+text
+Ваша раса
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Оберіть зі списку нижче расу, за яку бажаєте грати.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// racelist
+
+help racelist
+
+text
+Вибір раси
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Оберіть із цього списку расу, за яку бажаєте грати. Кожна раса має унікальну
+особливу здібність, яка може вплинути на ваш стиль гри.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// loadscr
+
+help loadscr
+
+text
+Екран завантаження
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Екран завантаження дає змогу завантажити раніше збережені ігри. Клацніть
+непорожній запис, щоб завантажити збережену гру й перейти на Карту
+галактики.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// savescr
+
+help savescr
+
+text
+Екран збереження
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Екран збереження дає змогу зберегти поточну гру. Клацніть будь-який запис,
+щоб зберегти гру на його місці й перейти на Карту галактики.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// tutscr
+
+help tutscr
+
+text
+Екран навчання
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Це Екран навчання. Щоб почати урок, клацніть його назву.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// racesel
+
+help racesel
+
+text
+Раси
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка зв'язує вас із зазначеною расою. Не можна зв'язатися з расами, які
+мають позначку "Невідомо" або "Вимерла".
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// inteli
+
+help inteli
+
+text
+Розвідка
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка відкриває Екран розвідки, де можна переглянути стан усіх відкритих
+вами рас.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// shipdes
+
+help shipdes
+
+text
+Конструктор кораблів
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Конструктор кораблів слугує для проєктування кораблів, які потім будують на
+верфах планет.
+@@Кількість кораблів, які ви можете утримувати, пропорційна кількості
+зоряних систем під вашим контролем. Раса контролює систему, якщо в ній є
+лише її колонії.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// weapon
+
+help weapon
+
+text
+Зброя
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка показує звичайну зброю, яку можна встановити на ваш корабель.
+@@Зброя різниться дальністю, потужністю, кількістю застосувань у бою та
+енергією, потрібною для її роботи.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// hull
+
+help hull
+
+text
+Розмір корпусу
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка змінює розмір корпусу корабля, який ви проєктуєте.
+@@Більші корпуси місткіші й витриваліші в бою, але їх довше будувати.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// defense
+
+help defense
+
+text
+Щити
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка показує звичайні щити, які можна встановити на ваш корабель.
+@@Щити захищають корпус від пошкоджень під час бою.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// engine
+
+help engine
+
+text
+Двигуни
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка показує двигуни, які можна встановити на ваш корабель.
+@@Від двигунів залежить швидкість корабля під час руху в межах системи.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// scanner
+
+help scanner
+
+text
+Сканери
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка показує сканери, які можна встановити на ваш корабель.
+@@Сканери дають змогу бачити стан інших кораблів. Вони різняться дальністю
+та потужністю.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// energy
+
+help energy
+
+text
+Генератори
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка показує генератори енергії, які можна встановити на ваш корабель.
+@@Більшості компонентів корабля для роботи потрібна енергія, і саме її
+виробляють генератори. Від кількості енергії залежить, скільки дій корабель
+може виконати за день.
+endtext
+pos 5 50
+
+
+button
+title OK
+msg 0
+
+//-----------
+// special
+
+help special
+
+text
+Спецпристрої
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка показує спецпристрої, які можна встановити на ваш корабель.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// statwnd
+
+help statwnd
+
+text
+Екран планет
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Цей екран показує загальні відомості про кожну вашу колонію.
+@@Клацніть зорю, щоб перейти до її системи, або планету, щоб перейти на
+Екран планети.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// negscr
+
+help negscr
+
+text
+Екран переговорів
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+На цьому екрані можна вести переговори з іншою расою.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// aliendip
+
+help aliendip
+
+text
+Панель зв'язку
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+У цій частині екрана до вас звертатиметься раса, з якою ви ведете
+переговори.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// playdip
+
+help playdip
+
+text
+Панель зв'язку
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Це ваші варіанти спілкування.
+@@Якщо варіант стосується зоряної системи, оберіть її на Карті галактики.
+@@Якщо варіант стосується третьої сторони, оберіть расу на Панелі третіх
+сторін, ліворуч від варіантів.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// cosdip
+
+help cosdip
+
+text
+Карта галактики
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Союзники можуть просити один одного про допомогу в боях у зоряних системах.
+@@На цій зменшеній Карті галактики можна обрати систему, про яку йтиметься.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// tinyrace
+
+help tinyrace
+
+text
+Панель третіх сторін
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Тут показано раси, відомі як вам, так і вашим співрозмовникам.
+@@Клацніть одну з них, щоб додати до списку варіанти, які її стосуються.
+Більшість із них доступна лише союзникам.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+
+
+//-----------
+// intscr
+
+help intscr
+
+text
+Екран розвідки
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Екран розвідки містить відомості про всі відомі вам раси, зокрема й вашу. У
+кожній категорії символи передають відносні величини, а не точні значення.
+@@Прапори рас у правій частині кожного запису показують дипломатичні
+відносини між расами.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// batmode
+
+help batmode
+
+text
+Екран системи
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Екран системи дає змогу переглядати вміст зоряних систем і керувати ним.
+Кнопки внизу праворуч змінюють вид екрана.
+@@Щоб скористатися кораблем, виберіть його, а потім потрібний пристрій. Для
+деяких пристроїв після цього слід вибрати ціль.
+endtext
+pos 5 50
+
+newpage
+
+text
+Екран системи
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Щоб перемістити вибраний корабель, клацніть місце призначення. За потреби
+можна задати його висоту ще одним клацанням.
+@@Щоб переглянути вибрану планету, клацніть її ще раз.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// toggrid
+
+help toggrid
+
+text
+Перемикач сітки
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка вмикає й вимикає лінії сітки на Екрані системи.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+
+//-----------
+// batspin
+
+help batspin
+
+text
+Керування видом
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка змінює вид Екрана системи. Щоб масштабувати або обертати його
+безперервно, користуйтеся правою кнопкою миші.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// batcent
+
+help batcent
+
+text
+Центрувати
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка центрує Екран системи.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// togele
+
+help togele
+
+text
+Перемикач ліній висоти
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка вмикає й вимикає лінії висоти на Екрані системи.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// bataban
+
+help bataban
+
+
+text
+Покинути об'єкт
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка дає змогу покинути вибраний корабель або колонію.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// myitem
+
+help myitem
+
+text
+Ваші об'єкти
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка виводить у списку нижче об'єкти, які належать вам у цій системі.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// otitem
+
+help otitem
+
+text
+Інші об'єкти
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка виводить у списку нижче об'єкти цієї системи, які вам не належать.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// batpass
+
+help batpass
+
+text
+Пропустити
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Натисніть цю кнопку, якщо не бажаєте робити хід у цьому раунді. Коли ви
+натиснете "Пропустити", інші раси в системі дістануть змогу діяти.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// batrep
+
+help batrep
+
+text
+Повторити хід
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Якщо ви щойно наказали кораблю кудись летіти, після натискання цієї кнопки
+він продовжить рух.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// batauto
+
+help batauto
+
+text
+Авто
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Кнопка "Авто" діє двома способами.
+@@Якщо в системі є ворожі кораблі, вона наказує вашим кораблям автоматично
+атакувати, доки вистачає енергії.
+@@Якщо ворожих кораблів у системі немає, вона діє як безперервна команда
+"Повторити хід": ваші кораблі, що мають наказ рухатися, прямують до місця
+призначення.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// batlw
+
+help batlw
+
+text
+Зброя
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Натисніть цю кнопку, щоб вивести список зброї, якою можна атакувати ворожі
+кораблі або планети в цій системі.
+@@Зброю, позначену сірим, вичерпано, і вона буде недоступна до наступного
+дня. Щоб застосувати зброю, клацніть її, а потім об'єкт, який слід
+атакувати.
+endtext
+pos 5 50
+
+newpage
+
+text
+Зброя
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Лінія до вибраної цілі буде білою, якщо ціль у межах досяжності, і темною,
+якщо поза ними.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// batls
+
+help batls
+
+text
+Щити
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Натисніть цю кнопку, щоб вивести список захисних щитів, які можна ввімкнути,
+щоб уберегти корабель від пошкоджень.
+@@Щоб увімкнути або вимкнути щит, клацніть його. Увімкнені щити обведено
+рамкою.
+@@Щити споживають енергію пропорційно до своєї потужності.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// batspec
+
+help batspec
+
+text
+Спецпристрої
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Натисніть цю кнопку, щоб вивести список доступних спецпристроїв.
+@@Деякі з них потребують цілі. Інші вмикає одне клацання. Щоб дізнатися, як
+діє пристрій, клацніть його, утримуючи Shift.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// batelse
+
+help batelse
+
+text
+Додаткові компоненти
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Натисніть цю кнопку, щоб вивести список пасивних компонентів корабля - тих,
+які не треба вмикати, бо вони діють самі собою.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// planal
+
+help planal
+
+text
+Екран планети
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Це Екран планети. Тут видно розташування клітинок на планетах, а на
+колонізованих планетах - ще й наземні та орбітальні споруди.
+@@Щоб дізнатися більше про клітинку або споруду, клацніть її. Щоб почати
+новий проєкт, клацніть наземну або орбітальну клітинку й виберіть "Будувати"
+або натисніть кнопку проєкту вгорі праворуч.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// plres
+
+help plres
+
+text
+Панель досліджень
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка показує внесок колонії в дослідження, якщо він є. Натисніть її,
+щоб дізнатися більше.
+@@Дослідження дають змогу робити нові технологічні відкриття. Що більший
+загальний внесок усіх ваших планет, то швидше ви робитимете відкриття.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// plind
+
+help plind
+
+text
+Панель промисловості
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка показує промислове виробництво ваших колонізованих планет і стан
+їхніх поточних проєктів. Натисніть її, щоб дізнатися більше.
+@@Промисловість дає колоніям змогу будувати нові кораблі та споруди. Що
+більше промислове виробництво колонії, то швидше вона завершує ці проєкти.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// plpro
+
+help plpro
+
+text
+Панель добробуту
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка показує добробут вашої планети. Натисніть її, щоб дізнатися
+більше.
+@@Завдяки добробуту зростає населення ваших колоній. Що вищий добробут
+колонії, то швидше зростає її населення.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// plpop
+
+help plpop
+
+text
+Панель населення
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка показує населення вашої колонії. Фігурки, що працюють, - це
+населення, яке будує та обслуговує споруди. Фігурки, що стоять, - вільне
+населення. Порожні кола - місце для зростання населення.
+@@Натисніть цю кнопку, щоб побачити загальні відомості про планету.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// plbuild
+
+help plbuild
+
+text
+Панель проєкту
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка показує відомості про поточний проєкт колонії, якщо він є.
+Натисніть її, щоб обрати новий проєкт; здебільшого його треба розмістити на
+порожній наземній або орбітальній клітинці.
+@@Новий проєкт можна почати й інакше: клацніть безпосередньо наземну або
+орбітальну клітинку.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// fleet window and list
+
+help fleetwin
+
+text
+Екран кораблів
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Цей екран показує відомості про ваші кораблі. Клацніть запис корабля лівою
+кнопкою миші, щоб перейти туди, де він зараз, або правою, щоб побачити, чим
+він оснащений.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// reswin
+
+help reswin
+
+text
+Панель досліджень
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Цей екран показує дерево досліджень, тобто технічний поступ вашої раси.
+@@Диски з малюнками позначають відкриті вами технології, а порожні диски -
+технології, які можна почати вивчати.
+@@Клацніть порожній диск, щоб зробити його поточною темою досліджень.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//-----------
+// resmove
+
+help resmove
+
+text
+Керування видом
+endtext
+pos 0 15
+flags TJ_HC
+
+text
+Ця кнопка змінює вид Екрана досліджень. Щоб рухати або обертати дерево
+безперервно, користуйтеся правою кнопкою миші.
+endtext
+pos 5 50
+
+button
+title OK
+msg 0
+
+//------------
+// SA_SuperMarines
+
+help abil00
+
+text
+Особлива здібність: Міньйони
+endtext
+pos 10 50
+
+text 
+Міньйони - майстри вторгнень. Ваші вторгнення на планети завжди успішні.
+endtext
+pos 10 125
+
+button
+title OK
+msg 0
+
+//------------
+// SA_DoubleHull
+
+help abil01
+
+text
+Особлива здібність: Сновемдоми
+endtext
+pos 10 50
+
+text
+Сновемдоми могутні й витривалі. Корпуси всіх ваших кораблів мають подвійну
+міцність.
+endtext
+pos 10 125
+
+button
+title OK
+msg 0
+
+//------------
+// SA_BuildOnBlack
+
+help abil02
+
+text
+Особлива здібність: Орфа
+endtext
+pos 10 50
+
+text
+Раса Орфа не боїться ворожого середовища. Ви можете будувати на чорних
+клітинках планет.
+endtext
+pos 10 125
+
+button
+title OK
+msg 0
+
+//------------
+// SA_KnowHomeWorlds
+
+help abil03
+
+text
+Особлива здібність: Камбучка
+endtext
+pos 10 50
+
+text
+Раса Камбучка відчуває живих істот здалеку. Ви бачите рідні зорі всіх
+чужинців.
+endtext
+pos 10 125
+
+button
+title OK
+msg 0
+
+//------------
+// SA_KnowRaces
+
+help abil04
+
+text
+Особлива здібність: Ганшаки
+endtext
+pos 10 50
+
+text
+Ганшаки спілкуються телепатично. Ви можете розмовляти з усіма іншими расами
+від самого початку гри.
+endtext
+pos 10 125
+
+button
+bpos br
+title OK
+msg 0
+
+//------------
+// SA_HealShips
+
+help abil05
+
+text
+Особлива здібність: Флудентрі
+endtext
+pos 10 50
+
+text
+Раса Флудентрі надзвичайно живуча. Ви можете усунути всі пошкодження своїх
+кораблів.
+endtext
+pos 10 125
+
+text
+Днів до накопичення енергії, потрібної для вашої здібності: %d%.0s.
+endtext
+pos 10 160
+
+button
+title Задіяти^здібність
+msg 1
+
+button
+title Скасувати
+msg 0
+
+//------------
+
+help abres05
+
+text
+Особлива здібність: Флудентрі
+endtext
+pos 10 50
+
+text
+Готово. Усі ваші кораблі відремонтовано.
+endtext
+pos 10 125
+
+button
+title OK
+msg 0
+
+//------------
+// SA_ForcePeace
+
+help abil06
+
+text
+Особлива здібність: Баліфліди
+endtext
+pos 10 50
+
+text
+Баліфліди - обеззбройливо чемні дипломати. Ви можете змусити всіх чужинців
+укласти з вами мир.
+endtext
+pos 10 125
+
+text
+Днів до накопичення енергії, потрібної для вашої здібності: %d%.0s.
+endtext
+pos 10 160
+
+button
+title Задіяти^здібність
+msg 1
+
+button
+title Скасувати
+msg 0
+
+//------------
+
+help abres06
+
+text
+Особлива здібність: Баліфліди
+endtext
+pos 10 50
+
+text
+Готово. Тепер усі ваші вороги укладуть із вами мир.
+endtext
+pos 10 125
+
+button
+title OK
+msg 0
+
+//------------
+// SA_DoublePower
+
+help abil07
+
+text
+Особлива здібність: Свапарамани
+endtext
+pos 10 50
+
+text
+Свапарамани виробляють додаткову енергію. Ви можете подвоїти енергію всіх
+своїх кораблів.
+endtext
+pos 10 125
+
+text
+Днів до накопичення енергії, потрібної для вашої здібності: %d%.0s.
+endtext
+pos 10 160
+
+button
+title Задіяти^здібність
+msg 1
+
+button
+title Скасувати
+msg 0
+
+//------------
+
+help abres07
+
+text
+Особлива здібність: Свапарамани
+endtext
+pos 10 50
+
+text
+Готово. До кінця цього дня всі ваші кораблі матимуть удвічі більше енергії,
+ніж зазвичай.
+endtext
+pos 10 125
+
+button
+title OK
+msg 0
+
+//------------
+// SA_RepelAlienShips
+
+help abil08
+
+text
+Особлива здібність: Фрутмака
+endtext
+pos 10 50
+
+text
+Фрутмака вміють відштовхувати. Ви можете викинути чужі кораблі із систем, де
+є ваші колонії.
+endtext
+pos 10 125
+
+text
+Днів до накопичення енергії, потрібної для вашої здібності: %d%.0s.
+endtext
+pos 10 160
+
+button
+title Задіяти^здібність
+msg 1
+
+button
+title Скасувати
+msg 0
+
+//------------
+
+help abres08
+
+text
+Особлива здібність: Фрутмака
+endtext
+pos 10 50
+
+text
+Готово. Усі чужинські кораблі викинуто із систем, де є ваші колонії.
+endtext
+pos 10 125
+
+button
+title OK
+msg 0
+
+//------------
+// SA_SapAlienPower
+
+help abil09
+
+text
+Особлива здібність: Шевар
+endtext
+pos 10 50
+
+text
+Шевар висмоктують енергію. Ви можете спустошити чужі кораблі в системах, які
+займаєте.
+endtext
+pos 10 125
+
+text
+Днів до накопичення енергії, потрібної для вашої здібності: %d%.0s.
+endtext
+pos 10 160
+
+button
+title Задіяти^здібність
+msg 1
+
+button
+title Скасувати
+msg 0
+
+//------------
+
+help abres09
+
+text
+Особлива здібність: Шевар
+endtext
+pos 10 50
+
+text
+Готово. Ви висмоктали енергію з чужинських кораблів у системах, які
+займаєте.
+endtext
+pos 10 125
+
+button
+title OK
+msg 0
+
+//------------
+// SA_Cornucopia
+
+help abil10
+
+text
+Особлива здібність: Говором
+endtext
+pos 10 50
+
+text
+Говором - богині природи. Ви можете перетворити найменш населену колонію на
+багатий світ.
+endtext
+pos 10 125
+
+text
+Днів до накопичення енергії, потрібної для вашої здібності: %d%.0s.
+endtext
+pos 10 160
+
+button
+title Задіяти^здібність
+msg 1
+
+button
+title Скасувати
+msg 0
+
+//------------
+
+help abres10
+
+text
+Особлива здібність: Говором
+endtext
+pos 10 50
+
+text
+Готово. Ви збагатили свою колонію.
+endtext
+pos 10 125
+
+button
+title OK
+msg 0
+
+//------------
+// SA_BumpShipsInLanes
+
+help abil11
+
+text
+Особлива здібність: Унгума
+endtext
+pos 10 50
+
+text
+Унгума люблять капості. Ви можете завернути назад усі кораблі на зоряних
+шляхах.
+endtext
+pos 10 125
+
+text
+Днів до накопичення енергії, потрібної для вашої здібності: %d%.0s.
+endtext
+pos 10 160
+
+button
+title Задіяти^здібність
+msg 1
+
+button
+title Скасувати
+msg 0
+
+//------------
+
+help abres11
+
+text
+Особлива здібність: Унгума
+endtext
+pos 10 50
+
+text
+Готово. Усі кораблі, що були на зоряних шляхах, відкинуто назад.
+endtext
+pos 10 125
+
+button
+title OK
+msg 0
+
+//------------
+// SA_StealResearch
+
+help abil12
+
+text
+Особлива здібність: Дубтаки
+endtext
+pos 10 50
+
+text
+Дубтаки - нечисті на руку науковці. Ви можете викрасти все, що знають хоча б
+дві інші раси.
+endtext
+pos 10 125
+
+text
+Днів до накопичення енергії, потрібної для вашої здібності: %d%.0s.
+endtext
+pos 10 160
+
+button
+title Задіяти^здібність
+msg 1
+
+button
+title Скасувати
+msg 0
+
+//------------
+
+help abres12
+
+text
+Особлива здібність: Дубтаки
+endtext
+pos 10 50
+
+text
+Готово. Ви викрали всі технології, відомі щонайменше двом іншим расам.
+endtext
+pos 10 125
+
+button
+title OK
+msg 0
+
+//------------
+// SA_ShieldPlanets
+
+help abil13
+
+text
+Особлива здібність: Капелони
+endtext
+pos 10 50
+
+text
+Капелони вміють себе берегти. Ви можете зробити всі свої колонії
+невразливими на один день.
+endtext
+pos 10 125
+
+text
+Днів до накопичення енергії, потрібної для вашої здібності: %d%.0s.
+endtext
+pos 10 160
+
+button
+title Задіяти^здібність
+msg 1
+
+button
+title Скасувати
+msg 0
+
+//------------
+
+help abres13
+
+text
+Особлива здібність: Капелони
+endtext
+pos 10 50
+
+text
+Готово. Тепер ваші колонії невразливі.
+endtext
+pos 10 125
+
+button
+title OK
+msg 0
+
+//------------
+// SA_MoreMaxPop
+
+help abil14
+
+text
+Особлива здібність: Меби
+endtext
+pos 10 50
+
+text
+Меби вміють розмножуватися. Ви можете збільшити максимум населення всіх
+своїх колоній.
+endtext
+pos 10 125
+
+text
+Днів до накопичення енергії, потрібної для вашої здібності: %d%.0s.
+endtext
+pos 10 160
+
+button
+title Задіяти^здібність
+msg 1
+
+button
+title Скасувати
+msg 0
+
+//------------
+
+help abres14
+
+text
+Особлива здібність: Меби
+endtext
+pos 10 50
+
+text
+Готово. Максимум населення всіх ваших колоній збільшено.
+endtext
+pos 10 125
+
+button
+title OK
+msg 0
+
+//------------
+// SA_KnowStarLanes
+
+help abil15
+
+text
+Особлива здібність: Окулони
+endtext
+pos 10 50
+
+text
+Окулони - стародавні астрономи. Ви бачите всі зоряні шляхи.
+endtext
+pos 10 125
+
+button
+title OK
+msg 0
+
+//------------
+// SA_BlockStarLanes
+
+help abil16
+
+text
+Особлива здібність: Арбрили
+endtext
+pos 10 50
+
+text
+Арбрили збурюють простір. Ви можете заблокувати зоряні шляхи до всіх своїх
+колоній.
+endtext
+pos 10 125
+
+text
+Днів до накопичення енергії, потрібної для вашої здібності: %d%.0s.
+endtext
+pos 10 160
+
+button
+title Задіяти^здібність
+msg 1
+
+button
+title Скасувати
+msg 0
+
+//------------
+
+help abres16
+
+text
+Особлива здібність: Арбрили
+endtext
+pos 10 50
+
+text
+Готово. Ви заблокували всі зоряні шляхи навколо своїх колоній.
+endtext
+pos 10 125
+
+button
+title OK
+msg 0
+
+//------------
+// SA_CauseWar
+
+help abil17
+
+text
+Особлива здібність: Мармозіани
+endtext
+pos 10 50
+
+text
+Мармозіани сіють ненависть. Ви можете налаштувати чужинців проти рас, що
+воюють із вами.
+endtext
+pos 10 125
+
+text
+Днів до накопичення енергії, потрібної для вашої здібності: %d%.0s.
+endtext
+pos 10 160
+
+button
+title Задіяти^здібність
+msg 1
+
+button
+title Скасувати
+msg 0
+
+//------------
+
+help abres17
+
+text
+Особлива здібність: Мармозіани
+endtext
+pos 10 50
+
+text
+Готово. Тепер усі чужинці відчувають сильну неприязнь до тих, хто воював із
+вами.
+endtext
+pos 10 125
+
+button
+title OK
+msg 0
+
+//------------
+// SA_FastLaneTravel
+
+help abil18
+
+text
+Особлива здібність: Хрономіст
+endtext
+pos 10 50
+
+text
+Раса Хрономіст може змінювати швидкість плину часу. Ви швидко долаєте зоряні
+шляхи.
+endtext
+pos 10 125
+
+button
+title OK
+msg 0
+
+//------------
+// SA_FreeResearch
+
+help abil19
+
+text
+Особлива здібність: Чамачі
+endtext
+pos 10 50
+
+text
+Чамачі - блискучі науковці. Ви можете негайно завершити будь-яке відкриття,
+над яким працюєте.
+endtext
+pos 10 125
+
+text
+Днів до накопичення енергії, потрібної для вашої здібності: %d%.0s.
+endtext
+pos 10 160
+
+button
+title Задіяти^здібність
+msg 1
+
+button
+title Скасувати
+msg 0
+
+//------------
+
+help abres19
+
+text
+Особлива здібність: Чамачі
+endtext
+pos 10 50
+
+text
+Готово. Ваше дослідження завершиться за один день.
+endtext
+pos 10 125
+
+button
+title OK
+msg 0
+
+//------------
+// SA_IndustryBoost
+
+help abil20
+
+text
+Особлива здібність: Німбулоїди
+endtext
+pos 10 50
+
+text
+Німбулоїди надзвичайно працьовиті. Ви можете прискорити виконання проєктів у
+всіх своїх колоніях.
+endtext
+pos 10 125
+
+text
+Днів до накопичення енергії, потрібної для вашої здібності: %d%.0s.
+endtext
+pos 10 160
+
+button
+title Задіяти^здібність
+msg 1
+
+button
+title Скасувати
+msg 0
+
+//------------
+
+help abres20
+
+text
+Особлива здібність: Німбулоїди
+endtext
+pos 10 50
+
+text
+Готово. Виконання проєктів у всіх ваших колоніях прискорено.
+endtext
+pos 10 125
+
+button
+title OK
+msg 0
+
+//------------
+
+help event00
+
+text
+%s - науковий звіт. Наші дослідники зробили відкриття: %s.
+endtext
+pos 10 120
+
+shape 0 0 100 50
+
+button
+title До^досліджень
+msg 1
+
+button
+title OK
+msg 0
+
+//------------
+
+help event22
+
+text
+%s - науковий звіт. Розкопки та вивчення руїн на планеті %s привели до
+відкриття: %s!
+endtext
+pos 10 120
+
+shape 0 0 80 50
+shape 0 0 240 60
+
+button
+title До^досліджень
+msg 1
+
+button
+title OK
+msg 0
+
+//------------
+
+help event01
+
+text
+Завершено будівництво: %s (планета %s).
+@@На планеті %s вільного населення для інших проєктів: %d.
+endtext
+pos 10 120
+
+shape 0 0 80  50
+shape 0 0 240 60
+
+button
+title До^планети
+msg 1
+
+button
+title OK
+msg 0
+
+//------------
+
+help event02
+
+text
+З вами бажає поговорити раса %s.
+endtext
+pos 10 120
+
+shape 0 0 100 55
+
+button
+title OK
+msg 1
+
+//------------
+// EP_SHIPARRIVE - generic ships arrive in system
+
+help event03
+
+text
+%s: ми прибули до системи %s. Чекаємо на накази.
+endtext
+pos 10 120
+
+shape 0 0 100 50
+
+button
+title До^системи
+msg 1
+
+button
+title OK
+msg 0
+
+//------------
+// Ships arrived in a system that either has ships or
+// planets of a previously unknown species.
+// EP_FINDRACE
+
+help event04
+
+text
+%s: ми ввійшли в систему %s і приймаємо передачу від невідомої раси.
+endtext
+pos 10 120
+
+shape 0 0 100 50
+
+button
+title Відповісти
+msg 1
+
+button
+title До^системи
+msg 2
+
+//------------
+// Ships arrived in a system that has enemy ships
+// EP_HOSTILESHIP
+
+help event05
+
+text
+%s: ми ввійшли в систему %s. Виявлено ворожі кораблі (%s).
+endtext
+pos 10 120
+
+shape 0 0 100 50
+
+button
+title До^системи
+msg 1
+
+button
+title OK
+msg 0
+
+//------------
+// Ships arrived in a system that has enemy planets (no ships)
+// EP_HOSTILEPLAN
+
+help event06
+
+text
+%s: ми прибули до системи %s. Тут є ворожі колонії (%s).
+endtext
+pos 10 120
+
+shape 0 0 100 50
+
+button
+title До^системи
+msg 1
+
+button
+title OK
+msg 0
+
+//------------
+// Ships arrived in a system in which other
+// ships are at war (player knows all races in system)
+// EP_OTHERWAR
+
+help event07
+
+text
+%s: ми прибули до системи %s і побачили, що тут воюють інші раси. До нас
+вони, здається, не ворожі.
+endtext
+pos 10 120
+
+shape 0 0 100 50
+
+button
+title До^системи
+msg 1
+
+button
+title OK
+msg 0
+
+//------------
+// An alien ship that we don't know enters a system we're in.
+// EP_RACEFINDUS
+
+help event08
+
+text
+У систему %s, яку ми займаємо, ввійшов невідомий корабель. Здається, він
+намагається з нами зв'язатися.
+endtext
+pos 10 120
+
+shape 0 0 100 50
+
+button
+title Відповісти
+msg 1
+
+button
+title До^системи
+msg 2
+
+
+//------------
+// A ship whose race we're at war with just
+// entered a system we occupy.
+// EP_BADSHIPENTERS
+
+help event09
+
+text
+Ворожий корабель (%s) щойно ввійшов у систему %s.
+endtext
+pos 10 120
+
+shape 0 0 100 50
+
+button
+title До^системи
+msg 1
+
+button
+title OK
+msg 0
+
+//------------
+// A species has become extinct.
+// EP_SPECIESEXTINCT
+
+help event10
+
+text
+Раса %s вимерла.
+endtext
+pos 10 120
+
+shape 0 0 100 55
+
+button
+title OK
+msg 0
+
+//------------
+// A player ship had to be destroyed due to
+// loss of control of a system.
+// EP_SCRAPNEWESTSHIP
+
+help event11
+
+text
+Втративши контроль над системою, ми мусимо списати наш найновіший корабель.
+endtext
+pos 10 120
+
+shape 0 0 100 55
+
+button
+title OK
+msg 0
+
+//------------
+// A player ship was destroyed in battle
+// (not witnessed by the player)
+// EP_SHIPDESTROYED
+
+help event12
+
+text
+У бою в системі %s втрачено корабель.
+endtext
+pos 10 120
+
+shape 0 0 100 55
+
+button
+title OK
+msg 0
+
+//------------
+// A player colony was invaded successfully.
+// (not witnessed by the player)
+// EP_COLONYINVADED
+
+help event13
+
+text
+Нашу колонію на планеті %s захопила раса %s.
+endtext
+pos 10 120
+
+shape 0 0 100 55
+
+button
+title OK
+msg 0
+
+
+//------------
+
+help event15
+
+text
+Колонія %s має вільне населення.
+endtext
+pos 10 120
+
+shape 0 0 100 50
+shape 0 0 150 45
+
+button
+title До^планети
+msg 1
+
+button
+title OK
+msg 0
+
+//------------
+
+help event16
+
+text
+%s: ми вийшли на орбіту планети %s. Чекаємо на накази.
+endtext
+pos 10 120
+
+shape 0 0 80 50
+shape 0 0 240 60
+
+button
+title До^планети
+msg 1
+
+button
+title OK
+msg 0
+
+//------------
+
+help event17
+
+text
+Корабель "%s" збудовано на планеті %s.
+@@На планеті %s вільного населення для інших проєктів: %d.
+endtext
+pos 10 120
+
+shape 0 0 80 50
+shape 0 0 240 60
+
+button
+title До^планети
+msg 1
+
+button
+title OK
+msg 0
+
+//------------
+
+help event18
+
+text
+Корабель "%s" переобладнано на планеті %s.
+@@На планеті %s вільного населення для інших проєктів: %d.
+endtext
+pos 10 120
+
+shape 0 0 80 50
+shape 0 0 240 60
+
+button
+title До^планети
+msg 1
+
+button
+title OK
+msg 0
+
+//------------
+
+help event19
+
+text
+У системі %s є ворожі кораблі, а у вас ще лишилися невикористані ходи. Усе
+одно перейти до наступного дня?
+endtext
+pos 10 120
+
+button
+title До^системи
+msg 1
+
+button
+title Наступний^день
+msg 2
+
+//------------
+
+help event20
+
+text
+%s: ми відкрили систему %s. Планет: %d%.0s, зоряних шляхів: %d%.0s. Чекаємо
+на подальші накази.
+endtext
+pos 10 120
+
+shape 0 0 100 50
+
+button
+title До^системи
+msg 1
+
+button
+title OK
+msg 0
+
+//------------
+
+help event21
+
+text
+%s - звіт науковців. Тепер ми маємо всі технології, щоб збудувати перший
+корабель для дослідження інших зір: генератори, двигуни й зоряні приводи.
+endtext
+pos 10 120
+
+shape 0 0 100 55
+
+newpage
+
+text
+Генератори живлять енергією всі компоненти корабля, двигуни рухають його в
+межах зоряних систем, а зоряні приводи - зоряними шляхами.
+@@Подальші дослідження допоможуть нам удосконалити їх.
+@@Щоб збудувати корабель, клацніть порожню орбітальну клітинку на планеті,
+де є верф.
+endtext
+pos 10 20
+
+button
+title OK
+msg 0
+
+//------------
+// player ship in same star lane as unknown alien
+// EP_LANEENCOUNTER
+
+help event23
+
+text
+%s: рухаючись зоряним шляхом системи %s, ми виявили невідому передачу.
+endtext
+pos 10 120
+
+shape 0 0 100 50
+
+button
+title Відповісти
+msg 1
+
+button
+title OK
+msg 0
+
+//------------
+// player has enough points to use ability
+// EP_ABILITYPTS
+
+help event24
+
+text
+Ваша раса накопичила досить енергії, щоб застосувати особливу здібність.
+endtext
+pos 10 60
+
+button
+title OK
+msg 0
+
+//------------
+
+help event25
+
+text
+%s - звіт науковців. Лабораторію збудовано, і ми готові досліджувати нові
+технології.
+@@Теми досліджень обирають на Екрані досліджень.
+endtext
+pos 10 120
+
+shape 0 0 100 55
+
+button
+title До^досліджень
+msg 1
+
+button
+title OK
+msg 0
+
+
+//------------
+
+help sysvictory
+
+text
+%s - бойовий звіт. Усі ворожі кораблі в системі %s знешкоджено.
+endtext
+pos 10 120
+
+shape 0 0 100 55
+
+button
+title OK
+msg 0
+
+//------------
+
+help colonize
+
+text
+%s - звіт колонії. Колоній у нашій імперії: %d%.0s. Найбільша з відомих
+імперій належить расі %s (колоній: %d).
+endtext
+pos 10 120
+
+shape 0 0 180 50
+
+text
+%s
+endtext
+pos 50 45
+
+button
+title OK
+msg 0
+
+//------------
+
+help maxcolonize
+
+text
+%s - звіт колонії. Колоній у нашій імперії: %d%.0s. Це найбільша з відомих
+імперій галактики.
+endtext
+pos 10 120
+
+shape 0 0 180 50
+
+text
+%s
+endtext
+pos 50 45
+
+button
+title OK
+msg 0
+
+//-----------
+// invasion successful (planet window)
+
+help invadesuccess
+
+text
+Ми захопили планету %s, втративши в бою десантників: %d%.0s. Тепер колоній у
+нашій імперії: %d%.0s.
+endtext
+pos 10 140
+
+shape 0 0 80 50
+shape 0 0 240 60
+
+button
+title OK
+msg 0
+
+//-----------
+// invasion failed (planet window)
+
+help invadefailure
+
+text
+Вторгнення на планету %s зазнало невдачі. Втрачено в бою десантників:
+%d%.0s.
+endtext
+pos 10 140
+
+shape 0 0 80 50
+shape 0 0 240 60
+
+button
+title OK
+msg 0
+
+//-----------
+// Help for state 0 - opening game screen
+
+help STATE00
+
+text
+Це початковий екран, з якого доступні головні функції гри.
+endtext
+pos 0 40
+
+button
+title Докладна^довідка
+msg 5000
+
+button
+title OK
+msg 0
+
+//-----------
+// tutorial exit check
+
+help endtut
+
+text
+Бажаєте завершити цей урок?
+endtext
+pos 5 15
+
+button
+title Так
+msg 1
+
+button
+title Ні
+msg 0
+
+//-----------
+// abandon ship
+
+help abanship
+
+text
+Ви справді бажаєте покинути корабель "%s"?
+endtext
+pos 5 15
+
+button
+title Так
+msg 1
+
+button
+title Ні
+msg 0
+
+//-----------
+// abandon planet
+
+help abanplan
+
+text
+Ви справді бажаєте покинути колонію %s?
+endtext
+pos 5 15
+
+button
+title Так
+msg 1
+
+button
+title Ні
+msg 0
+
+//-----------
+// can't enter ship design
+
+help shipdesx
+
+text
+Ваша раса ще не володіє технологією кораблебудування. Доки її немає, ви не
+зможете проєктувати кораблі.
+endtext
+pos 5 15
+
+button
+title OK
+msg 0
+
+//-----------
+//-----------
+//-----------
+
+help end
+

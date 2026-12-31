@@ -192,6 +192,10 @@ TEST_CASE("hd: the option and the command line", "[hd]") {
   RemakeOptions options;
   options.scaling = Scaling::kHd;
   CHECK(parse_options(format_options(options)) == options);
+  options.stretch = true;
+  CHECK(parse_options(format_options(options)) == options);
+  // A file without the line keeps 4:3.
+  CHECK_FALSE(parse_options("fullscreen=1\nscaling=hd\n").stretch);
   const std::vector<std::string_view> args = {"--hd", "pack", "--strings", "uk.txt", "--save-dir", "saves"};
   const CommandLine o = parse_command_line(args);
   CHECK(o.hd == "pack");

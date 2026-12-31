@@ -110,6 +110,10 @@ class Display {
   // Sets the function called with the new state each time Alt+Enter changes
   // it (not `set_fullscreen`, nor the window manager).
   void set_fullscreen_listener(std::function<void(bool)> listener);
+  // Whether the picture fills the full screen, whatever its shape, instead of
+  // keeping 4:3 between black bars (a window always keeps 4:3).
+  bool stretched() const;
+  void set_stretched(bool stretched);
   Scaling scaling() const;
   void set_scaling(Scaling scaling);
   // Sets the function called with the new scaling each time F12 changes it:

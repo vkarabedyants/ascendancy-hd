@@ -1,0 +1,173 @@
+Diplomacy text for SHEVAR - SA_SapAlienPower
+
+Everything above the upper-case 'dipvalues' below is comments.  
+Probably should write a personality description up here at the
+top to help keep dialogue consisent.
+
+are a non-organic lifeform, and masters of the dark forces of the universe.
+They harness arcane powers that sap and oppose all life.
+
+The aren't purposely evil or hostile, but their values are
+incomprehensible and they do not recognize the life of this universe
+as being true life.  They obliterate anything that gets in their way,
+and they make alliances in order to get use out of other species.
+
+DIPVALUES
+
+DECLARE_WAR        450
+ACCEPT_PEACE       530
+PROPOSE_PEACE      670
+BREAK_ALLIANCE     750
+ACCEPT_ALLIANCE    800
+PROPOSE_ALLIANCE   900
+START_ATTITUDE     455
+SHIP_PATIENCE      110
+BIO_PERIOD         666
+BIO_MAXPOSITVE     2
+BIO_MAXNEGATIVE    -3
+BIO_SIN_X          4
+BIO_SIN_HALF_X     -5
+BIO_SIN_TWICE_X    -1
+NEG_PLAYER_TURNS   120
+
+ACTIONS
+
+DA_Discover
+Тремтіть, %y. Раса %m прийшла по вас.
+
+DA_DiscoverAskHelp
+Нам потрібна ваша допомога, щоб сіяти смерть у системі %s.
+
+DA_DeclareWar
+Готуйтеся до смерті, %y. Раса %m оголошує війну.
+
+DA_ProposeAlliance
+Нашому походу руйнування потрібні союзники. Чи приєднаєтеся ви до нас?
+
+DA_TradeStarlanes
+Обміняйтеся з нами даними про зоряні шляхи, %y.
+
+DA_TradeStars
+Ми шукаємо нові світи, щоб їх знищити. Обміняйтеся з нами знаннями про зорі.
+
+DA_TradeResearch
+Нам потрібні нові руйнівні технології. Обміняйтеся з нами.
+
+DA_OfferPeaceToOtherRace
+Право вбивати расу %t ми хочемо лишити собі. Припиніть свою війну з нею.
+
+DA_BreakAlliance,
+Наш союз приніс замало смерті й руйнувань. Ми його розриваємо.
+
+DA_DeclareWarOnOtherRace
+Хай раса %t стане вашою наступною жертвою. Оголосіть їй війну.
+
+DA_BreakAllianceWithOtherRace
+Ваш союз із расою %t перешкоджає нашим планам. Розірвіть його.
+
+DA_ProposeAllianceToOtherRace
+Укладіть союз із расою %t. Разом ми зможемо знищити ще більше.
+
+DA_HelpControlSystem
+Допоможіть нам стерти на порох систему %s.
+
+DA_OfferPeace
+Ми вирішили пошукати жертв деінде. Пропонуємо вам мир.
+
+DA_NoDipAction
+Смерть усім, %y.
+
+
+RESPONSES
+
+DR_RESPONSE_Discover
+Сподіваємося, ви прислужитеся в нашій війні проти життя й добробуту.
+
+DR_ACCEPT_DiscoverAskHelp
+Раса %m не втрачає жодної нагоди принести смерть живим.
+
+DR_REJECT_DiscoverAskHelp
+У цьому конкретному випадку мусимо відмовити.
+
+DR_RESPONSE_DeclareWar
+Чудово. Сподіваємося, ваша загибель буде швидкою й цілковитою.
+
+DR_ACCEPT_Alliance
+Так. Можливо, ви прислужитеся нашому походу руйнування.
+
+DR_REJECT_Alliance
+Ми шукаємо жертв, а не союзників.
+
+DR_ACCEPT_TradeStarlanes
+Так. Обміняймося негайно.
+
+DR_REJECT_TradeStarlanes
+Вам нічого нам запропонувати.
+
+DR_ACCEPT_TradeStars
+Так. Ми жадаємо нових світів, щоб їх нищити.
+  
+DR_REJECT_TradeStars
+Ні. У дослідженні космосу ми вас далеко випередили.
+
+DR_ACCEPT_TradeResearch
+Чудово. Ми завжди шукаємо нових знарядь смерті.
+
+DR_REJECT_TradeResearch
+З ваших відсталих науковців нам жодної користі.
+
+DR_ACCEPT_OfferPeaceToOtherRace
+Згодні. Ми відкладемо знищення раси %t.
+
+DR_REJECT_OfferPeaceToOtherRace
+Доки раса %t жива, ми воюватимемо з нею.
+
+DR_RESPONSE_BreakAlliance
+Цікаво. Ви шукаєте власної загибелі?
+
+DR_ACCEPT_DeclareWarOnOtherRace
+Ми оголосимо війну расі %t і поповнимо список своїх жертв.
+
+DR_REJECT_DeclareWarOnOtherRace
+Ні. Треба дочекатися слушної миті. Раса %t загине у свій час.
+
+DR_ACCEPT_BreakAllianceWithOtherRace
+Раса %t нам більше ні до чого. Ми розірвемо союз.
+
+DR_REJECT_BreakAllianceWithOtherRace,
+Ще ні. Раса %t ще може нам на щось придатися.
+
+DR_ACCEPT_ProposeAllianceToOtherRace
+Згодні. Хтозна, для чого корисного може згодитися раса %t?
+
+DR_REJECT_ProposeAllianceToOtherRace
+Навпаки. Ми чекаємо слушної миті, щоб оголосити війну.
+
+DR_ACCEPT_HelpControlSystem
+Ми згодні допомогти вам убивати ваших ворогів.
+
+DR_REJECT_HelpControlSystem
+Ми жадаємо руйнування, але вільних сил зараз не маємо.
+
+DR_NOSHIPS_HelpControlSystem
+Наші кораблі далеко: вони сіють руйнування в інших системах.
+
+DR_NOWAR_HelpControlSystem
+Зараз у системі %s ми не маємо ворогів. Але довго чекати вам не доведеться.
+
+DR_NOMORESHIPS_HelpControlSystem
+Наші сили, що вже в системі %s, мають досить руйнівної потуги.
+
+DR_MORESHIPS_HelpControlSystem
+Ми надішлемо ще кораблі. Нашу жагу смерті не вгамувати ніколи.
+
+DR_ACCEPT_OfferPeace,
+Ми згодні на перемир'я, поки зосереджені на руйнуваннях деінде.
+
+DR_REJECT_OfferPeace,
+Ні, %y. Ваша смерть - єдине, що нас обходить.
+
+DR_NoDipResponse
+Раса %m жадає нових жертв.
+
+END DIPLOMACY

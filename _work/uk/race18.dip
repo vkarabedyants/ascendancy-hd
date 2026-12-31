@@ -1,0 +1,173 @@
+Diplomacy text for CHRONOMYST - SA_FastLaneTravel.
+
+Everything above the upper-case 'dipvalues' below is comments.  
+Probably should write a personality description up here at the
+top to help keep dialogue consisent.
+
+are jewel-like water creatures.  Their brains are organic optical
+computers, making them lightning-quick.
+
+They are friendly, but do not understand many of the needs and motivations
+of other species.  They are volitile and unafraid of conflict, but they
+mean no harm.
+
+
+DIPVALUES
+
+DECLARE_WAR        150
+ACCEPT_PEACE       250
+PROPOSE_PEACE      450
+BREAK_ALLIANCE     540
+ACCEPT_ALLIANCE    670
+PROPOSE_ALLIANCE   690
+START_ATTITUDE     430
+SHIP_PATIENCE      40
+BIO_PERIOD         500
+BIO_MAXPOSITVE     3
+BIO_MAXNEGATIVE    -3
+BIO_SIN_X          -1
+BIO_SIN_HALF_X     -1
+BIO_SIN_TWICE_X    1
+NEG_PLAYER_TURNS   109
+
+ACTIONS
+
+DA_Discover
+Вельми схвильовані ми, %m, зустріччю з вами, %y.
+
+DA_DiscoverAskHelp
+Друзі могутні! Кораблі до системи %s приведіть, нам на допомогу.
+
+DA_DeclareWar
+Миру більше бути не може. Війну вам оголошуємо ми.
+
+DA_ProposeAlliance
+Союзниками та друзями чи станете нам?
+
+DA_TradeStarlanes
+Хай знаннями про зоряні шляхи раси %m та %y обміняються.
+
+DA_TradeStars
+Про безліч яскравих зір, нами бачених, розповісти ми, %m, бажаємо. Чи розповісте й ви?
+
+DA_TradeResearch
+Кристали думок ваших нас вражають. На обмін знаннями чи пристанете?
+
+DA_OfferPeaceToOtherRace
+З расою %t більше не бийтеся! Другом вашим бути вона має.
+
+DA_BreakAlliance,
+Остерігатися вас, %y, почали ми. Союзниками вашими більше не будемо.
+
+DA_DeclareWarOnOtherRace
+З темною расою %t не панькайтеся! Війну натомість ведіть!
+
+DA_BreakAllianceWithOtherRace
+Застерегти вас мусимо: підступна й хитра раса %t. Союзу з нею мати не слід.
+
+DA_ProposeAllianceToOtherRace
+Світло союзу між вами й расою %t хай засяє.
+
+DA_HelpControlSystem
+Системою %s володіти бажаємо ми. Нам чи допоможете?
+
+DA_OfferPeace
+Добра нам пітьма війни не несе. Мир укладімо.
+
+DA_NoDipAction
+Чи сказати ще щось лишилося?
+
+RESPONSES
+
+DR_RESPONSE_Discover
+Ми - %m. На багато добрих зустрічей із расою %y надію маємо.
+
+DR_ACCEPT_DiscoverAskHelp
+Вельми непросте прохання ваше. Та допомогти вам спробуємо.
+
+DR_REJECT_DiscoverAskHelp
+Ні, ні, неможливо. Не на часі це.
+
+DR_RESPONSE_DeclareWar
+А, битви ви бажаєте! Так! Спрагу вашу до бою втамуємо ми!
+
+DR_ACCEPT_Alliance
+Так, друзі. Союзниками разом могутньому космосу виклик кинемо.
+
+DR_REJECT_Alliance
+Ні, довіри нашої дати вам не можемо. Згодом, якщо чемні будете.
+
+DR_ACCEPT_TradeStarlanes
+Так, шляхи сині й червоні. Знання наші матимете ви.
+
+DR_REJECT_TradeStarlanes
+Але ж так мало шляхів пройшли ви, а ми - так багато!
+
+DR_ACCEPT_TradeStars
+Про далекі зорі оповіді? Так, обміняймося.
+  
+DR_REJECT_TradeStars
+Ні, ні! Відмовити вам мусимо ми.
+
+DR_ACCEPT_TradeResearch
+Так. Кристали думок наших злиймо воєдино.
+
+DR_REJECT_TradeResearch
+Навіть найтьмяніші кристали думок наших ясніші за ваші. Технологій наших вам не знати.
+
+DR_ACCEPT_OfferPeaceToOtherRace
+Лінзи наші раса %t викривила, та змилуємося ми й мир їй запропонуємо.
+
+DR_REJECT_OfferPeaceToOtherRace
+Ні, ні! Раса Хрономіст миру з мерзенною расою %t не укладе ніколи!
+
+DR_RESPONSE_BreakAlliance
+Шкода. На багато щастя й дружби сподівалися ми.
+
+DR_ACCEPT_DeclareWarOnOtherRace
+Так. Міццю нашою осліплена хай буде раса %t.
+
+DR_REJECT_DeclareWarOnOtherRace
+Цього не зробимо ми. Неприємна, може, раса %t, та не ворог нам.
+
+DR_ACCEPT_BreakAllianceWithOtherRace
+Неохоче, та погоджуємося ми.
+
+DR_REJECT_BreakAllianceWithOtherRace,
+Розчаровуєте ви нас. Ласкава раса %t - то брати наші по світлу.
+
+DR_ACCEPT_ProposeAllianceToOtherRace
+Згодні ми: союзу гідною раса %t себе показала.
+
+DR_REJECT_ProposeAllianceToOtherRace
+Не друзі нам вони, та й не союзники.
+
+DR_ACCEPT_HelpControlSystem
+Так, друзі. Допомогу нашу негайно отримаєте ви.
+
+DR_REJECT_HelpControlSystem
+Кораблі наші кришталеві справами значно вагомішими зайняті.
+
+DR_NOSHIPS_HelpControlSystem
+Відстань і час швидко допомогти вам не дають.
+
+DR_NOWAR_HelpControlSystem
+Не місце для битви система %s! Лише з миром туди навідуємося ми.
+
+DR_NOMORESHIPS_HelpControlSystem
+Більшої допомоги флот наш розпорошений надати не може.
+
+DR_MORESHIPS_HelpControlSystem
+Вільні сили наші на справі вашій зосередимо ми.
+
+DR_ACCEPT_OfferPeace
+Нарешті темні негаразди наші позаду.
+
+DR_REJECT_OfferPeace
+Гнівом і міццю нашими засліплені ви? Та миру зараз не укладемо ми.
+
+DR_NoDipResponse
+Чим осяяти вас можемо?
+
+
+END DIPLOMACY

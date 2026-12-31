@@ -1,0 +1,172 @@
+Diplomacy text for FLUDENTRI - SA_HealShips.
+
+Everything above the upper-case 'dipvalues' below is comments.  
+Probably should write a personality description up here at the
+top to help keep dialogue consisent.
+
+are composed entirely of liquid, and a severely injured Fludentri heals in
+seconds. They are ambitious but dim-witted.
+
+The Fludentri are very ambitious, and see the size of their cosmic empire
+as a measure of status.  Their diplomacy is hostile, although they will
+ally with those they consider worthy (meaning equally agressive).
+
+DIPVALUES
+
+DECLARE_WAR        300
+ACCEPT_PEACE       400
+PROPOSE_PEACE      500
+BREAK_ALLIANCE     550
+ACCEPT_ALLIANCE    700
+PROPOSE_ALLIANCE   750
+START_ATTITUDE     380
+SHIP_PATIENCE      40
+BIO_PERIOD         500
+BIO_MAXPOSITVE     2
+BIO_MAXNEGATIVE    -2
+BIO_SIN_X          -3
+BIO_SIN_HALF_X     0
+BIO_SIN_TWICE_X    2
+NEG_PLAYER_TURNS   91
+
+ACTIONS
+
+DA_Discover
+Здоровенькі, %y. Ми - %m. Ану глянемо, з якого ви тіста.
+
+DA_DiscoverAskHelp
+Не те щоб ми вскочили в халепу, але в системі %s трохи допомоги не завадило б.
+
+DA_DeclareWar
+Ну все. Раса %m йде на вас війною.
+
+DA_ProposeAlliance
+А ви, видно, міцні хлопці. Будьмо союзниками.
+
+DA_TradeStarlanes
+Хочете помінятися з нами знаннями про зоряні шляхи?
+
+DA_TradeStars
+Якщо хочете, можемо помінятися знаннями про зорі.
+
+DA_TradeResearch
+Наші науковці страх які розумні. Поміняєтеся з нами технологіями?
+
+DA_OfferPeaceToOtherRace
+Годі битися з расою %t, бо ми розсердимося.
+
+DA_BreakAlliance,
+Ну все. Нема більше союзу.
+
+DA_DeclareWarOnOtherRace
+Оголосіть війну расі %t. Ну ж бо, буде весело!
+
+DA_BreakAllianceWithOtherRace
+Розірвіть союз із расою %t. Нащо вона вам здалася?
+
+DA_ProposeAllianceToOtherRace
+Запропонуйте союз расі %t. Вона стане в пригоді і вам, і нам.
+
+DA_HelpControlSystem
+Нам би трохи підмоги в системі %s.
+
+DA_OfferPeace
+А ви таки круті. Може, годі битися?
+
+DA_NoDipAction
+Тру-ля-ля...
+
+RESPONSES
+
+DR_RESPONSE_Discover
+Б'ємося об заклад, що ми сильніші за вас.
+
+DR_ACCEPT_DiscoverAskHelp
+Гаразд, підкинемо вам трохи підмоги.
+
+DR_REJECT_DiscoverAskHelp
+Ми б залюбки побилися, але зайвих сил зараз нема.
+
+DR_RESPONSE_DeclareWar
+%y, та ви з глузду з'їхали.
+
+DR_ACCEPT_Alliance
+Звучить непогано. Побачимо, хто підірве більше ворожих кораблів.
+
+DR_REJECT_Alliance
+Ні. Ми не надто кмітливі, але вам усе одно не довіряємо.
+
+DR_ACCEPT_TradeStarlanes
+Гаразд. Ось вам дещо з наших даних.
+
+DR_REJECT_TradeStarlanes
+Нізащо! Так ви одразу знайдете наш рідний світ!
+
+DR_ACCEPT_TradeStars
+Гаразд. Ви, схоже, непогані дослідники.
+  
+DR_REJECT_TradeStars
+А чого це ми маємо казати, де наш рідний світ?
+
+DR_ACCEPT_TradeResearch
+Гаразд. Чесно кажучи, нашим науковцям допомога не завадить.
+
+DR_REJECT_TradeResearch
+Ще рано. Ми деякі з тих штук відкривали страх як довго!
+
+DR_ACCEPT_OfferPeaceToOtherRace
+Гаразд, як скажете. Але хай тільки раса %t спробує нас обдурити.
+
+DR_REJECT_OfferPeaceToOtherRace
+Ви що, за слабаків нас маєте?
+
+DR_RESPONSE_BreakAlliance
+Скатертиною дорога. Знаєте, %y, ви добряче задираєте носа.
+
+DR_ACCEPT_DeclareWarOnOtherRace
+Оце діло! Ганятимемо расу %t копняками по всій галактиці.
+
+DR_REJECT_DeclareWarOnOtherRace
+Нізащо. Ми, %m, круті, але не аж так.
+
+DR_ACCEPT_BreakAllianceWithOtherRace
+Гаразд. Раса %t нам і так уже діяла на нерви.
+
+DR_REJECT_BreakAllianceWithOtherRace,
+Це ж чому? Раса %t була нам добрим союзником.
+
+DR_ACCEPT_ProposeAllianceToOtherRace
+Гаразд. Може, раса %t нам якось і допоможе.
+
+DR_REJECT_ProposeAllianceToOtherRace
+Нізащо. Ми чекаємо, що вони оголосять нам війну, і тоді ми з ними поб'ємося.
+
+DR_ACCEPT_HelpControlSystem
+Запросто. Ось побачите, на що здатен добрий корабель раси %m.
+
+DR_REJECT_HelpControlSystem
+Наші сили зараз трохи розкидані, тож допомогти не можемо.
+
+DR_NOSHIPS_HelpControlSystem
+Усі наші кораблі надто далеко. Вибачайте.
+
+DR_NOWAR_HelpControlSystem
+У системі %s ворогів у нас нема, хоча з ними було б веселіше.
+
+DR_NOMORESHIPS_HelpControlSystem
+Вибачайте, %y. Зайвих кораблів у нас більше нема.
+
+DR_MORESHIPS_HelpControlSystem
+А то! Ми, %m, любимо робити добру бійку ще кращою.
+
+DR_ACCEPT_OfferPeace,
+Гаразд. Ми б радше ще побилися, але на перемир'я згодні.
+
+DR_REJECT_OfferPeace,
+Дзуськи, %y. Раса %m вас наскрізь бачить.
+
+DR_NoDipResponse
+Не знаєте, чи нема поблизу якоїсь доброї битви?
+
+
+END DIPLOMACY

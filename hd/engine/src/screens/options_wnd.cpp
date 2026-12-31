@@ -307,6 +307,21 @@ std::span<const Scaling> scalings() {
   return std::span(kAll).subspan(hd_store() != nullptr ? 0 : 1);
 }
 
+// The choices of the Display row: a window, the full screen; with a pack, the
+// full screen at 4:3 and all of it.
+enum DisplayChoice : int { kChoiceWindow, kChoiceFullScreen, kChoiceStretched };
+
+std::vector<std::string_view> display_labels() {
+  if (hd_store() == nullptr) {
+    return {tr("Window"), tr("Full Screen")};
+  }
+  return {tr("Window"), tr("Screen 4:3"), tr("Full Screen")};
+}
+
+int display_choice(bool fullscreen, bool stretched) {
+  return !fullscreen ? kChoiceWindow : stretched && hd_store() != nullptr ? kChoiceStretched : kChoiceFullScreen;
+}
+
 int scaling_choice(Scaling scaling) {
   const auto all = scalings();
   const auto it = std::ranges::find(all, scaling);
@@ -324,7 +339,7 @@ std::vector<Setting> settings() {
   }
   return {
       {tr("Game Variant"), tr("For the next new game"), "oa_variant", std::move(variants)},
-      {tr("Display"), "", "oa_display", {tr("Window"), tr("Full Screen")}},
+      {tr("Display"), "", "oa_display", display_labels()},
       {tr("Scaling"), "", "oa_scaling", std::move(scaling_labels)},
       {tr("Music"), "", "oa_music", {}},
       {tr("Sound Effects"), "", "oa_sound", {}},
@@ -509,10 +524,11 @@ class OptionsWnd final : public GWindow {
     }
     const bool fullscreen = context_.display != nullptr ? context_.display->fullscreen() : o.fullscreen;
     const Scaling scaling = context_.display != nullptr ? context_.display->scaling() : o.scaling;
-    select(kRowDisplay, fullscreen ? 1 : 0);
+    const bool stretched = context_.display != nullptr ? context_.display->stretched() : o.stretch;
+    select(kRowDisplay, display_choice(fullscreen, stretched));
     select(kRowScaling, scaling_choice(scaling));
     saved_options_ = o;
-    saved_display_ = DisplayState{.variant = variant, .fullscreen = fullscreen, .scaling = scaling};
+    saved_display_ = DisplayState{.variant = variant, .fullscreen = fullscreen, .stretched = stretched, .scaling = scaling};
     const SoundSystem& sound = wm_.services().sound;
     saved_sound_ = SoundState{.music_muted = sound.music_muted(),
                               .sfx_muted = sound.sfx_muted(),
@@ -534,7 +550,7 @@ class OptionsWnd final : public GWindow {
         button->draw(kDrawNormal);
       }
     }
-    const int choice = context_.display->fullscreen() ? 1 : 0;
+    const int choice = display_choice(context_.display->fullscreen(), context_.display->stretched());
     if (selected_[kRowDisplay] != choice) {
       select(kRowDisplay, choice);
       for (RemakeButton* button : rows_[kRowDisplay]) {
@@ -583,21 +599,26 @@ class OptionsWnd final : public GWindow {
     }
     RemakeOptions& o = *context_.options;
     o.variant = game::kVariants.at(static_cast<std::size_t>(selected_[kRowVariant])).variant;
-    o.fullscreen = selected_[kRowDisplay] == 1;
+    o.fullscreen = selected_[kRowDisplay] != kChoiceWindow;
+    if (o.fullscreen) {
+      o.stretch = selected_[kRowDisplay] == kChoiceStretched;
+    }
     o.scaling = scalings()[static_cast<std::size_t>(selected_[kRowScaling])];
-    apply(DisplayState{.variant = o.variant, .fullscreen = o.fullscreen, .scaling = o.scaling});
+    apply(DisplayState{.variant = o.variant, .fullscreen = o.fullscreen, .stretched = o.stretch, .scaling = o.scaling});
   }
 
   // The settings the choice rows put in force (the sound is the sliders').
   struct DisplayState {
     game::Variant variant = game::Variant::kStandard;
     bool fullscreen = false;
+    bool stretched = false;
     Scaling scaling = Scaling::kSmooth;
   };
 
   void apply(const DisplayState& d) {
     wm_.services().game.set_new_game_variant(d.variant);
     if (context_.display != nullptr) {
+      context_.display->set_stretched(d.stretched);
       if (context_.display->fullscreen() != d.fullscreen) {
         context_.display->set_fullscreen(d.fullscreen);
       }

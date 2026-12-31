@@ -1,0 +1,173 @@
+Diplomacy text for SWAPARAMANS - SA_DoublePower
+
+Everything above the upper-case 'dipvalues' below is comments.  
+Probably should write a personality description up here at the
+top to help keep dialogue consisent.
+
+are cosmic exiles.  They were driven from their homeworld by the dread
+Frutmaka, and survived only by finding great strength in adversity.
+
+The Swaparamans are peaceful but very guarded.  It is difficult to win their
+trust, but they do not initiate agression.  They are very steady
+diplomatically.  They are unforgiving of betrayal.
+
+
+DIPVALUES
+
+DECLARE_WAR        270
+ACCEPT_PEACE       310
+PROPOSE_PEACE      400
+BREAK_ALLIANCE     475
+ACCEPT_ALLIANCE    575
+PROPOSE_ALLIANCE   700
+START_ATTITUDE     390
+SHIP_PATIENCE      80
+BIO_PERIOD         200
+BIO_MAXPOSITVE     3
+BIO_MAXNEGATIVE    -3
+BIO_SIN_X          2
+BIO_SIN_HALF_X     0
+BIO_SIN_TWICE_X    -1
+NEG_PLAYER_TURNS   87
+
+ACTIONS
+
+DA_Discover
+Вітаємо вас, добра расо %y. <Зітхання>. Ми - скорботні %m.
+
+DA_DiscoverAskHelp
+Якщо маєте вільні сили, благаємо: допоможіть нам у системі %s.
+
+DA_DeclareWar
+Ми, %m, більше не дамо себе вигнати. Готуйтеся до смерті, %y.
+
+DA_ProposeAlliance
+Наша скорбота стала б легшою, якби ви, %y, уклали з нами союз.
+
+DA_TradeStarlanes
+Чи згодні ви обмінятися знаннями про зоряні шляхи?
+
+DA_TradeStars
+Пропонуємо вам обмін відомостями про зорі.
+
+DA_TradeResearch
+Наші інженери вимагають нових технологій. Чи обміняєтеся з нами?
+
+DA_OfferPeaceToOtherRace
+%y, запропонуйте мир расі %t. Війна так нас засмучує.
+
+DA_BreakAlliance,
+Ми з жалем розриваємо союз із расою %y. <Зітхання>.
+
+DA_DeclareWarOnOtherRace
+Благаємо вас про допомогу. Будь ласка, оголосіть війну расі %t.
+
+DA_BreakAllianceWithOtherRace
+Не дайте підступній расі %t вас ошукати. Розірвіть із нею союз.
+
+DA_ProposeAllianceToOtherRace
+Просимо вас запропонувати союз щедрій расі %t.
+
+DA_HelpControlSystem
+Нам дуже тяжко в системі %s. Чи можете допомогти?
+
+DA_OfferPeace
+Покладімо край скорботам цієї непотрібної війни.
+
+DA_NoDipAction
+<Зітхання>. Що ми можемо для вас зробити, %y?
+
+
+RESPONSES
+
+DR_RESPONSE_Discover
+Хай ваше існування буде вільним від скорботи й турбот. <Зітхання>.
+
+DR_ACCEPT_DiscoverAskHelp
+Ми зробимо все, що в наших силах, щоб допомогти.
+
+DR_REJECT_DiscoverAskHelp
+Ми не можемо допомогти. Битви будять надто багато болісних спогадів.
+
+DR_RESPONSE_DeclareWar
+О ні. Тільки не знову.
+
+DR_ACCEPT_Alliance
+Ваша пропозиція втішає наші зболені серця. Ми згодні.
+
+DR_REJECT_Alliance
+На превеликий жаль, мусимо відмовити.
+
+DR_ACCEPT_TradeStarlanes
+Так. Ось дещо з наших знань про шляхи.
+
+DR_REJECT_TradeStarlanes
+Дякуємо за пропозицію, але мусимо відмовитися.
+
+DR_ACCEPT_TradeStars
+Чудова думка.
+  
+DR_REJECT_TradeStars
+Ні. Ми мусимо якнайкраще приховувати свої колонії.
+
+DR_ACCEPT_TradeResearch
+Так. Хай наші науковці зберуться разом.
+
+DR_REJECT_TradeResearch
+Мусимо відмовити. Нам доводиться пильно берегти свої знання.
+
+DR_ACCEPT_OfferPeaceToOtherRace
+Звісно, ваша правда. Ми спробуємо покласти край цій скорботній війні.
+
+DR_REJECT_OfferPeaceToOtherRace
+Ні. Ми, %m, ніколи не забудемо кривд, яких завдала нам раса %t.
+
+DR_RESPONSE_BreakAlliance
+Наша скорбота стає дедалі глибшою.
+
+DR_ACCEPT_DeclareWarOnOtherRace
+Заради нашої дружби ми оголосимо війну.
+
+DR_REJECT_DeclareWarOnOtherRace
+Ми не можемо. Сумні спогади про війну надто болючі.
+
+DR_ACCEPT_BreakAllianceWithOtherRace
+Покладаємося на ваш розсуд. Союз розірвано.
+
+DR_REJECT_BreakAllianceWithOtherRace,
+Лише дружба з расою %t рятує нас від розпачу.
+
+DR_ACCEPT_ProposeAllianceToOtherRace
+Ми спробуємо. Союз напевно полегшив би нашу скорботу.
+
+DR_REJECT_ProposeAllianceToOtherRace
+Ні. Раса %t здається нам не надто порядною.
+
+DR_ACCEPT_HelpControlSystem
+За добро платять добром. Ми негайно надішлемо кораблі.
+
+DR_REJECT_HelpControlSystem
+На жаль, ми нічим не можемо зарадити.
+
+DR_NOSHIPS_HelpControlSystem
+Наші сили, на жаль, надто далеко, щоб допомогти вам.
+
+DR_NOWAR_HelpControlSystem
+У системі %s ми не маємо ворогів. Ваша війна нас не стосується.
+
+DR_NOMORESHIPS_HelpControlSystem
+Більшої допомоги ми надати не можемо.
+
+DR_MORESHIPS_HelpControlSystem
+%y, друзі наші, ми надішлемо вам додаткову допомогу.
+
+DR_ACCEPT_OfferPeace,
+Нарешті смуток нашої ворожнечі добіг кінця.
+
+DR_REJECT_OfferPeace,
+Ні. Ви, %y, мусите заплатити за свою безжальність.
+
+DR_NoDipResponse
+<Зітхання>. Чим можемо вам прислужитися?
+
+END DIPLOMACY

@@ -226,18 +226,18 @@ int main(int argc, char** argv) {
       }
       oa::set_hd_store(std::make_unique<oa::HdStore>(*options.hd));
       game.settings.scaling = oa::Scaling::kHd;
+      game.settings.stretch = true;
     }
     if (options.strings) {
       oa::load_translations(*options.strings);
     }
     if (!game.user_dir.empty()) {
       game.settings_file = game.user_dir / oa::kOptionsFile;
-      const oa::Scaling scaling = game.settings.scaling;
+      const oa::RemakeOptions first = game.settings;
       if (std::error_code ec; std::filesystem::exists(game.settings_file, ec)) {
         game.settings = oa::load_options(game.settings_file);
       } else {
-        game.settings = {};
-        game.settings.scaling = scaling;
+        game.settings = {.stretch = first.stretch, .scaling = first.scaling};
       }
     }
     game.settings.scaling = options.scaling.value_or(game.settings.scaling);

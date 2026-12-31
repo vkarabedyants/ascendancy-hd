@@ -1,0 +1,172 @@
+Diplomacy text for KAMBUCHA - SA_KnowHomeWorlds.
+
+Everything above the upper-case 'dipvalues' below is comments.  
+Probably should write a personality description up here at the
+top to help keep dialogue consisent.
+
+subsist by filtering the rich, soupy atmosphere of their world. A
+Kambuchka's entire body is a convoluted sensory membrane.
+
+
+
+DIPVALUES
+
+DECLARE_WAR        250
+ACCEPT_PEACE       330
+PROPOSE_PEACE      450
+BREAK_ALLIANCE     470
+ACCEPT_ALLIANCE    600
+PROPOSE_ALLIANCE   800
+START_ATTITUDE     350
+SHIP_PATIENCE      95
+BIO_PERIOD         600
+BIO_MAXPOSITVE     4
+BIO_MAXNEGATIVE    -2
+BIO_SIN_X          -1
+BIO_SIN_HALF_X     0
+BIO_SIN_TWICE_X    1
+NEG_PLAYER_TURNS   53
+
+ACTIONS
+
+DA_Discover
+Вельмишановна расо %y, вас вітає раса %m! Везіння вам і веселих вістей!
+
+DA_DiscoverAskHelp
+Ситуація в системі %s страшенно скрутна. Спроможетеся на сприяння?
+
+DA_DeclareWar
+Війна вам, вороги! Волайте, %y, і вийте!
+
+DA_ProposeAlliance
+Створімо союз! Спільно ми станемо справді сильними.
+
+DA_TradeStarlanes
+Звірмо знання про зоряні шляхи: зазирнімо до зібрань одне одного!
+
+DA_TradeStars
+Поміняймося подробицями про подорожі й пригоди поміж зірок.
+
+DA_TradeResearch
+Наші науковці невтомно нишпорять за новинками. Обміняємося технологіями?
+
+DA_OfferPeaceToOtherRace
+Майте милість, мерщій миріться: %t - милий і миролюбний народ.
+
+DA_BreakAlliance,
+Брутальна ваша безтактність - біль і біда. Більше не бути нам братами: союз розбито.
+
+DA_DeclareWarOnOtherRace
+Дайте духопелів дурній, диявольській расі %t! Доведіть, які ви дужі!
+
+DA_BreakAllianceWithOtherRace
+Раса %t хитра, холодна, хижа. Хутчіш хряпніть дверима: розірвіть із нею союз!
+
+DA_ProposeAllianceToOtherRace
+Чарівна, чесна раса %t чекає чогось чудового: вашої пропозиції союзу!
+
+DA_HelpControlSystem
+Станьте нам спільниками: зметемо з системи %s супостатів, скрушимо їхні кораблі!
+
+DA_OfferPeace
+Пропонуємо мир: припинімо це прикре, по-дитячому порожнє протистояння.
+
+DA_NoDipAction
+Раса %m радо розмовлятиме й надалі.
+
+
+RESPONSES
+
+DR_RESPONSE_Discover
+Дніє дивовижний, довгожданий день!
+
+DR_ACCEPT_DiscoverAskHelp
+Поглянемо: пощастить - подамо поміч!
+
+DR_REJECT_DiscoverAskHelp
+Ні, не нині. Нема нагальної необхідності.
+
+DR_RESPONSE_DeclareWar
+Леле! Лад і любов, які ми леліяли, лягли в руїнах!
+
+DR_ACCEPT_Alliance
+Гарно! Хай гармонія й гостинність гуртують нас навіки!
+
+DR_REJECT_Alliance
+Вибачте, відмовляємо. Ваша вірність видається нам вельми відносною.
+
+DR_ACCEPT_TradeStarlanes
+Шалено шукаємо шляхи! Швидше міняймося, шановні!
+
+DR_REJECT_TradeStarlanes
+Розголошувати маршрути - разючий ризик.
+
+DR_ACCEPT_TradeStars
+Зірок знаємо задосить. Згода, зазирніть до деяких наших систем!
+  
+DR_REJECT_TradeStars
+Змилуйтеся, ні! Збути задарма всі зібрані знахідки?
+
+DR_ACCEPT_TradeResearch
+Обмін відкриттями? О, охоче! Він ощасливить нас обох.
+
+DR_REJECT_TradeResearch
+Розкрити результати розробок рівнозначно руїні!
+
+DR_ACCEPT_OfferPeaceToOtherRace
+Пристаємо на прохання: запропонуємо примирення пропащій расі %t.
+
+DR_REJECT_OfferPeaceToOtherRace
+Вочевидь, враження в нас відмінні. Раса %t віроломна й варварська.
+
+DR_RESPONSE_BreakAlliance
+Що? Ще вчора ми щиро щебетали про щасливу дружбу!
+
+DR_ACCEPT_DeclareWarOnOtherRace
+Домовилися. Дощенту добити душогубну расу %t - діло доблесті!
+
+DR_REJECT_DeclareWarOnOtherRace
+Вступаємо винятково у війни, які виграємо.
+
+DR_ACCEPT_BreakAllianceWithOtherRace
+Від раси %t стає страшно, аж серце стискається. Союз скасовано.
+
+DR_REJECT_BreakAllianceWithOtherRace,
+Добра, доброзичлива раса %t не дає для докорів жодних підстав.
+
+DR_ACCEPT_ProposeAllianceToOtherRace
+Приємній, привітній расі %t пошлемо пропозицію приятельського пакту.
+
+DR_REJECT_ProposeAllianceToOtherRace
+Ліпше лягти в лігво лева, ніж лізти в союз із лукавою расою %t.
+
+DR_ACCEPT_HelpControlSystem
+Кличте - і кораблі будуть: контролюватимемо систему %s колективно!
+
+DR_REJECT_HelpControlSystem
+Резервами розкидатися не раді. Радше рятуйтеся самі.
+
+DR_NOSHIPS_HelpControlSystem
+Даруйте: до вас нашим доблесним дружинам діставатися дуже далеко.
+
+DR_NOWAR_HelpControlSystem
+Прикро, але з усіма племенами системи %s ми приятелюємо. Підтримки не подамо.
+
+DR_NOMORESHIPS_HelpControlSystem
+Ми, %m, кинули в бій кожен корабель, який могли.
+
+DR_MORESHIPS_HelpControlSystem
+Звісно! Зараз зберемо й зашлемо вам ще загін кораблів.
+
+DR_ACCEPT_OfferPeace,
+Нехай наші народи нині насолодяться миром!
+
+DR_REJECT_OfferPeace,
+Відмовляємо! Війна вируватиме вперто, без вагань і вибачень.
+
+DR_NoDipResponse
+Що ще, шановні? Щиро слухаємо!
+
+
+END DIPLOMACY
+

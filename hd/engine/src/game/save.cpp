@@ -733,6 +733,14 @@ void load_game(Session& session, const SaveImage& image) {
   // Research_serialize reads the tree once through Research_load first.
   game.research = image.research;
   session.research_tree_loaded = true;
+  // The remake: a save made in another language takes the names of this one.
+  const ResearchTree& tree = session.tables->research;
+  for (std::size_t i = 0; tree.count == game.research.count && i < tree.count; ++i) {
+    if (name_view(game.research.items[i].name) != name_view(tree.items[i].name)) {
+      game.research.items[i].name = tree.items[i].name;
+    }
+  }
+
 
   cosmos.star_count = static_cast<std::int16_t>(image.stars.size());
   for (std::size_t i = 0; i < image.stars.size(); ++i) {

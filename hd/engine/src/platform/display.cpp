@@ -78,6 +78,7 @@ struct Display::Impl {
   SDL_Texture* texture = nullptr;
   std::vector<std::uint32_t> xrgb = std::vector<std::uint32_t>(std::size_t{kScreenWidth} * kScreenHeight);
   bool fullscreen = false;
+  bool stretched = false;
   Scaling scaling = Scaling::kSmooth;
   // The Enter key of the last Alt+Enter, until its release.
   std::optional<SDL_Keycode> toggle_key;
@@ -103,14 +104,16 @@ struct Display::Impl {
   std::array<int, 4> cutout{};
   int frames_since_cutout = 0;
 
-  // Places the picture in the output as it is now (`letterbox`).
+  // Places the picture in the output as it is now (`letterbox`, or all of
+  // the full screen).
   void place() {
     int w = 0;
     int h = 0;
     if (!SDL_GetCurrentRenderOutputSize(renderer, &w, &h) || w <= 0 || h <= 0) {
       return;
     }
-    const PictureRect r = letterbox(w, h, cutout);
+    const PictureRect r = stretched && fullscreen ? PictureRect{0, 0, static_cast<float>(w), static_cast<float>(h)}
+                                                  : letterbox(w, h, cutout);
     picture = SDL_FRect{r.x, r.y, r.w, r.h};
     confine();
   }
@@ -144,8 +147,9 @@ struct Display::Impl {
     if (hd_shown) {
       SDL_RenderTexture(renderer, hd_texture, nullptr, &picture);
       if (pointer) {
-        const float k = picture.w / (kScreenWidth * kHdScale);
-        const SDL_FRect to{picture.x + pointer->x * k, picture.y + pointer->y * k, pointer->w * k, pointer->h * k};
+        const float kx = picture.w / (kScreenWidth * kHdScale);
+        const float ky = picture.h / (kScreenHeight * kHdScale);
+        const SDL_FRect to{picture.x + pointer->x * kx, picture.y + pointer->y * ky, pointer->w * kx, pointer->h * ky};
         const SDL_Rect clip{static_cast<int>(picture.x), static_cast<int>(picture.y), static_cast<int>(picture.w),
                             static_cast<int>(picture.h)};
         SDL_SetRenderClipRect(renderer, &clip);
@@ -360,6 +364,13 @@ void Display::set_fullscreen(bool fullscreen) {
 
 void Display::set_fullscreen_listener(std::function<void(bool)> listener) {
   impl_->fullscreen_listener = std::move(listener);
+}
+
+bool Display::stretched() const { return impl_->stretched; }
+
+void Display::set_stretched(bool stretched) {
+  impl_->stretched = stretched;
+  impl_->place();
 }
 
 Scaling Display::scaling() const { return impl_->scaling; }

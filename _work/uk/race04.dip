@@ -1,0 +1,172 @@
+Diplomacy text for HANSHAKS - SA_KnowRaces.
+
+are an ancient race of torroidal mind-bodies. They are in tune with life and
+nature, and are masters of communication.
+
+Hanshaks believe that life is sacred, and always attempt to make peace
+and coexist in harmony with other species.  They see themselves as
+protectors of life, however, and when they believe a species is
+irredeemably hostile and dangerous, the Hanshaks will use their formidible
+abilities against the aggressor.
+
+DIPVALUES
+
+DECLARE_WAR        150
+ACCEPT_PEACE       200
+PROPOSE_PEACE      350
+BREAK_ALLIANCE     470
+ACCEPT_ALLIANCE    600
+PROPOSE_ALLIANCE   750
+START_ATTITUDE     440
+SHIP_PATIENCE      50
+BIO_PERIOD         500
+BIO_MAXPOSITVE     2
+BIO_MAXNEGATIVE    -1
+BIO_SIN_X          -1
+BIO_SIN_HALF_X     0
+BIO_SIN_TWICE_X    1
+NEG_PLAYER_TURNS   50
+
+ACTIONS
+
+DA_Discover
+Ми, %m, щиро вітаємо расу %y. Хай життя ваше буде довгим і щасливим.
+
+DA_DiscoverAskHelp
+Нам потрібна ваша допомога, щоб захиститися в системі %s.
+
+DA_DeclareWar
+Ваша агресія зайшла задалеко. Заради блага галактики ми оголошуємо війну.
+
+DA_ProposeAlliance
+Будьмо союзниками, %y. Наша дружба може принести галактиці процвітання.
+
+DA_TradeStarlanes
+Чи обміняєтеся з нами знаннями про зоряні шляхи?
+
+DA_TradeStars
+Обміняймося відомостями про дивовижні зорі, які ми бачили.
+
+DA_TradeResearch
+Сприяймо поступу розуму - обміняймося технологіями.
+
+DA_OfferPeaceToOtherRace
+Оберіть лад, а не хаос, %y. Запропонуйте мир расі %t.
+
+DA_BreakAlliance,
+Хоч ми й плачемо від скорботи, та мусимо оголосити кінець нашого союзу.
+
+DA_DeclareWarOnOtherRace
+Агресивна раса %t загрожує всій галактиці. Приєднайтеся до боротьби проти неї.
+
+DA_BreakAllianceWithOtherRace
+Ми ніколи не прагнемо сіяти ворожнечу, але войовнича раса %t вам не союзник.
+
+DA_ProposeAllianceToOtherRace
+Укладіть союз із расою %t, і галактика стане ближчою до гармонії.
+
+DA_HelpControlSystem
+Оборона в системі %s дається нам тяжко. Чи допоможете нам?
+
+DA_OfferPeace
+Благаємо, %y, покладімо край жорстокому розбрату нашої війни.
+
+DA_NoDipAction
+Чим ми, %m, можемо вам прислужитися?
+
+
+RESPONSES
+
+DR_RESPONSE_Discover
+Хай мир і гармонія будуть із вами довіку, %y.
+
+DR_ACCEPT_DiscoverAskHelp
+Ми, %m, зробимо все можливе, щоб допомогти.
+
+DR_REJECT_DiscoverAskHelp
+Ми, %m, ненавидимо війну й руйнування. Ми не долучимося до вашої битви.
+
+DR_RESPONSE_DeclareWar
+Навіщо ви сієте розбрат у галактиці?
+
+DR_ACCEPT_Alliance
+Разом принесімо зорям мир і гармонію.
+
+DR_REJECT_Alliance
+Ні, %y. Ми, %m, миролюбні, але союз - це вже забагато.
+
+DR_ACCEPT_TradeStarlanes
+Так. Поглибмо наше спільне розуміння галактики.
+
+DR_REJECT_TradeStarlanes
+Ні. Нам мало чого навчитися одне в одного.
+
+DR_ACCEPT_TradeStars
+Радо погоджуємося. Поєднаймо наші знання про зорі.
+  
+DR_REJECT_TradeStars
+Ми відмовляємося, але причину мусимо зберегти в таємниці.
+
+DR_ACCEPT_TradeResearch
+Так. Ми віримо, що до гармонії ведуть лише знання й розуміння.
+
+DR_REJECT_TradeResearch
+На жаль, ми вважаємо, що наші науковці мало чого навчать одне одного.
+
+DR_ACCEPT_OfferPeaceToOtherRace
+Ми спробуємо покласти край марній війні з расою %t.
+
+DR_REJECT_OfferPeaceToOtherRace
+Ми, %m, ненавидимо війну й ворожнечу, але безжальну расу %t треба зупинити.
+
+DR_RESPONSE_BreakAlliance
+Ви зашкодили нашій боротьбі за гармонію, %y. Будь ласка, передумайте.
+
+DR_ACCEPT_DeclareWarOnOtherRace
+Ми зневажаємо війну, але згодні: расу %t треба зупинити будь-якою ціною.
+
+DR_REJECT_DeclareWarOnOtherRace
+Ми розуміємо вашу ворожість, але ми, %m, ненавидимо війну. Ми з ними не битимемося.
+
+DR_ACCEPT_BreakAllianceWithOtherRace
+Згодні. Раса %t мало допомогла нам у творенні галактичної гармонії.
+
+DR_REJECT_BreakAllianceWithOtherRace,
+Ні, %y. Ми прагнемо лише миру й гармонії.
+
+DR_ACCEPT_ProposeAllianceToOtherRace
+Згодні. Союз неодмінно наблизить галактику до гармонії.
+
+DR_REJECT_ProposeAllianceToOtherRace
+Не можемо. Раса %t не поділяє нашої відданості миру й гармонії.
+
+DR_ACCEPT_HelpControlSystem
+Ми воліємо уникати руйнувань, але цього разу допоможемо друзям.
+
+DR_REJECT_HelpControlSystem
+Ми не бажаємо брати участі в руйнуванні й сіянні смерті.
+
+DR_NOSHIPS_HelpControlSystem
+Ми хочемо допомогти, але наші кораблі просто задалеко.
+
+DR_NOWAR_HelpControlSystem
+У системі %s ми не маємо ворогів, тож допомогти вам не можемо.
+
+DR_NOMORESHIPS_HelpControlSystem
+Більше допомоги ми дати не можемо. Прийміть ту, яку вже маєте.
+
+DR_MORESHIPS_HelpControlSystem
+Ми твердо вирішили допомогти вам, тож надішлемо додаткові сили.
+
+DR_ACCEPT_OfferPeace,
+Так. Хай на зміну цьому розбрату прийдуть дружба й гармонія.
+
+DR_REJECT_OfferPeace,
+Хоч війна нам огидна, ми твердо вирішили спинити вашу агресивну експансію.
+
+DR_NoDipResponse
+Мир вам, %y.
+
+
+END DIPLOMACY
+

@@ -651,7 +651,7 @@ SHAPEITEM      1 data\3cfgnew.shp 0 0 0
 TEXTITEM       0 Атмосфера 2 0 10
 
 TYPE           0
-NAME           Player^Color
+NAME           Колір^гравця
 PARENT         NONE
 STATE          1 3 
 MOUSEFOCUS     0
@@ -841,7 +841,7 @@ HELPINDEX      racesel
 WINITEMS       0
 
 TYPE           0
-NAME           Intelligence
+NAME           Розвідка
 PARENT         NONE
 STATE          1 7 
 MOUSEFOCUS     1

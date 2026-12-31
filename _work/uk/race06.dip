@@ -1,0 +1,172 @@
+Diplomacy text for BALIFLIDS - SA_ForcePeace.
+
+Everything above the upper-case 'dipvalues' below is comments.  
+Probably should write a personality description up here at the
+top to help keep dialogue consisent.
+
+are cute little rodents. Their disarming appearance belies their ruthless
+diplomatic skill.
+
+Their diplomacy is straightforward and peace-demanding, although they
+like to back-stab and quickly make up.  They attempt to make up for their
+reversals and quirkiness by using their power to smooth things over.
+
+DIPVALUES
+
+DECLARE_WAR        220
+ACCEPT_PEACE       240
+PROPOSE_PEACE      300
+BREAK_ALLIANCE     440
+ACCEPT_ALLIANCE    500
+PROPOSE_ALLIANCE   680
+START_ATTITUDE     320
+SHIP_PATIENCE      72
+BIO_PERIOD         350
+BIO_MAXPOSITVE     4
+BIO_MAXNEGATIVE    -4
+BIO_SIN_X          2
+BIO_SIN_HALF_X     0
+BIO_SIN_TWICE_X    -2
+NEG_PLAYER_TURNS   43
+
+ACTIONS
+
+DA_Discover
+Привіт, %y! Ми, %m, дуже раді з вами познайомитися.
+
+DA_DiscoverAskHelp
+Допоможіть, будь ласка, нашим бідолашним кораблям у системі %s.
+
+DA_DeclareWar
+Боюся, нам доведеться оголосити вам війну. Вибачте.
+
+DA_ProposeAlliance
+Ви були такими добрими друзями, %y. Будьмо союзниками!
+
+DA_TradeStarlanes
+А хочете обмінятися з нами знаннями про зоряні шляхи?
+
+DA_TradeStars
+Міняймося знаннями про зорі!
+
+DA_TradeResearch
+А може, обміняємося технологіями?
+
+DA_OfferPeaceToOtherRace
+Раса %t така мила! Запропонуйте їй мир, будь ласочка.
+
+DA_BreakAlliance,
+Щось у нас із цим союзом не складається, тож ми його розриваємо.
+
+DA_DeclareWarOnOtherRace
+Заради нас, будь ласочка, оголосіть війну расі %t. Вона так нас кривдила!
+
+DA_BreakAllianceWithOtherRace
+Даремно ви в союзі з расою %t. Вона зовсім-зовсім не мила.
+
+DA_ProposeAllianceToOtherRace
+Укладіть союз із расою %t. І тоді ми всі разом дружитимемо!
+
+DA_HelpControlSystem
+Чи не могли б ви допомогти нам узяти під контроль систему %s?
+
+DA_OfferPeace
+Мирімося, гаразд?
+
+DA_NoDipAction
+Ще щось, %y?
+
+
+RESPONSES
+
+DR_RESPONSE_Discover
+Сподіваюся, ми станемо дуже-дуже добрими друзями.
+
+DR_ACCEPT_DiscoverAskHelp
+Авжеж! Ми допоможемо.
+
+DR_REJECT_DiscoverAskHelp
+Ми хочемо допомогти, але у вас там аж надто небезпечно.
+
+DR_RESPONSE_DeclareWar
+Ну навіщо ви так?
+
+DR_ACCEPT_Alliance
+Чудово! Ми так сподівалися, що ви запропонуєте.
+
+DR_REJECT_Alliance
+Краще просто дружити. Союз надто вже зобов'язує.
+
+DR_ACCEPT_TradeStarlanes
+Залюбки. Уже передаємо наші дані.
+
+DR_REJECT_TradeStarlanes
+Не думаю, що з цього буде багато користі.
+
+DR_ACCEPT_TradeStars
+Гаразд. Міняймося.
+  
+DR_REJECT_TradeStars
+Вибачте, але ми дуже боїмося, що хтось знайде наш рідний світ.
+
+DR_ACCEPT_TradeResearch
+Чудово! Добрі технології нам ой як потрібні.
+
+DR_REJECT_TradeResearch
+Ні, не зараз. Наші науковці страшенно зайняті.
+
+DR_ACCEPT_OfferPeaceToOtherRace
+Авжеж. Ми запропонуємо мир расі %t.
+
+DR_REJECT_OfferPeaceToOtherRace
+Вибачте, але раса %t забагато нас кривдила.
+
+DR_RESPONSE_BreakAlliance
+Як шкода. Сподіваємося, ви передумаєте.
+
+DR_ACCEPT_DeclareWarOnOtherRace
+Ми не любимо воєн, але заради вас, %y, підемо й на це.
+
+DR_REJECT_DeclareWarOnOtherRace
+Ми б раді вам догодити, але війна для нас зараз заважка.
+
+DR_ACCEPT_BreakAllianceWithOtherRace
+Так, мабуть, ваша правда. Ми розірвемо цей союз.
+
+DR_REJECT_BreakAllianceWithOtherRace
+Ми з расою %t такі добрі друзі. Навіщо нам розривати союз?
+
+DR_ACCEPT_ProposeAllianceToOtherRace
+Гаразд. Раса %t здається досить приязною.
+
+DR_REJECT_ProposeAllianceToOtherRace
+Раса %t не така вже й мила, щоб бути нашим союзником.
+
+DR_ACCEPT_HelpControlSystem
+Авжеж! Надішлемо всі кораблі, без яких обійдемося.
+
+DR_REJECT_HelpControlSystem
+Вибачте, але зараз ми ніяк не можемо вам допомогти.
+
+DR_NOSHIPS_HelpControlSystem
+Ви невчасно: усі наші кораблі далеко від системи %s.
+
+DR_NOWAR_HelpControlSystem
+Але ж у системі %s у нас немає ворогів!
+
+DR_NOMORESHIPS_HelpControlSystem
+Ми й так допомагаємо вам, чим можемо.
+
+DR_MORESHIPS_HelpControlSystem
+Авжеж, %y! Для друзів нам і ще кораблів не шкода.
+
+DR_ACCEPT_OfferPeace,
+Яке щастя! Ця війна стала справжнім тягарем.
+
+DR_REJECT_OfferPeace,
+Ні, %y, ви для цього надто злі. Війна триватиме.
+
+DR_NoDipResponse
+Що новенького, %y?
+
+END DIPLOMACY

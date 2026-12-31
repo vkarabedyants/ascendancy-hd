@@ -1,0 +1,178 @@
+Diplomacy text for the Dubtaks - SA_StealResearch.
+
+Everything above the upper-case 'dipvalues' below is comments.  
+Probably should write a personality description up here at the
+top to help keep dialogue consisent.
+
+practice science in a most unsportsmanlike fashion. Nearly all of
+their knowledge is stolen.
+
+They are duplicitous.  They are friendly-seeming to everyone, and even their
+threats are mealy-mouthed.  They aren't very agressive, preferring to keep
+other species fairly strong in order to steal scientific advances.  Their
+main goal is self-protection, and they hope to achieve safety from other
+species by dominating the galaxy through subversive means.
+
+
+DIPVALUES
+
+DECLARE_WAR        250
+ACCEPT_PEACE       300
+PROPOSE_PEACE      450
+BREAK_ALLIANCE     580
+ACCEPT_ALLIANCE    600
+PROPOSE_ALLIANCE   700
+START_ATTITUDE     620
+SHIP_PATIENCE      145
+BIO_PERIOD         500
+BIO_MAXPOSITVE     3
+BIO_MAXNEGATIVE    -3
+BIO_SIN_X          3
+BIO_SIN_HALF_X     0
+BIO_SIN_TWICE_X    -1
+NEG_PLAYER_TURNS   48
+
+ACTIONS
+
+DA_Discover
+%y, вітаємо вас. Сподіваємося, наше знайомство буде дуже, е-е, корисним.
+
+DA_DiscoverAskHelp
+Найласкавіша расо %y! Ми щедро винагородимо вас за допомогу в системі %s.
+
+DA_DeclareWar
+На превеликий жаль, ми змушені оголосити вам війну.
+
+DA_ProposeAlliance
+Будьмо союзниками. Тоді в нас буде безліч нагод для шпигу... е-е, дружніх візитів.
+
+DA_TradeStarlanes
+Ми щедро пропонуємо вам обмін даними про зоряні шляхи. Для вас це неабияка вигода.
+
+DA_TradeStars
+Ми побували майже біля кожної зорі скупчення. Обміняєтеся з нами даними про зорі?
+
+DA_TradeResearch
+Нашим ученим аж шкода ваших убогих технологій. Пропонуємо обмінятися дослідженнями.
+
+DA_OfferPeaceToOtherRace
+Не воюйте з расою %t. Вона казала нам, що дуже хоче з вами дружити.
+
+DA_BreakAlliance,
+Ми розриваємо союз, але не хвилюйтеся: ми й далі хочемо бути добрими друзями.
+
+DA_DeclareWarOnOtherRace
+Раса %t готує на вас підступний напад. Краще самі оголосіть їй війну.
+
+DA_BreakAllianceWithOtherRace
+Лукава раса %t шпигує за вашими колоніями. Вам слід розірвати союз із нею.
+
+DA_ProposeAllianceToOtherRace
+Ми б хотіли, щоб ви уклали союз із расою %t. Це ж вам явно вигідно.
+
+DA_HelpControlSystem
+Допоможете нам у системі %s? Ми знайдемо, чим віддячити.
+
+DA_OfferPeace
+Пропонуємо вам мир і обіцяємо бути добрими, вірними друзями.
+
+DA_NoDipAction
+Щось іще, е-е, шляхетні друзі?
+
+
+RESPONSES
+
+DR_RESPONSE_Discover
+Так, так, ви чудово вписуєтеся в наші плани. Е-е, плани миру й дружби, звісно.
+
+DR_ACCEPT_DiscoverAskHelp
+Звісно. Ми, %m, вірні друзі й завжди готові допомогти.
+
+DR_REJECT_DiscoverAskHelp
+Ми б із радістю, але, е-е, ми надто могутні, щоб устрявати в такі дрібні сутички.
+
+DR_RESPONSE_DeclareWar
+Гм. Схоже, таки доведеться з вами воювати.
+
+
+DR_ACCEPT_Alliance
+О, чудово! Так, звісно, ми будемо вашими союзниками.
+
+DR_REJECT_Alliance
+Не зараз. Ми не бачимо, як могли б вас викори... е-е, стати одне одному в пригоді.
+
+
+DR_ACCEPT_TradeStarlanes
+Ну звичайно! Лише тому, що ви нам подобаєтеся, ясна річ.
+
+DR_REJECT_TradeStarlanes
+Ні, ми аж ніяк не можемо зловживати вашою щедрістю.
+
+DR_ACCEPT_TradeStars
+Ну, гаразд. Сподіваємося, ви розумієте, яка це для вас вигідна оборудка.
+  
+DR_REJECT_TradeStars
+Е-е, ні, дякуємо. Ми вже маємо всі потрібні дані про зорі.
+
+DR_ACCEPT_TradeResearch
+Так, так, так! Е-е, ми спокійно приймаємо вашу пропозицію.
+
+DR_REJECT_TradeResearch
+Нас мучило б сумління: ми так мало можемо вам запропонувати.
+
+DR_ACCEPT_OfferPeaceToOtherRace
+Гаразд. %y, для таких добрих друзів - що завгодно.
+
+DR_REJECT_OfferPeaceToOtherRace
+Е-е, ми пробували, але раса %t просто не хоче слухати.
+
+DR_RESPONSE_BreakAlliance
+Шкода. Наші шпигу... е-е, посли вже так добре вас вивчили.
+
+DR_ACCEPT_DeclareWarOnOtherRace
+Гаразд, але тепер ви наші боржники.
+
+DR_REJECT_DeclareWarOnOtherRace
+Ми б, звісно, хотіли, але сенат щоразу накладає вето.
+
+DR_ACCEPT_BreakAllianceWithOtherRace
+Оце так збіг! Ми, е-е, якраз нещодавно його розірвали.
+
+DR_REJECT_BreakAllianceWithOtherRace,
+У нас просто рука не підніметься. Раса %t дуже нас потребує.
+
+DR_ACCEPT_ProposeAllianceToOtherRace
+Останнім часом вони відхиляють наші пропозиції, але ми спробуємо ще раз.
+
+DR_REJECT_ProposeAllianceToOtherRace
+Ми весь час пробуємо, але вони завжди відхиляють наші пропозиції.
+
+DR_ACCEPT_HelpControlSystem
+Негайно. А як нам віддячити, придумаєте згодом.
+
+DR_REJECT_HelpControlSystem
+У нас, е-е, немає кораблів біля системи %s, щоб вам допомогти.
+
+DR_NOSHIPS_HelpControlSystem
+У нас немає кораблів біля системи %s, щоб вам допомогти.
+
+DR_NOWAR_HelpControlSystem
+Ми негайно надішлемо допомогу.
+
+DR_NOMORESHIPS_HelpControlSystem
+Усі наші кораблі вже вам допомагають.
+
+DR_MORESHIPS_HelpControlSystem
+Ще кілька наших кораблів уже в дорозі.
+
+DR_ACCEPT_OfferPeace,
+Чудово. Сподіваємося негайно відкрити у вас посольство.
+
+DR_REJECT_OfferPeace
+Ми не миритимемося з вами. Ми знаємо, що вам не можна довіряти.
+
+DR_NoDipResponse
+Що нам у вас укра... е-е, чим вам допомогти?
+
+END DIPLOMACY
+

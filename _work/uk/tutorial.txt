@@ -1,0 +1,44 @@
+//------------
+// this file can have // and # comments at start of lines!
+//------------
+
+help info00
+
+text
+Це вікно навчання 0.
+endtext
+pos 0 40
+
+button
+title OK
+msg 0
+
+//------------
+
+help info01
+
+text
+Це вікно навчання 1.
+endtext
+pos 0 40
+
+button
+title OK
+msg 0
+
+//------------
+
+help info02
+
+text
+Це вікно навчання 2.
+endtext
+pos 0 40
+
+button
+title OK
+msg 0
+
+//------------
+
+help end
