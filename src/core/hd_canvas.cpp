@@ -41,7 +41,7 @@ void HdCanvas::set_film(bool film) {
 
 void HdCanvas::set_film_target(const VgaPalette& target, int text_first) {
   film_target_ = std::make_shared<VgaPalette>(target);
-  film_text_ = text_first;
+  film_text_ = std::clamp(text_first, 0, 256);
   film_shown_ = true;
 }
 

@@ -11,6 +11,12 @@ namespace oa {
 
 namespace {
 
+// The screen's size.
+constexpr std::uint32_t kWidth = 640;
+constexpr std::uint32_t kHeight = 480;
+// The largest picture file of a frame: far above any real one.
+constexpr std::uint32_t kMaxPicture = 64U << 20;
+
 std::uint32_t u32_at(const std::vector<std::uint8_t>& d, std::size_t at) {
   return std::uint32_t{d[at]} | std::uint32_t{d[at + 1]} << 8 | std::uint32_t{d[at + 2]} << 16 |
          std::uint32_t{d[at + 3]} << 24;
@@ -46,10 +52,19 @@ std::unique_ptr<HdFilm> HdFilm::open(std::string_view file) {
     return nullptr;
   }
   const std::uint32_t count = u32_at(head, 4);
-  film->x_ = static_cast<int>(u32_at(head, 8));
-  film->y_ = static_cast<int>(u32_at(head, 12));
-  film->width_ = static_cast<int>(u32_at(head, 16));
-  film->height_ = static_cast<int>(u32_at(head, 20));
+  const std::uint32_t x = u32_at(head, 8);
+  const std::uint32_t y = u32_at(head, 12);
+  const std::uint32_t width = u32_at(head, 16);
+  const std::uint32_t height = u32_at(head, 20);
+  // Within the screen.
+  if (width == 0 || height == 0 || x > kWidth || width > kWidth - x || y > kHeight || height > kHeight - y) {
+    log_warning("HD pack: the film {} has a bad picture box", name);
+    return nullptr;
+  }
+  film->x_ = static_cast<int>(x);
+  film->y_ = static_cast<int>(y);
+  film->width_ = static_cast<int>(width);
+  film->height_ = static_cast<int>(height);
   const std::vector<std::uint8_t> table =
       count > 100'000 ? std::vector<std::uint8_t>{} : read(film->in_, 24, std::size_t{12} * count);
   for (std::size_t i = 0; i + 12 <= table.size(); i += 12) {
@@ -64,13 +79,17 @@ void HdFilm::draw(HdCanvas& hd, int n) {
     return;
   }
   const Entry& e = frames_[static_cast<std::size_t>(n)];
+  if (e.size > kMaxPicture) {
+    log_warning("HD pack: bad picture of the film's frame {}", n);
+    return;
+  }
   int w = 0;
   int h = 0;
   const std::vector<std::uint32_t> px = decode_picture(read(in_, e.offset, e.size), w, h);
   const int left = x_ * kHdScale;
   const int top = y_ * kHdScale;
-  if (px.empty() || w != width_ * kHdScale || h != height_ * kHdScale || left + w > hd.width() ||
-      top + h > hd.height()) {
+  if (px.empty() || w != width_ * kHdScale || h != height_ * kHdScale || w > hd.width() - left ||
+      h > hd.height() - top) {
     log_warning("HD pack: bad picture of the film's frame {}", n);
     return;
   }
@@ -84,7 +103,7 @@ void HdFilm::draw(HdCanvas& hd, int n) {
 void HdFilm::draw_text(HdCanvas& hd, const Font& font, std::string_view text, int x, int y) {
   const int rows = font.height * kHdScale;
   const int top = y * kHdScale;
-  if (top < 0 || top + rows > hd.height()) {
+  if (y < 0 || rows > hd.height() - top) {
     return;
   }
   std::fill(hd.row(top), hd.row(top) + static_cast<std::ptrdiff_t>(rows) * hd.width(), 0U);

@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -18,6 +19,7 @@
 #include "core/image.h"
 #include "gfx/vfx.h"
 #include "test_dirs.h"
+#include "ui/hd_film.h"
 #include "ui/options.h"
 #include "ui/tr.h"
 
@@ -142,6 +144,43 @@ TEST_CASE("hd: the pack's fonts serve the original's font and a longer translati
   CHECK_FALSE(store.font("data\\smfont.fnt", 3, 2, {1, 1, 2}));
   CHECK_FALSE(store.font("data\\smfont.fnt", 3, 5, {1, 0, 2}));
   CHECK_FALSE(store.font("data\\bigfont.fnt", 3, 2, {1, 0, 2}));
+}
+
+TEST_CASE("hd: films with a picture outside the screen are refused", "[hd]") {
+  const test::TempDir dir("oa_film");
+  const auto film = [&](const char* name, std::array<std::uint32_t, 4> box) {
+    std::string d = "OAHM";
+    put_u32(d, 1);
+    for (const std::uint32_t v : box) {
+      put_u32(d, v);
+    }
+    put_u32(d, 36);
+    put_u32(d, 0);
+    put_u32(d, 0);
+    write_file(dir.path / "film" / name, d);
+  };
+  film("good.hdm", {112, 115, 416, 250});
+  film("wide.hdm", {600, 0, 41, 10});
+  film("huge.hdm", {0xfffffff0U, 0, 32, 10});
+  film("none.hdm", {0, 0, 0, 10});
+  set_hd_store(std::make_unique<HdStore>(dir.path));
+  const std::unique_ptr<HdFilm> good = HdFilm::open("good.flc");
+  CHECK(good != nullptr);
+  CHECK(HdFilm::open("wide.flc") == nullptr);
+  CHECK(HdFilm::open("huge.flc") == nullptr);
+  CHECK(HdFilm::open("none.flc") == nullptr);
+  CHECK(HdFilm::open("missing.flc") == nullptr);
+  // A frame that cannot be read changes nothing.
+  HdCanvas hd(640, 480);
+  hd.take_dirty();
+  good->draw(hd, 0);
+  good->draw(hd, 1);
+  CHECK(hd.take_dirty().empty());
+  // The subtitles' colours start within the palette.
+  hd.set_film(true);
+  hd.set_film_target(VgaPalette{}, 5000);
+  CHECK(hd.shown_dac(VgaPalette{}).dac[0] == 0);
+  set_hd_store(nullptr);
 }
 
 TEST_CASE("hd: names of the pack's files", "[hd]") {

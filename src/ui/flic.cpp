@@ -1,5 +1,6 @@
 #include "ui/flic.h"
 
+#include <algorithm>
 #include <format>
 
 #include "core/error.h"
@@ -150,7 +151,7 @@ void Flic::run_script_events() {
         gs.set_dac_range(script_.palette_start, script_.palette_count);
         font_->draw_wrapped(gs.screen(), s.dx, s.dy, s.text, kFontWipe, kDefault, kDefault, 0);
         if (HdCanvas* hd = gs.screen().hd_canvas(); hd != nullptr && hd_film_) {
-          const std::size_t first = static_cast<std::size_t>(script_.palette_start) * 3;
+          const std::size_t first = static_cast<std::size_t>(std::clamp(script_.palette_start, 0, 256)) * 3;
           for (std::size_t i = 0; i < font_palette_.size() && first + i < target_.dac.size(); ++i) {
             target_.dac[first + i] = font_palette_[i];
           }
