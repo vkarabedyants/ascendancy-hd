@@ -2,6 +2,7 @@
 // dialogs, the exit corners and the history, the hotkeys, the list box's
 // auto-repeat, the toggle buttons, ascend.cfg, static.txt and the Alt+G GIF.
 
+#include <algorithm>
 #include <SDL3/SDL_keycode.h>
 
 #include <catch2/catch_test_macros.hpp>
