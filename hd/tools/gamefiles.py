@@ -1,10 +1,15 @@
 """Reads the original game's archives: COB members, shapes (.shp, .tmp), GIFs, fonts, palettes."""
 import io
 import os
+import re
 import struct
 
 import numpy as np
 from PIL import Image
+
+
+# The tools name files and folders after the members: only plain names, no '..', drives or roots.
+SAFE_NAME = re.compile(r'(?:[\w-]+[\\/])*[\w-]+(?:\.[\w-]+)*', re.ASCII)
 
 
 def read_cobs(folder, names=('ASCEND00.COB', 'ASCEND01.COB', 'ASCEND02.COB')):
@@ -16,6 +21,8 @@ def read_cobs(folder, names=('ASCEND00.COB', 'ASCEND01.COB', 'ASCEND02.COB')):
         offs = struct.unpack_from(f'<{n}I', d, 4 + n * 50)
         for i in range(n):
             key = d[4 + i * 50:54 + i * 50].split(b'\0')[0].decode('latin1').lower()
+            if not SAFE_NAME.fullmatch(key):
+                raise ValueError(f'{name}: unsafe member name {key!r}')
             end = offs[i + 1] if i + 1 < n else len(d)
             files.setdefault(key, d[offs[i]:end])
     return files

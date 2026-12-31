@@ -46,8 +46,11 @@ if (require.main === module) {
     console.log(`${file}: ${count} entries, header end ${headerEnd}, first data at ${entries[0].start}`);
     for (const e of entries) console.log(`${e.size}\t${e.name}`);
   } else if (cmd === 'extract') {
+    const root = path.resolve(outDir);
     for (const e of entries) {
-      const out = path.join(outDir, ...e.name.split(/[\\/]/));
+      // A name in a foreign archive may point outside the folder.
+      const out = path.resolve(root, ...e.name.split(/[\\/]/));
+      if (/[:\0]/.test(e.name) || !out.startsWith(root + path.sep)) throw new Error(`unsafe entry name: ${JSON.stringify(e.name)}`);
       fs.mkdirSync(path.dirname(out), { recursive: true });
       fs.writeFileSync(out, e.data);
     }
