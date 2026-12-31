@@ -55,6 +55,8 @@ add_executable(oa_tests
   options_test.cpp
   # The HD twin, its art pack, the translated texts.
   hd_test.cpp
+  # A show of the battle effects, by hand.
+  hd_battle_test.cpp
   # Ship gizmos used in the System Display (oracle runs on edited saves).
   gizmo_battle_test.cpp
   # Ship gizmos used on lanes and planets, the passive gizmos, galaxy moves.

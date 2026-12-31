@@ -8,6 +8,7 @@
 #include "core/error.h"
 #include "gfx/hd_draw.h"
 #include "ui/winmgr.h"
+#include "ui/tr.h"
 
 namespace oa {
 
@@ -219,7 +220,9 @@ void GWindow::draw_text(std::uint8_t background) {
   GameFont& font = wm_.large_font();
   font.pane() = pane_;
   const int flags = (text_x_ == -1 ? kFontCenterH : 0) | (text_y_ == -1 ? kFontCenterV : 0);
-  font.draw_wrapped(screen, text_x_, text_y_, name_, flags, kDefault, 0xff, 0);
+  // The caption is the window's name, which the code looks windows up by: a
+  // translation of the game files cannot change it.
+  font.draw_wrapped(screen, text_x_, text_y_, tr(name_), flags, kDefault, 0xff, 0);
   if (border_) {
     draw_border(kTextColor);
   }
