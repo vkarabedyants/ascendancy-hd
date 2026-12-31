@@ -53,6 +53,8 @@ add_executable(oa_tests
   # The remake's options: the opening menu's button, the options screen,
   # options.cfg.
   options_test.cpp
+  # The HD twin, its art pack, the translated texts.
+  hd_test.cpp
   # Ship gizmos used in the System Display (oracle runs on edited saves).
   gizmo_battle_test.cpp
   # Ship gizmos used on lanes and planets, the passive gizmos, galaxy moves.
