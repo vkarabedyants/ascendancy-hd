@@ -1,0 +1,6 @@
+const {execFileSync,spawn}=require('child_process');const fs=require('fs');
+const [dir,out,par,to]=process.argv.slice(2);const jobs=[];
+for(const exe of ['oa_tests.exe','oa_game_tests.exe']){const l=execFileSync(`${dir}/${exe}`,['--list-tests','--verbosity','quiet'],{encoding:'utf8'}).split(/\r?\n/).filter(x=>x.trim());for(const t of l)jobs.push([exe,t.trim()]);}
+const res=[];let i=0;const t0=Date.now();
+const next=()=>new Promise(r=>{const go=()=>{if(i>=jobs.length)return r();const [exe,t]=jobs[i++];const s=Date.now();let o='';const esc=t.replace(/([,\[\]\\"*])/g,'\\$1');const p=spawn(`${dir}/${exe}`,[esc,'--reporter','compact'],{env:process.env});let k=false;const tm=setTimeout(()=>{k=true;p.kill('SIGKILL')},to*1000);p.stdout.on('data',d=>o+=d);p.stderr.on('data',d=>o+=d);p.on('close',c=>{clearTimeout(tm);const st=k?'TIMEOUT':c===0?'pass':c===4?'skip':(c>1000||c<0||c===null)?'CRASH':'fail';res.push({exe,t,st,c,ms:Date.now()-s,o});go();});};go();});
+Promise.all(Array.from({length:+par},next)).then(()=>{const n={};for(const r of res)n[r.st]=(n[r.st]||0)+1;console.log(jobs.length,'tests',JSON.stringify(n),((Date.now()-t0)/1000).toFixed(0)+'s');for(const r of res)if(!['pass','skip'].includes(r.st))console.log(r.st,r.c,r.exe.replace('.exe',''),'|',r.t);fs.writeFileSync(out,JSON.stringify(res,null,1));});

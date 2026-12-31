@@ -1,0 +1,395 @@
+diff --git a/upstream/src/app/corn.cpp b/hd/src/app/corn.cpp
+index d4ba610..b60b272 100644
+--- a/upstream/src/app/corn.cpp
++++ b/hd/src/app/corn.cpp
+@@ -1,5 +1,6 @@
+ #include "app/corn.h"
+ 
++#include <fstream>
+ #include <SDL3/SDL_hints.h>
+ #include <SDL3/SDL_init.h>
+ #include <SDL3/SDL_timer.h>
+@@ -217,6 +218,12 @@ class Host final : public DisplayControl {
+     ++frames_;
+     if (headless_ && frames_ >= options_.frames) {
+       save_bmp(*options_.screenshot, frame_, palette_);
++      if (frame_.hd()) {
++        std::filesystem::path hd_path = *options_.screenshot;
++        hd_path += ".hd";
++        std::ofstream out(hd_path, std::ios::binary);
++        out.write(reinterpret_cast<const char*>(frame_.hd_pixels().data()), static_cast<std::streamsize>(frame_.hd_pixels().size() * 4));
++      }
+       throw ScreenshotTaken();
+     }
+   }
+diff --git a/upstream/src/assets/fnt.cpp b/hd/src/assets/fnt.cpp
+index c848753..0396809 100644
+--- a/upstream/src/assets/fnt.cpp
++++ b/hd/src/assets/fnt.cpp
+@@ -1,6 +1,9 @@
+ #include "assets/fnt.h"
+ 
++#include <cctype>
++#include <cstdlib>
+ #include <format>
++#include <fstream>
+ #include <string>
+ 
+ #include "core/byte_reader.h"
+@@ -35,6 +38,21 @@ Font parse_font(std::span<const std::uint8_t> data, std::string_view context) {
+     font.widths.push_back(static_cast<int>(w));
+     font.glyphs.emplace_back(pixels.begin(), pixels.end());
+   }
++  if (const char* dir = std::getenv("OA_HD")) {
++    std::string n(context.substr(context.find_last_of("\\/") + 1));
++    for (char& c : n) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
++    n = n.substr(0, n.find('.'));
++    std::ifstream in(std::format("{}/{}.hdf", dir, n), std::ios::binary);
++    std::uint32_t d[3];
++    if (in.read(reinterpret_cast<char*>(d), 12) && d[0] == count && d[1] == height) {
++      font.hd_extra = static_cast<int>(d[2]);
++      for (const int w : font.widths) {
++        std::vector<std::uint8_t> g(static_cast<std::size_t>(w * 4) * (height + d[2]) * 4);
++        in.read(reinterpret_cast<char*>(g.data()), static_cast<std::streamsize>(g.size()));
++        font.hd.push_back(std::move(g));
++      }
++    }
++  }
+   return font;
+ }
+ 
+diff --git a/upstream/src/assets/fnt.h b/hd/src/assets/fnt.h
+index 9044435..353693b 100644
+--- a/upstream/src/assets/fnt.h
++++ b/hd/src/assets/fnt.h
+@@ -20,6 +20,9 @@ struct Font {
+ 
+   // Returns the width of character `c` (0 for codes beyond the font), as
+   // `vfx_character_width` (0x5ba63).
++  int hd_extra = 0;
++  std::vector<std::vector<std::uint8_t>> hd;  // coverage per character
++
+   int char_width(std::uint8_t c) const { return c < widths.size() ? widths[c] : 0; }
+ };
+ 
+diff --git a/upstream/src/assets/shp.cpp b/hd/src/assets/shp.cpp
+index 44166f7..eee0e2b 100644
+--- a/upstream/src/assets/shp.cpp
++++ b/hd/src/assets/shp.cpp
+@@ -1,7 +1,9 @@
+ #include "assets/shp.h"
+ 
+ #include <algorithm>
++#include <cstdlib>
+ #include <format>
++#include <fstream>
+ #include <string>
+ 
+ #include "core/byte_reader.h"
+@@ -15,6 +17,23 @@ constexpr std::size_t kShapeHeader = 0x18;
+ // Boxes beyond this are the empty-shape marker (x0 = 0x7fffffb9 etc.).
+ constexpr std::int32_t kEmptyThreshold = 0x40000000;
+ 
++std::shared_ptr<const HdShape> load_hd(std::string_view file, std::size_t i) {
++  const char* dir = std::getenv("OA_HD");
++  if (dir == nullptr) return nullptr;
++  std::string n(file.substr(file.find_last_of("\\/") + 1));
++  for (char& c : n) c = c == '.' ? '_' : static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
++  std::ifstream in(std::format("{}/{}__{}.hd", dir, n, i), std::ios::binary);
++  if (!in) return nullptr;
++  auto s = std::make_shared<HdShape>();
++  std::uint32_t d[2];
++  in.read(reinterpret_cast<char*>(d), 8);
++  s->w = static_cast<int>(d[0]); s->h = static_cast<int>(d[1]);
++  s->rgba.resize(std::size_t{d[0]} * d[1] * 4); s->idx.resize(std::size_t{d[0]} * d[1]);
++  in.read(reinterpret_cast<char*>(s->rgba.data()), static_cast<std::streamsize>(s->rgba.size()));
++  in.read(reinterpret_cast<char*>(s->idx.data()), static_cast<std::streamsize>(s->idx.size()));
++  return s;
++}
++
+ }  // namespace
+ 
+ bool Shape::empty() const { return x1 < x0 || y1 < y0 || rows.empty() || std::max(x0, y0) >= kEmptyThreshold; }
+@@ -50,6 +69,7 @@ ShapeTable::ShapeTable(std::vector<std::uint8_t> data, std::string_view context)
+     if (end > off + kShapeHeader) {
+       s.rows = std::span<const std::uint8_t>(data_).subspan(off + kShapeHeader, end - off - kShapeHeader);
+     }
++    s.hd = load_hd(context, shapes_.size());
+     shapes_.push_back(s);
+   }
+ }
+diff --git a/upstream/src/assets/shp.h b/hd/src/assets/shp.h
+index 8ae9e95..09e1685 100644
+--- a/upstream/src/assets/shp.h
++++ b/hd/src/assets/shp.h
+@@ -3,6 +3,7 @@
+ #pragma once
+ 
+ #include <cstdint>
++#include <memory>
+ #include <span>
+ #include <string_view>
+ #include <vector>
+@@ -11,6 +12,8 @@
+ 
+ namespace oa {
+ 
++struct HdShape { int w = 0; int h = 0; std::vector<std::uint8_t> rgba; std::vector<std::uint8_t> idx; };
++
+ // One shape of a table: its header and RLE rows (a view into the table's
+ // data). The box `x0..x1`, `y0..y1` (inclusive) is relative to the hotspot:
+ // pixel (x, y) of the box goes to (draw_x + x, draw_y + y).
+@@ -27,6 +30,7 @@ struct Shape {
+   // of row, `b = 1` skip (next byte = transparent pixels), even `b` run of
+   // `n` copies of the next byte, odd `b` literal of the next `n` bytes.
+   std::span<const std::uint8_t> rows;
++  std::shared_ptr<const HdShape> hd;
+ 
+   int width() const { return x1 - x0 + 1; }
+   int height() const { return y1 - y0 + 1; }
+diff --git a/upstream/src/core/image.h b/hd/src/core/image.h
+index 2d60dfc..83b55f3 100644
+--- a/upstream/src/core/image.h
++++ b/hd/src/core/image.h
+@@ -37,6 +37,12 @@ struct Palette {
+   static Palette from_vga(const VgaPalette& vga);
+ };
+ 
++// EXPERIMENT: the HD twin. 4x4 pixels 0xIIRRGGBB (palette index, colour) per
++// logical pixel; empty unless enabled. `set` keeps it in step by itself.
++inline constexpr int kHd = 4;
++struct HdPalette { std::array<std::uint32_t, 256> c{}; };
++inline HdPalette g_hd_palette;
++
+ // An indexed-colour image, row-major, one byte per pixel.
+ class Image8 {
+  public:
+@@ -55,7 +61,20 @@ class Image8 {
+   }
+ 
+   std::uint8_t at(int x, int y) const { return pixels_[index(x, y)]; }
+-  void set(int x, int y, std::uint8_t c) { pixels_[index(x, y)] = c; }
++  void set(int x, int y, std::uint8_t c) {
++    pixels_[index(x, y)] = c;
++    if (!hd_.empty()) {
++      for (int j = 0; j < kHd; ++j) {
++        std::uint32_t* p = hd_row(y * kHd + j) + x * kHd;
++        for (int i = 0; i < kHd; ++i) p[i] = g_hd_palette.c[c];
++      }
++    }
++  }
++  void set_lo(int x, int y, std::uint8_t c) { pixels_[index(x, y)] = c; }
++  void enable_hd() { hd_.assign(pixels_.size() * kHd * kHd, 0); }
++  bool hd() const { return !hd_.empty(); }
++  std::uint32_t* hd_row(int y) { return hd_.data() + static_cast<std::size_t>(y) * static_cast<std::size_t>(width_ * kHd); }
++  const std::vector<std::uint32_t>& hd_pixels() const { return hd_; }
+   bool contains(int x, int y) const { return x >= 0 && y >= 0 && x < width_ && y < height_; }
+ 
+   void fill(std::uint8_t c);
+@@ -68,6 +87,7 @@ class Image8 {
+   int width_ = 0;
+   int height_ = 0;
+   std::vector<std::uint8_t> pixels_;
++  std::vector<std::uint32_t> hd_;
+ };
+ 
+ }  // namespace oa
+diff --git a/upstream/src/gfx/gsystem.cpp b/hd/src/gfx/gsystem.cpp
+index ac08586..f18a3a0 100644
+--- a/upstream/src/gfx/gsystem.cpp
++++ b/hd/src/gfx/gsystem.cpp
+@@ -32,7 +32,9 @@ void check_range(int first, int count) {
+ 
+ }  // namespace
+ 
+-GSystem::GSystem(VblankWait wait_vblank) : wait_vblank_(std::move(wait_vblank)) {}
++GSystem::GSystem(VblankWait wait_vblank) : wait_vblank_(std::move(wait_vblank)) {
++  if (std::getenv("OA_HD") != nullptr) screen_.enable_hd();
++}
+ 
+ void GSystem::wait_vblank() const {
+   if (wait_vblank_) {
+@@ -43,6 +45,11 @@ void GSystem::wait_vblank() const {
+ void GSystem::load_palette(const GameFiles& files, std::string_view file, int first, int count) {
+   const std::vector<std::uint8_t> data = files.load(file);
+   const int n = oa::load_palette(shadow_, data, first, count, file);
++  const Palette rgb = Palette::from_vga(shadow_);
++  for (std::size_t i = 0; i < 256; ++i) {
++    const Rgb c = rgb.colors[i];
++    g_hd_palette.c[i] = (static_cast<std::uint32_t>(i) << 24) | (std::uint32_t{c.r} << 16) | (std::uint32_t{c.g} << 8) | c.b;
++  }
+   set_dac_range(first, n, std::span(shadow_.dac).subspan(static_cast<std::size_t>(first) * 3));
+ }
+ 
+diff --git a/upstream/src/gfx/vfx.cpp b/hd/src/gfx/vfx.cpp
+index 0d2085e..b11c203 100644
+--- a/upstream/src/gfx/vfx.cpp
++++ b/hd/src/gfx/vfx.cpp
+@@ -1,6 +1,7 @@
+ #include "gfx/vfx.h"
+ 
+ #include <algorithm>
++#include <cmath>
+ #include <cstdlib>
+ #include <format>
+ 
+@@ -70,6 +71,51 @@ void draw_rle(const Shape& shape, int ox, int oy, const ClipBox& clip, Put put)
+   }
+ }
+ 
++std::uint32_t hd_mix(std::uint32_t a, std::uint32_t b, int t) {  // t 0..255
++  const auto ch = [&](int s) { const int x = static_cast<int>((a >> s) & 255), y = static_cast<int>((b >> s) & 255);
++    return static_cast<std::uint32_t>(x + (y - x) * t / 255) << s; };
++  return ch(0) | ch(8) | ch(16) | ((t > 127 ? b : a) & 0xff000000U);
++}
++
++// The HD picture of `shape` at box corner (ox, oy), through `table`: the
++// colour moves by the difference of the two palette entries.
++void hd_blit(Image8& w, const ClipBox& c, const Shape& s, int ox, int oy, const HazeTable* table) {
++  const HdShape& h = *s.hd;
++  for (int y = 0; y < h.h; ++y) {
++    const int wy = oy * kHd + y;
++    if (wy < c.y0 * kHd || wy >= (c.y1 + 1) * kHd) continue;
++    std::uint32_t* d = w.hd_row(wy);
++    for (int x = 0; x < h.w; ++x) {
++      const int wx = ox * kHd + x;
++      if (wx < c.x0 * kHd || wx >= (c.x1 + 1) * kHd) continue;
++      const std::size_t k = static_cast<std::size_t>(y) * static_cast<std::size_t>(h.w) + static_cast<std::size_t>(x);
++      const int a = h.rgba[k * 4 + 3];
++      if (a == 0) continue;
++      int r = h.rgba[k * 4], g = h.rgba[k * 4 + 1], b = h.rgba[k * 4 + 2];
++      std::uint8_t i = h.idx[k];
++      if (table != nullptr) {
++        const std::uint32_t p = g_hd_palette.c[i], q = g_hd_palette.c[(*table)[i]];
++        const auto mv = [&](int v, int sh) { return std::clamp(v + static_cast<int>((q >> sh) & 255) - static_cast<int>((p >> sh) & 255), 0, 255); };
++        r = mv(r, 16); g = mv(g, 8); b = mv(b, 0); i = (*table)[i];
++      }
++      const std::uint32_t v = (std::uint32_t{i} << 24) | (static_cast<std::uint32_t>(r) << 16) | (static_cast<std::uint32_t>(g) << 8) | static_cast<std::uint32_t>(b);
++      d[wx] = a == 255 ? v : hd_mix(d[wx], v, a);
++    }
++  }
++}
++
++// Paints `color` where `dist(x, y)` (HD pixels) is within `half`, smoothed.
++template <typename Dist>
++void hd_stroke(Image8& w, const ClipBox& c, int x0, int y0, int x1, int y1, float half, std::uint8_t color, Dist dist) {
++  for (int y = std::max(y0, c.y0 * kHd); y <= std::min(y1, (c.y1 + 1) * kHd - 1); ++y) {
++    std::uint32_t* d = w.hd_row(y);
++    for (int x = std::max(x0, c.x0 * kHd); x <= std::min(x1, (c.x1 + 1) * kHd - 1); ++x) {
++      const float t = std::clamp(half + 0.5F - dist(static_cast<float>(x), static_cast<float>(y)), 0.0F, 1.0F);
++      if (t > 0) d[x] = hd_mix(d[x], g_hd_palette.c[color], static_cast<int>(t * 255));
++    }
++  }
++}
++
+ }  // namespace
+ 
+ void vfx_pane_wipe(Image8& window, const Pane& pane, std::uint8_t color) {
+@@ -90,6 +136,16 @@ void vfx_line_draw(Image8& window, const Pane& pane, int x0, int y0, int x1, int
+   x1 += pane.x0;
+   y0 += pane.y0;
+   y1 += pane.y0;
++  if (window.hd()) {
++    const auto m = [](int v) { return static_cast<float>(v * kHd) + (kHd - 1) / 2.0F; };
++    const float ax = m(x0), ay = m(y0), bx = m(x1), by = m(y1), vx = bx - ax, vy = by - ay, l = vx * vx + vy * vy;
++    const bool straight = x0 == x1 || y0 == y1;
++    hd_stroke(window, c, (std::min(x0, x1) - 1) * kHd, (std::min(y0, y1) - 1) * kHd, (std::max(x0, x1) + 2) * kHd, (std::max(y0, y1) + 2) * kHd,
++              straight ? 1.5F : 1.1F, color, [=](float x, float y) {
++      const float t = l == 0 ? 0 : std::clamp(((x - ax) * vx + (y - ay) * vy) / l, 0.0F, 1.0F);
++      return std::hypot(x - ax - t * vx, y - ay - t * vy);
++    });
++  }
+   const int dx = x1 - x0;
+   const int dy = y1 - y0;
+   // The sign masks (0 or -1) of the deltas and of their product.
+@@ -100,7 +156,7 @@ void vfx_line_draw(Image8& window, const Pane& pane, int x0, int y0, int x1, int
+   const int ady = std::abs(dy);
+   const auto put_run = [&](int x, int y, int step_x, int step_y, int count) {
+     for (; count > 0; --count, x += step_x, y += step_y) {
+-      window.set(x, y, color);
++      window.set_lo(x, y, color);
+     }
+   };
+   if (dx == 0) {
+@@ -199,7 +255,7 @@ void vfx_line_draw(Image8& window, const Pane& pane, int x0, int y0, int x1, int
+   int x = ax;
+   int y = ay;
+   for (; count > 0; --count) {
+-    window.set(x, y, color);
++    window.set_lo(x, y, color);
+     const std::uint32_t next = acc + slope;
+     const bool carry = next < acc;
+     acc = next;
+@@ -233,11 +289,19 @@ void vfx_ellipse_draw(Image8& window, const Pane& pane, int x, int y, int rx, in
+   }
+   const int cx = x + pane.x0;
+   const int cy = y + pane.y0;
++  if (window.hd()) {
++    const float mx = static_cast<float>(cx * kHd) + (kHd - 1) / 2.0F, my = static_cast<float>(cy * kHd) + (kHd - 1) / 2.0F;
++    const float ra = static_cast<float>(rx * kHd), rb = static_cast<float>(ry * kHd);
++    hd_stroke(window, c, (cx - rx - 1) * kHd, (cy - ry - 1) * kHd, (cx + rx + 2) * kHd, (cy + ry + 2) * kHd, 1.2F, color, [=](float x, float y) {
++      const float u = (x - mx) / ra, v = (y - my) / rb, q = std::hypot(u, v), g = std::hypot(u / ra, v / rb);
++      return g == 0 ? 1e6F : std::abs(q - 1) * q / g;
++    });
++  }
+   const auto plot4 = [&](int px, int py) {
+     for (const auto& [ex, ey] : {std::pair{cx + px, cy + py}, std::pair{cx + px, cy - py}, std::pair{cx - px, cy + py},
+                                  std::pair{cx - px, cy - py}}) {
+       if (c.contains(ex, ey)) {
+-        window.set(ex, ey, color);
++        window.set_lo(ex, ey, color);
+       }
+     }
+   };
+@@ -352,12 +416,24 @@ void vfx_ellipse_fill(Image8& window, const Pane& pane, int x, int y, int rx, in
+ }
+ 
+ void vfx_shape_draw(Image8& window, const Pane& pane, const Shape& shape, int x, int y) {
++  if (window.hd() && shape.hd && !shape.empty()) {
++    draw_rle(shape, x + pane.x0 + shape.x0, y + pane.y0 + shape.y0, clip_box(window, pane),
++             [&](int px, int py, std::uint8_t v) { window.set_lo(px, py, v); });
++    hd_blit(window, clip_box(window, pane), shape, x + pane.x0 + shape.x0, y + pane.y0 + shape.y0, nullptr);
++    return;
++  }
+   draw_rle(shape, x + pane.x0 + shape.x0, y + pane.y0 + shape.y0, clip_box(window, pane),
+            [&](int px, int py, std::uint8_t v) { window.set(px, py, v); });
+ }
+ 
+ void vfx_shape_translate_draw(Image8& window, const Pane& pane, const Shape& shape, int x, int y,
+                               const HazeTable& table) {
++  if (window.hd() && shape.hd && !shape.empty()) {
++    draw_rle(shape, x + pane.x0 + shape.x0, y + pane.y0 + shape.y0, clip_box(window, pane),
++             [&](int px, int py, std::uint8_t v) { window.set_lo(px, py, table[v]); });
++    hd_blit(window, clip_box(window, pane), shape, x + pane.x0 + shape.x0, y + pane.y0 + shape.y0, &table);
++    return;
++  }
+   draw_rle(shape, x + pane.x0 + shape.x0, y + pane.y0 + shape.y0, clip_box(window, pane),
+            [&](int px, int py, std::uint8_t v) { window.set(px, py, table[v]); });
+ }
+@@ -376,7 +452,25 @@ int vfx_character_draw(Image8& window, const Pane& pane, int x, int y, const Fon
+     for (int gx = 0; gx < w; ++gx) {
+       const std::uint8_t v = table[glyph[static_cast<std::size_t>(gy * w + gx)]];
+       if (v != 0xff && clip.contains(ox + gx, oy + gy)) {
+-        window.set(ox + gx, oy + gy, v);
++        if (window.hd() && c < font.hd.size()) {
++          window.set_lo(ox + gx, oy + gy, v);
++        } else {
++          window.set(ox + gx, oy + gy, v);
++        }
++      }
++    }
++  }
++  if (window.hd() && c < font.hd.size()) {
++    const std::uint32_t ink = g_hd_palette.c[table[0xf3]];
++    for (int gy = 0; gy < (font.height + font.hd_extra) * kHd; ++gy) {
++      const int wy = oy * kHd + gy;
++      if (wy < clip.y0 * kHd || wy >= (clip.y1 + 1) * kHd) continue;
++      for (int gx = 0; gx < w * kHd; ++gx) {
++        const int wx = ox * kHd + gx, a = font.hd[c][static_cast<std::size_t>(gy * w * kHd + gx)];
++        if (a != 0 && wx >= clip.x0 * kHd && wx < (clip.x1 + 1) * kHd) {
++          std::uint32_t& d = window.hd_row(wy)[wx];
++          d = hd_mix(d, ink, a);
++        }
+       }
+     }
+   }

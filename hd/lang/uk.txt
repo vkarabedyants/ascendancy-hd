@@ -1,0 +1,164 @@
+# Собственные тексты движка по-украински. "Английский=перевод"; после [help] - справка.
+# Правила те же, что в _work/uk/RULES.md: ASCII и украинские буквы.
+Options=Налаштування
+Game Variant=Варіант гри
+For the next new game=Для наступної нової гри
+Standard=Стандартний
+Antagonizer=Antagonizer
+Display=Екран
+Window=У вікні
+Full Screen=На весь екран
+Scaling=Графіка
+HD=HD
+Smooth=Згладжена
+Sharp=Чітка
+Music=Музика
+Sound Effects=Звукові ефекти
+Off=Вимкнено
+OK=OK
+Cancel=Скасувати
+# Имена окон из windows.txt, которые игра показывает как подписи.
+Player^Color=Колір гравця
+Intelligence=Розвідка
+[help]
+help oa_options
+text
+Налаштування
+endtext
+pos 0 15
+flags TJ_HC
+text
+Варіант гри для нових партій, екран, графіка та звук.
+endtext
+pos 5 50
+button
+title OK
+msg 0
+
+help oa_screen
+text
+Налаштування
+endtext
+pos 0 15
+flags TJ_HC
+text
+Кожна зміна діє відразу. OK зберігає налаштування, "Скасувати" повертає ті, що були під час відкриття цього екрана. Shift і клацання на рядку розкажуть про нього більше. Enter та Esc теж зберігають налаштування.
+endtext
+pos 5 50
+button
+title OK
+msg 0
+
+help oa_variant
+text
+Варіант гри
+endtext
+pos 0 15
+flags TJ_HC
+text
+Правила та суперники наступної нової гри. Стандартний: як в Ascendancy 1.6.5. Antagonizer: як у доповненні Antagonizer, де суперники грають сильніше і трохи змінено правила. Гра зберігає свій варіант разом зі збереженням.
+endtext
+pos 5 50
+button
+title OK
+msg 0
+
+help oa_display
+text
+Екран
+endtext
+pos 0 15
+flags TJ_HC
+text
+Гра у вікні або на весь екран. Перемикає також Alt+Enter.
+endtext
+pos 5 50
+button
+title OK
+msg 0
+
+help oa_scaling
+text
+Графіка
+endtext
+pos 0 15
+flags TJ_HC
+text
+HD: нова графіка високої чіткості. Згладжена та чітка: графіка 1995 року, зі згладженими або квадратними точками. F12 будь-коли перемикає між HD та старою графікою.
+endtext
+pos 5 50
+button
+title OK
+msg 0
+
+help oa_music
+text
+Музика
+endtext
+pos 0 15
+flags TJ_HC
+text
+Гучність музики: клацніть на смузі або потягніть її, крайнє ліве положення вимикає музику. 100 % - гучність, як в оригіналі. Коліщатко миші та стрілки змінюють її кроками, Alt+M вмикає та вимикає музику.
+endtext
+pos 5 50
+button
+title OK
+msg 0
+
+help oa_sound
+text
+Звукові ефекти
+endtext
+pos 0 15
+flags TJ_HC
+text
+Гучність звукових ефектів: клацніть на смузі або потягніть її, крайнє ліве положення вимикає звуки. 100 % - гучність, як в оригіналі, голосніше за музику. Коліщатко миші та стрілки змінюють її кроками, Alt+N вмикає та вимикає звуки.
+endtext
+pos 5 50
+button
+title OK
+msg 0
+
+help oa_ok
+text
+OK
+endtext
+pos 0 15
+flags TJ_HC
+text
+Зберігає ці налаштування і повертає до головного меню. Новий варіант гри почне діяти з наступної нової гри. Те саме роблять Enter та Esc.
+endtext
+pos 5 50
+button
+title OK
+msg 0
+
+help oa_cancel
+text
+Скасувати
+endtext
+pos 0 15
+flags TJ_HC
+text
+Повертає налаштування, які були під час відкриття цього екрана, і переходить до головного меню.
+endtext
+pos 5 50
+button
+title OK
+msg 0
+
+help oa_deselect
+text
+Зняти вибір
+endtext
+pos 0 15
+flags TJ_HC
+text
+Ця кнопка знімає вибір з об'єкта і скасовує його рух або ціль.
+endtext
+pos 5 50
+button
+title OK
+msg 0
+
+help end

@@ -1,0 +1,4 @@
+const fs=require('fs');const m=require('./inv.js');const {writePng}=require('C:/code/game/tools/png.js');const O=process.argv[2];
+const want=/^data\\(1starmap\.tmp|1starmap\.shp|3cfgnew\.tmp|3cfgnew\.shp|0opening\.shp|smraces\.shp|racering\.shp|raceflag\.shp|mouse\.shp|cos_star\.shp|14intel\.shp|smhome\.shp|listbox\.shp)$/;
+let n=0,p=0;const set=new Set();for(const x of m.inv){if(x.dead||!want.test(x.file))continue;set.add(x.file);const k=x.file.replace(/^data\\/,'').replace('.','_')+'__'+x.i;const b=Buffer.alloc(x.W*x.H*4);x.px.forEach((v,j)=>{if(v>=0){for(let c=0;c<3;c++)b[j*4+c]=m.pal[v*3+c]*255/63;b[j*4+3]=255;}});writePng(`${O}/hd/lo/${k}.png`,x.W,x.H,b);n++;p+=x.W*x.H;}
+console.log([...set].join(' '),n,(p/1e6).toFixed(2)+'Mpx');console.log([...new Set(m.inv.map(x=>x.file))].filter(f=>/flag|star|ring/.test(f)).join(' '));

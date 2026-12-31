@@ -1,0 +1,647 @@
+"""Makes the HD art pack from the player's own copy of the game.
+
+    python make_pack.py extract            hd/work/lo, the inputs of the networks and the plan (plan.json)
+    python make_pack.py upscale [group..]  runs Real-ESRGAN on what is not done yet
+    python make_pack.py pack [file..]      writes hd/pack (frames, fonts, manifest.json)
+    python make_pack.py check              every frame of the game has its picture, in place and in colour
+
+The pictures are derived from the original game: the pack stays on this
+computer, it is never distributed.
+"""
+import io
+import json
+import os
+import struct
+import subprocess
+import sys
+import time
+import zlib
+from concurrent.futures import ProcessPoolExecutor
+
+import numpy as np
+from PIL import Image
+
+HD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(HD, 'tools'))
+import gamefiles as gf  # noqa: E402
+
+GAME = os.path.join(os.path.dirname(HD), 'Ascendancy', 'GAME')
+WORK = os.path.join(HD, 'work')
+PACK = os.path.join(HD, 'pack')
+ESRGAN = os.path.join(HD, 'toolchain', 'esrgan')
+K = 4
+PAD = 8
+
+PHOTO = 'realesrgan-x4plus'  # pictures
+CLEAN = 'realesr-animevideov3'  # outlines, masks, flat signs
+# Not named by the game's code nor its texts.
+UNUSED = {'2savegam_shp', '4loadgam_shp'}
+
+
+def group_of(key, w, h, race_share):
+    if key in UNUSED:
+        return 'unused'
+    if key in ('cos_star_shp',):
+        return 'star'
+    if key in ('cos_ship_shp', 'shipicon_shp'):
+        return 'icon'
+    if race_share > 0.4:
+        return 'race'
+    if key.startswith('planal'):
+        return 'surface'
+    if key == 'planets_shp':
+        return 'planet'
+    return 'picture'
+
+
+def grow(rgb, known, passes=PAD + 4):
+    """Spreads the known colours over the unknown pixels around them."""
+    rgb = rgb.astype(float)
+    known = known.copy()
+    for _ in range(passes):
+        if known.all():
+            break
+        p = np.pad(rgb * known[..., None], ((1, 1), (1, 1), (0, 0)))
+        q = np.pad(known.astype(float), 1)
+        s, n = 0, 0
+        for dy in (0, 1, 2):
+            for dx in (0, 1, 2):
+                s = s + p[dy:p.shape[0] - 2 + dy, dx:p.shape[1] - 2 + dx]
+                n = n + q[dy:q.shape[0] - 2 + dy, dx:q.shape[1] - 2 + dx]
+        new = ~known & (n > 0)
+        rgb[new] = (s / np.maximum(n, 1)[..., None])[new]
+        known |= new
+    if not known.all() and known.any():
+        rgb[~known] = rgb[known].mean(0)
+    return rgb
+
+
+def padded(rgb):
+    return np.pad(rgb, ((PAD, PAD), (PAD, PAD), (0, 0)), mode='edge').clip(0, 255).astype(np.uint8)
+
+
+def load_game():
+    files = gf.read_cobs(GAME)
+    pal = gf.palette(files['data\\game.pal'])
+    logo_pal = gf.palette(files['data\\logo.pal'])
+    frames = {}
+    for name, data in files.items():
+        key = gf.key_of(name)
+        if name.endswith(('.shp', '.tmp')):
+            frames[key] = gf.shapes(data)
+        elif name.endswith('.gif'):
+            frames[key] = [gf.gif(data)[0]]
+    return files, pal, logo_pal, frames
+
+
+def extract():
+    _, pal, logo_pal, frames = load_game()
+    plan = []
+    for d in ('lo', f'in/{PHOTO}', f'in/{CLEAN}'):
+        os.makedirs(os.path.join(WORK, d), exist_ok=True)
+
+    def save(model, name, rgb):
+        Image.fromarray(padded(rgb)).save(os.path.join(WORK, 'in', model, name + '.png'), compress_level=1)
+
+    for key, table in sorted(frames.items()):
+        colors = logo_pal if key == 'logo_gif' else pal
+        for i, f in enumerate(table):
+            if f is None:
+                plan.append({'file': key, 'frame': i, 'group': 'empty'})
+                continue
+            x0, y0, px = f
+            h, w = px.shape
+            on = px >= 0
+            rgb = colors[px.clip(0)]
+            race = on & (px >= 16) & (px <= 19)
+            group = group_of(key, w, h, race.sum() / on.sum())
+            name = f'{key}__{i}'
+            plan.append({'file': key, 'frame': i, 'group': group, 'w': w, 'h': h, 'x0': x0, 'y0': y0,
+                         'alpha': bool(not on.all()), 'race': round(float(race.sum() / on.sum()), 3)})
+            Image.fromarray(np.dstack([rgb, on * 255]).astype(np.uint8)).save(
+                os.path.join(WORK, 'lo', name + '.png'), compress_level=1)
+            if group in ('unused', 'star', 'icon', 'planet'):
+                continue
+            if not on.all():
+                m = np.pad((on * 255)[..., None].repeat(3, 2), ((PAD, PAD), (PAD, PAD), (0, 0)))
+                Image.fromarray(m.astype(np.uint8)).save(
+                    os.path.join(WORK, 'in', CLEAN, name + '.a.png'), compress_level=1)
+            if group == 'race':
+                rest = on & ~race
+                save(CLEAN, name + '.b', grow(rgb, rest, 40) if rest.any() else rgb * 0)
+                m = np.pad((race * 255)[..., None].repeat(3, 2), ((PAD, PAD), (PAD, PAD), (0, 0)))
+                Image.fromarray(m.astype(np.uint8)).save(
+                    os.path.join(WORK, 'in', CLEAN, name + '.m.png'), compress_level=1)
+                shade = ((px.clip(16, 19) - 16) * 85)[..., None].repeat(3, 2)
+                save(CLEAN, name + '.s', grow(shade, race, 40))
+            elif group == 'surface':
+                # The network draws the dots of the dithering as relief: they go first, and the edges are made firm.
+                clean = undithered(grow(rgb, on))
+                save(PHOTO, name + '.u', clean + .8 * (clean - blur(clean, 1)))
+            else:
+                save(PHOTO, name, grow(rgb, on))
+    with open(os.path.join(WORK, 'plan.json'), 'w') as f:
+        json.dump(plan, f)
+    n = [p for p in plan if p['group'] != 'empty']
+    print(len(plan), 'frames,', len(n), 'to draw,', round(sum(p['w'] * p['h'] for p in n) / 1e6, 1), 'Mpx')
+    count = {}
+    for p in plan:
+        count[p['group']] = count.get(p['group'], 0) + 1
+    print(count)
+
+
+def bad_picture(job):
+    """Whether an enlarged picture is not that of its source: a reset of the graphics driver leaves rubbish."""
+    src, dst = job
+    try:
+        a = np.array(Image.open(src).convert('RGB')).astype(float)
+        b = np.array(Image.open(dst).convert('RGB')).astype(float)
+    except OSError:
+        return True
+    if b.shape[0] != a.shape[0] * K or b.shape[1] != a.shape[1] * K:
+        return True
+    b = b.reshape(a.shape[0], K, a.shape[1], K, 3).mean((1, 3))
+    off = np.abs(blur(b, 2) - blur(a, 2)).max(2)
+    if blur(np.abs(blur(b, 1) - blur(a, 1)), 1).mean() <= 9 and blur(off, 3).max() <= 48:
+        return False
+    # Far in colour: the same picture, only with more contrast, or another one.
+    x, y = blur(a, 2).ravel(), blur(b, 2).ravel()
+    return not (x.std() > 1 and y.std() > 1 and np.corrcoef(x, y)[0, 1] > .9)
+
+
+def run_network(model, src, dst, names, scale=4, size=60, label='', tile=128):
+    """Real-ESRGAN over pictures of the folder `src`, in batches, each result checked; bad ones are made again."""
+    os.makedirs(dst, exist_ok=True)
+    batch = os.path.join(WORK, 'batch-' + label if label else 'batch')
+    os.makedirs(batch, exist_ok=True)
+    done = 0
+    queue = list(names)
+    tries = {}
+    failures = []
+    while queue:
+        part, queue = queue[:size], queue[size:]
+        for n in os.listdir(batch):
+            os.remove(os.path.join(batch, n))
+        for n in part:
+            os.link(os.path.join(src, n), os.path.join(batch, n))
+        t = time.time()
+        r = subprocess.run([os.path.join(ESRGAN, 'realesrgan-ncnn-vulkan.exe'), '-i', batch, '-o', dst, '-n', model,
+                            '-s', str(scale), '-t', str(tile), '-j', '1:1:2', '-m', os.path.join(ESRGAN, 'models')],
+                           capture_output=True, text=True, errors='replace')
+        with ProcessPoolExecutor(3) as ex:
+            bad = [n for n, b in zip(part, ex.map(bad_picture, [(os.path.join(src, n), os.path.join(dst, n))
+                                                                for n in part])) if b]
+        for n in bad:
+            if os.path.exists(os.path.join(dst, n)):
+                os.remove(os.path.join(dst, n))
+            tries[n] = tries.get(n, 0) + 1
+        given_up = [n for n in bad if tries[n] > 2]
+        failures += given_up
+        queue += [n for n in bad if tries[n] <= 2]
+        if bad:
+            tile = max(64, tile - 32)
+        done += len(part) - len(bad)
+        failed = [x for x in r.stderr.splitlines() if 'fail' in x.lower()][:1]
+        print(model, done, '/', len(names), round(time.time() - t, 1), 's', f'bad {len(bad)} {failed}' if bad else '',
+              flush=True)
+    if failures:
+        print(model, 'cannot draw', *failures)
+    return failures
+
+
+def upscale(models=(CLEAN, PHOTO), prefixes=()):
+    for model in models:
+        src = os.path.join(WORK, 'in', model)
+        dst = os.path.join(WORK, 'up', model)
+        os.makedirs(dst, exist_ok=True)
+        names = [n for n in sorted(os.listdir(src)) if not prefixes or n.startswith(tuple(prefixes))]
+        there = [n for n in names if os.path.exists(os.path.join(dst, n))]
+        with ProcessPoolExecutor(5) as ex:
+            bad = [n for n, b in zip(there, ex.map(bad_picture, [(os.path.join(src, n), os.path.join(dst, n))
+                                                                 for n in there], chunksize=8)) if b]
+        for n in bad:
+            os.remove(os.path.join(dst, n))
+        good = set(there) - set(bad)
+        print(model, 'there', len(good), 'bad', len(bad), flush=True)
+        run_network(model, src, dst, [n for n in names if n not in good])
+
+
+def up(model, name):
+    a = np.array(Image.open(os.path.join(WORK, 'up', model, name + '.png')).convert('RGB'))
+    p = PAD * K
+    return a[p:-p, p:-p]
+
+
+def smooth_up(a, method=Image.BICUBIC):
+    """Enlarges a uint8 or float plane or picture with a plain filter."""
+    if a.ndim == 3:
+        return np.dstack([smooth_up(a[..., k], method) for k in range(a.shape[2])])
+    im = Image.fromarray(a.astype(np.float32), 'F')
+    return np.array(im.resize((a.shape[1] * K, a.shape[0] * K), method))
+
+
+def blur(a, r):
+    """A box-like blur of radius r over a float picture."""
+    if r <= 0:
+        return a
+    n = 2 * r + 1
+    p = np.pad(a, ((r + 1, r), (r + 1, r)) + ((0, 0),) * (a.ndim - 2), mode='edge')
+    c = p.cumsum(0).cumsum(1)
+    return (c[n:, n:] - c[:-n, n:] - c[n:, :-n] + c[:-n, :-n]) / (n * n)
+
+
+def draw_star(px, colors):
+    """A star or a planet of the map: a round glow with the original's light."""
+    h, w = px.shape
+    on = px >= 0
+    rgb = colors[px.clip(0)].astype(float) * on[..., None]
+    lum = rgb.max(2)
+    if lum.max() < 1:
+        return None
+    s = K * 4
+    ys, xs = np.mgrid[0:h * s, 0:w * s]
+    light = lum / lum.sum()
+    cy = ((np.arange(h) + .5) * light.sum(1)).sum() * s
+    cx = ((np.arange(w) + .5) * light.sum(0)).sum() * s
+    r = np.hypot(xs + .5 - cx, ys + .5 - cy) / s
+    yy, xx = np.mgrid[0:h, 0:w]
+    rr = np.hypot(xx + .5 - cx / s, yy + .5 - cy / s)
+    size = np.sqrt(on.sum() / np.pi)
+    # The original's colour by distance from the middle.
+    edges = np.arange(0, size + 1.5, .5)
+    prof = []
+    for e in edges:
+        k = np.exp(-((rr - e) / .45) ** 2)
+        prof.append((rgb * k[..., None]).sum((0, 1)) / max(k.sum(), 1e-6))
+    prof = np.array(prof)
+    prof[0] = rgb.reshape(-1, 3)[lum.argmax()]
+    out = np.dstack([np.interp(r, edges, prof[:, c]) for c in range(3)])
+    value = out.max(2)
+    alpha = np.clip((size + .35 - r) / .9, 0, 1) ** .8
+    peak = np.maximum(value, 1)
+    alpha = np.minimum(alpha, 1)
+    out = out * (np.maximum(value, 24) / peak)[..., None]
+    small = lambda a: a.reshape(h * K, s // K, w * K, s // K, -1).mean((1, 3))
+    a4 = small(alpha[..., None])[..., 0]
+    c4 = small(out * alpha[..., None]) / np.maximum(a4, 1e-3)[..., None]
+    return c4.clip(0, 255), a4.clip(0, 1) * 255
+
+
+def draw_icon(px):
+    """A sign of a few pixels: its outline smoothed (shade 0..3 kept)."""
+    on = px >= 0
+    big = smooth_up(np.pad(on, 2).astype(float), Image.BICUBIC)[2 * K:-2 * K, 2 * K:-2 * K]
+    return np.clip((big - .5) * 2.2 + .5, 0, 1) * 255
+
+
+def undithered(a):
+    """Without the checkered dots that mixed the 256 colours: a small binomial filter."""
+    p = np.pad(a, ((1, 1), (1, 1), (0, 0)), mode='edge')
+    v = (p[:-2] + 2 * p[1:-1] + p[2:]) / 4
+    return (v[:, :-2] + 2 * v[:, 1:-1] + v[:, 2:]) / 4
+
+
+def surface(name, lo):
+    """A planet's ground: the network's drawing of the original without its dithering, and fine grain that the
+    original's resolution could not show."""
+    b = up(PHOTO, name + '.u').astype(float)
+    broad = blur(b, 14)
+    relief = b - broad
+    rng = np.random.default_rng(zlib.crc32(name.encode()))
+    shape = b.shape[:2]
+    grain = np.zeros(shape)
+    for r, k in ((0, .5), (1, 1.), (2, 1.), (4, .9), (7, .7)):
+        n = blur(blur(rng.normal(0, 1, shape), r), r)
+        grain += n / n.std() * k
+    grain /= grain.std()
+    # As strong as the ground's own relief around, in the ground's colour.
+    strength = np.sqrt(np.maximum(blur((relief ** 2).mean(2), 16), 0))
+    light = np.maximum(broad.mean(2), 1)
+    out = broad + relief * 1.35 + (grain * np.clip(strength * .5, 0, 9))[..., None] * (broad / light[..., None])
+    return out
+
+
+def planet(p):
+    """A planet of the System Display: the game has the same picture four times larger for the planet's screen."""
+    kind, size = divmod(p['frame'], 5)
+    big = np.array(Image.open(os.path.join(WORK, 'lo', f'planal{kind:02}_shp__{size}.png')).convert('RGBA'))
+    on = big[..., 3] > 0
+    clean = undithered(grow(big[..., :3], on))
+    rgb = clean + .5 * (clean - blur(clean, 1))
+    alpha = undithered((on * 255.)[..., None])[..., 0]
+    size = (p['w'] * K, p['h'] * K)
+    fit = lambda a: np.array(Image.fromarray(a.astype(np.float32)).resize(size, Image.BICUBIC))
+    return np.dstack([fit(rgb[..., k]) for k in range(3)]), fit(alpha).clip(0, 255)
+
+
+def middle(a):
+    y, x = np.mgrid[0:a.shape[0], 0:a.shape[1]]
+    return np.array([(a * y).sum(), (a * x).sum()]) / a.sum()
+
+
+def settle(rgb, alpha, on):
+    """Moves a picture to where the original has it, by whole pixels of the twin."""
+    dy, dx = np.rint((middle(on.astype(float)) + .5) * K - middle(alpha) - .5).astype(int)
+    out = []
+    for a in (rgb, alpha):
+        a = np.roll(a, (dy, dx), (0, 1))
+        if a.ndim == 2:  # nothing comes back in on the other side
+            a[:max(0, dy)] = 0
+            a[a.shape[0] + min(0, dy):] = 0
+            a[:, :max(0, dx)] = 0
+            a[:, a.shape[1] + min(0, dx):] = 0
+        out.append(a)
+    return out
+
+
+def keep_sparks(alpha, on):
+    """Lone pixels that the smoothing of the outline wiped (sparks, debris): small round dots."""
+    h, w = on.shape
+    lost = on & (alpha.reshape(h, K, w, K).mean((1, 3)) < 90)
+    if not lost.any():
+        return alpha
+    t = np.arange(3 * K) - (3 * K - 1) / 2
+    dot = np.clip(2.7 - np.hypot(t[:, None], t[None]), 0, 1) * 255
+    pic = np.pad(alpha, K)
+    for y, x in zip(*np.nonzero(lost)):
+        part = pic[y * K:(y + 3) * K, x * K:(x + 3) * K]
+        np.maximum(part, dot, out=part)
+    return pic[K:-K, K:-K]
+
+
+def specks(rgb, lo, on):
+    """Stars of a single pixel, which the network takes for noise and wipes, are drawn again as small dots of light."""
+    h, w = lo.shape[:2]
+    rgb = np.asarray(rgb).astype(float)
+    p = np.pad(lo, ((1, 1), (1, 1), (0, 0)), mode='edge')
+    around = np.stack([p[1 + dy:h + 1 + dy, 1 + dx:w + 1 + dx] for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dy or dx])
+    light = around.max(3)
+    base = np.median(around, 0)
+    alone = on & (lo.max(2) - np.sort(light, 0)[-2] > 18) & (np.sort(light, 0)[-2] < 48)
+    lost = np.maximum(lo - rgb.reshape(h, K, w, K, 3).mean((1, 3)), 0)
+    alone &= lost.max(2) > .3 * (lo - base).max(2)
+    if not alone.any():
+        return rgb
+    t = np.arange(3 * K) - (3 * K - 1) / 2
+    g = np.exp(-(t ** 2) / (2 * 1.15 ** 2))
+    g = np.outer(g, g)
+    g *= K * K / g.sum()
+    pic = np.pad(rgb, ((K, K), (K, K), (0, 0)))
+    for y, x in zip(*np.nonzero(alone)):
+        pic[y * K:(y + 3) * K, x * K:(x + 3) * K] += g[..., None] * lost[y, x]
+    return pic[K:-K, K:-K]
+
+
+def picture(p, lo_dir=os.path.join(WORK, 'lo')):
+    """(rgb, alpha or None, matte or None, shade or None) of a planned frame, uint8 planes."""
+    name = f"{p['file']}__{p['frame']}"
+    lo = np.array(Image.open(os.path.join(lo_dir, name + '.png')).convert('RGBA'))
+    on = lo[..., 3] > 0
+    alpha = matte = shade = None
+    g = p['group']
+    if g in ('star', 'icon'):
+        return None
+    if g == 'planet':
+        rgb, alpha = planet(p)
+        rgb, alpha = settle(rgb, alpha, on)
+        return true_colours(rgb, grow(lo[..., :3], on)), alpha, None, None
+    if p['alpha']:
+        a = up(CLEAN, name + '.a')[..., 1].astype(float)
+        alpha = ((a - 128) * 1.25 + 128).clip(0, 255)
+        alpha[alpha < 6] = 0
+        alpha[alpha > 249] = 255
+        alpha = keep_sparks(alpha, on)
+    if g == 'race':
+        rgb = up(CLEAN, name + '.b')
+        m = up(CLEAN, name + '.m')[..., 1].astype(float)
+        matte = ((m - 128) * 1.25 + 128).clip(0, 255)
+        shade = up(CLEAN, name + '.s')[..., 1]
+        race = np.array(on)
+        if p['race'] == 1.0:
+            matte[:] = 255
+        del race
+    elif g == 'surface':
+        rgb = surface(name, grow(lo[..., :3], on))
+    else:
+        rgb = specks(up(PHOTO, name), lo[..., :3].astype(float), on)
+    if g != 'race':
+        rgb = true_colours(rgb, grow(lo[..., :3], on))
+    return rgb, alpha, matte, shade
+
+
+def true_colours(rgb, lo):
+    """The network shifts colours a little: the broad ones are put back to the original's."""
+    rgb = np.asarray(rgb).astype(float)
+    h, w = lo.shape[:2]
+    off = blur(blur(lo - rgb.reshape(h, K, w, K, 3).mean((1, 3)), 2), 2)
+    return rgb + smooth_up(off, Image.BILINEAR)
+
+
+def u8(a):
+    a = np.asarray(a)
+    if not np.isfinite(a).all():
+        raise ValueError('not a number in a picture')
+    return a.clip(0, 255).astype(np.uint8)
+
+
+def encode_frame(rgb, alpha, matte, shade):
+    h, w = rgb.shape[:2]
+    rgb = u8(rgb)
+    strips = 4 if w * h > 1_000_000 else 1
+    rows = (h + strips - 1) // strips
+    out = [struct.pack('<4I', w, h, (1 if alpha is not None else 0) | (2 if matte is not None else 0), strips)]
+    for s in range(strips):
+        b = io.BytesIO()
+        im = Image.fromarray(rgb[s * rows:(s + 1) * rows])
+        if w * h <= 40_000 or matte is not None:
+            im.save(b, 'PNG', compress_level=6)
+        else:
+            im.save(b, 'JPEG', quality=95, subsampling=0)
+        out += [struct.pack('<I', b.tell()), b.getvalue()]
+    for plane in (alpha, matte, shade):
+        if plane is not None:
+            z = zlib.compress(u8(plane).tobytes(), 6)
+            out += [struct.pack('<I', len(z)), z]
+    return b''.join(out)
+
+
+def pack_file(job):
+    key, plan, pal, drawn = job
+    blobs = []
+    for p in plan:
+        if p['group'] in ('empty', 'unused'):
+            blobs.append(b'')
+            continue
+        if p['group'] == 'star':
+            d = draw_star(drawn[p['frame']], pal)
+            blobs.append(b'' if d is None else encode_frame(d[0], d[1], None, None))
+            continue
+        if p['group'] == 'icon':
+            px = drawn[p['frame']]
+            a = draw_icon(px)
+            race = (px >= 16) & (px <= 19)
+            rgb = smooth_up(grow(pal[px.clip(0)], px >= 0), Image.BICUBIC)
+            if race.any():
+                s = smooth_up(grow(((px.clip(16, 19) - 16) * 85)[..., None].repeat(3, 2), race, 20)[..., 0])
+                m = np.full(a.shape, 255.) if race.sum() == (px >= 0).sum() else \
+                    np.clip((smooth_up(race.astype(float)) - .5) * 2.2 + .5, 0, 1) * 255
+                blobs.append(encode_frame(rgb, a, m, s))
+            else:
+                blobs.append(encode_frame(rgb, a, None, None))
+            continue
+        try:
+            blobs.append(encode_frame(*picture(p)))
+        except (ValueError, OSError) as e:
+            raise RuntimeError(f"{key} {p['frame']}: {e}") from e
+    os.makedirs(os.path.join(PACK, 'frames'), exist_ok=True)
+    table, pos = [], 12 + 12 * len(blobs)
+    for b in blobs:
+        table.append(struct.pack('<QI', pos if b else 0, len(b)))
+        pos += len(b)
+    path = os.path.join(PACK, 'frames', key + '.hdp')
+    with open(path + '.new', 'wb') as f:
+        f.write(b'OAHD' + struct.pack('<2I', 1, len(blobs)) + b''.join(table) + b''.join(blobs))
+    os.replace(path + '.new', path)
+    return key, pos
+
+
+METHOD = {'picture': PHOTO, 'surface': PHOTO + ' without the dithering, + grain', 'race': CLEAN + ', race matte',
+          'planet': "the game's own picture of the planet's screen, four times larger",
+          'star': 'drawn (glow)', 'icon': 'drawn (smoothed outline)', 'unused': 'left out: never shown',
+          'empty': 'no pixels in the original'}
+
+
+def read_plan():
+    with open(os.path.join(WORK, 'plan.json')) as f:
+        plan = json.load(f)
+    files = {}
+    for p in plan:
+        files.setdefault(p['file'], []).append(p)
+    return files
+
+
+def pack(only=()):
+    files = read_plan()
+    _, pal, _, frames = load_game()
+    jobs = []
+    for key, plan in files.items():
+        if only and not key.startswith(tuple(only)):
+            continue
+        need = any(p['group'] in ('star', 'icon') for p in plan)
+        jobs.append((key, plan, pal, [None if f is None else f[2] for f in frames[key]] if need else None))
+    total = 0
+    with ProcessPoolExecutor(6) as ex:
+        for _, n in ex.map(pack_file, jobs):
+            total += n
+    print(len(jobs), 'files', round(total / 1e6, 1), 'MB')
+    manifest = {'scale': K, 'source': "the player's own copy of Ascendancy (1995): derived pictures, not for distribution",
+                'files': {k: [{**{a: b for a, b in p.items() if a != 'file'}, 'method': METHOD[p['group']],
+                               'filter': 'linear'} for p in v] for k, v in files.items()}}
+    with open(os.path.join(PACK, 'manifest.json'), 'w') as f:
+        json.dump(manifest, f, indent=0)
+
+
+def read_frame(data, i):
+    """The picture of frame i of a .hdp file: rgb, alpha, matte, shade (None: absent)."""
+    o, n = struct.unpack_from('<QI', data, 12 + 12 * i)
+    if o == 0:
+        return None
+    w, h, flags, strips = struct.unpack_from('<4I', data, o)
+    p = o + 16
+    parts, planes = [], []
+    for _ in range(strips):
+        n = struct.unpack_from('<I', data, p)[0]
+        parts.append(np.array(Image.open(io.BytesIO(data[p + 4:p + 4 + n])).convert('RGB')))
+        p += 4 + n
+    for _ in range((1 if flags & 1 else 0) + (2 if flags & 2 else 0)):
+        n = struct.unpack_from('<I', data, p)[0]
+        planes.append(np.frombuffer(zlib.decompress(data[p + 4:p + 4 + n]), np.uint8).reshape(h, w))
+        p += 4 + n
+    alpha = planes.pop(0) if flags & 1 else None
+    matte, shade = planes if flags & 2 else (None, None)
+    return np.vstack(parts), alpha, matte, shade
+
+
+def check_file(job):
+    key, plan, pal, table = job
+    bad = []
+    path = os.path.join(PACK, 'frames', key + '.hdp')
+    if not os.path.exists(path):
+        return [f'{key}: no file'] if any(p['group'] not in ('empty', 'unused') for p in plan) else []
+    with open(path, 'rb') as f:
+        data = f.read()
+    if struct.unpack_from('<I', data, 8)[0] != len(plan):
+        return [f'{key}: {struct.unpack_from("<I", data, 8)[0]} frames for {len(plan)}']
+    for p, lo in zip(plan, table):
+        if p['group'] in ('empty', 'unused'):
+            continue
+        what = f"{key} {p['frame']}"
+        got = read_frame(data, p['frame'])
+        if got is None:
+            if p['group'] != 'star' or pal[lo[lo >= 0]].max() > 0:
+                bad.append(f'{what}: missing')
+            continue
+        rgb, alpha, matte, shade = got
+        if rgb.shape[:2] != (p['h'] * K, p['w'] * K):
+            bad.append(f'{what}: {rgb.shape[1]}x{rgb.shape[0]} for {p["w"]}x{p["h"]}')
+            continue
+        on = lo >= 0
+        a = np.full(rgb.shape[:2], 255.) if alpha is None else alpha.astype(float)
+        if matte is not None:
+            s = shade / 85.
+            k = np.minimum(s.astype(int), 2)
+            ramp = pal[16 + k] + (pal[17 + k] - pal[16 + k]) * (s - k)[..., None]
+            rgb = rgb + (ramp - rgb) * (matte / 255.)[..., None]
+        box = lambda x: x.reshape(p['h'], K, p['w'], K, -1).mean((1, 3))
+        a1 = box(a)[..., 0] / 255
+        c1 = box(rgb * (a / 255)[..., None]) / np.maximum(a1, 1e-3)[..., None]
+        want = pal[lo.clip(0)].astype(float)
+        # Shape: the covered area, and its middle, as the original's.
+        area = a1.sum() / on.sum()
+        yy, xx = np.mgrid[0:p['h'], 0:p['w']]
+        shift = np.hypot((a1 * xx).sum() / a1.sum() - xx[on].mean(), (a1 * yy).sum() / a1.sum() - yy[on].mean()) \
+            if a1.sum() else 99
+        tiny = p['group'] in ('star', 'icon') or on.sum() < 60 or on.mean() < .03
+        if not (.4 if tiny else .85) < area < (2.2 if tiny else 1.15) or shift > (1.5 if tiny else .6):
+            bad.append(f'{what} ({p["group"]}): area {area:.2f}, shift {shift:.2f}')
+        # Colour: the mean of the picture, and of its blocks.
+        both = on & (a1 > .5)
+        if both.any() and p['group'] != 'star':
+            mean = np.abs(c1[both].mean(0) - want[both].mean(0)).max()
+            local = np.abs(blur(np.where(both[..., None], c1 - want, 0), 2)).mean()
+            if mean > 14 or local > 14:
+                bad.append(f'{what} ({p["group"]}): colour off by {mean:.0f}, locally {local:.0f}')
+    return bad
+
+
+def check():
+    files = read_plan()
+    _, pal, logo_pal, frames = load_game()
+    missing = [k for k in frames if k not in files or len(files[k]) != len(frames[k])]
+    jobs = [(k, v, logo_pal if k == 'logo_gif' else pal, [None if f is None else f[2] for f in frames[k]])
+            for k, v in files.items()]
+    bad = [f'{k}: not in the plan' for k in missing]
+    with ProcessPoolExecutor(6) as ex:
+        for b in ex.map(check_file, jobs):
+            bad += b
+    count = {}
+    for v in files.values():
+        for p in v:
+            count[p['group']] = count.get(p['group'], 0) + 1
+    print('frames', sum(count.values()), count)
+    print('problems', len(bad))
+    for b in bad[:60]:
+        print(' ', b)
+    return 1 if bad else 0
+
+
+if __name__ == '__main__':
+    what, rest = sys.argv[1], sys.argv[2:]
+    if what == 'extract':
+        extract()
+    elif what == 'upscale':
+        upscale((CLEAN,) if rest[:1] == ['clean'] else (CLEAN, PHOTO), [r for r in rest if r != 'clean'])
+    elif what == 'pack':
+        pack(rest)
+    elif what == 'check':
+        sys.exit(check())

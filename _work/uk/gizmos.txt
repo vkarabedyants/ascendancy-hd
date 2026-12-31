@@ -1,0 +1,315 @@
+The gizmos are listed in order (as seen in gizmos.flc), with the
+following format:
+
+Name
+
+Cat Power Range Level NumUses Industry Special1 Special2 ResReq {flag_list}
+
+Cat can be the following values:
+Weapon          0
+Shield          1
+Drive           2
+Scanner         3
+Generator       4
+Special         5
+
+
+The other numbers are interpreted according to the context of the
+category (specials will have various uses for these parameters, and
+it is up to the special case code that drives that gizmo to use the
+parameters as needed):
+
+Power
+-----
+For weapons, shields, drives, scanners, and most specials, power is
+the cost of operating the device.  For generators power is the power
+supplied by the generator.
+
+Range
+-----
+For weapons and scanners, the maximum range.
+
+Level
+-----
+For weapons, damage.  For shields, strength.  For scanners, range per
+turn.  For drives, the maximum distance that can be travelled, in
+sugar cube units.
+
+NumUses
+-------
+This number is the number of uses per turn. If there is no limit,
+this number should be 0.
+
+Industry
+--------
+The cost in industry points added to the cost of building a ship.
+JJTTODO: check the code when correcting these values, since there is
+now a hack in Ship::init_global_gizmos() that alters their cost as
+read in.
+
+Special1
+--------
+For future use.  Entirely context dependent.
+
+Special2
+--------
+For future use.  Entirely context dependent.
+
+More specials could be added without extreme difficulty, but
+hopefully the two allowed will be enough for all purposes.
+
+ResReq
+------
+The research node which allows this item, or 255 if no research required.
+
+** flag_list : is a list of numbers indicating bit positions of 
+               flags to set for this gizmo.  It is ended with 255.
+
+   Currently Defined Flags for Gizmos:
+
+      Name            bitpos      #define value
+      GZ_TARGETSHIP     0           1
+      GZ_TARGETLANE     1           2
+      GZ_TARGETORBIT    2           4
+      GZ_TARGETSURFACE  3           8
+      GZ_TARGETOWNSHIPS 4           16
+      GZ_TOGGLEABLE     5           32
+      GZ_NOTARGET       6           64
+      GZ_PASSIVE        7           128
+
+                  
+
+
+Note: everything above the following # sign is a comment.
+
+General Stuff      ResReq      Flags
+
+#     
+Гармата^масового^шквалу
+0 1 25 1 1 15 0 0      4        0 1 2 255
+
+Ракети^Фур'є
+0 1 40 2 1 25 0 0      7        0 1 2 255
+
+Квантовий^сингулярномет
+0 2 25 4 1 40 0 0      12       0 1 2 255
+
+Молекулярний^дисоціатор
+0 2 50 4 1 50 0 0      17       0 1 2 255
+
+Електромагнітний^пульсатор
+0 1 50 1 5 60 0 0      24       0 1 2 255
+
+Плазматрон
+0 2 100 4 1 70 0 0     29       0 1 2 3 255
+
+Юберлазер
+0 3 50 6 2 70 0 0      35       0 1 2 3 255
+
+Лінза^Ферґнаца
+0 0 35 4 2 70 0 0      44       0 1 2 3 255
+
+Генератор^гіперсфер     
+0 6 75 10 2 100 0 0    48       0 1 2 3 255
+
+Наноманіпулятор
+0 6 50 13 3 100 0 0    56       0 1 2 3 255
+
+Іонна^обгортка
+1 1 0 1 0 10 0 0       5        5       255
+
+Протиударний^щит
+1 2 0 2 0 30 0 0       11       5       255
+
+Розсіювач^хвиль
+1 0 0 1 0 50 0 0       18       5       255
+
+Деактотрон
+1 2 0 3 0 60 0 0      30       5       255
+
+Гіперхвильовий^анулятор
+1 4 0 4 0 100 0 0     43       5       255
+
+Нанопанцир
+1 3 0 5 0 200 0 0     55       5       255
+
+Мотор^Тонкліна
+2 1 0 2 0 10 0 0       2        7       255
+
+Іонна^хлопавка
+2 1 0 4 0 30 0 0       10       7       255
+
+Гравітонний^проєктор
+2 3 0 6 0 40 0 0       23       7       255
+
+Гасник^інерції
+2 1 0 6 0 20 0 0       46       7       255
+
+Нанозгинач^простору
+2 5 0 10 0 80 0 0      54       7       255
+
+Частотомір^Тонкліна
+3 0 25 1 0 20 0 0      2        7       255
+
+Фазова^решітка^підпростору
+3 0 50 1 0 40 0 0      8        7       255
+
+Конструктор^звукової^хмари
+3 0 75 2 0 60 0 0      24       7       255
+
+Гіперхвильовий^тимпан
+3 0 100 3 0 80 0 0     28       7       255
+
+Всезнайко^Мурґатройда
+3 0 200 4 0 100 0 0    37       7       255
+
+Мережа^нанорозв'язки
+3 0 1000 5 0 200 0 0   47       7       255
+
+Протонна^бритва
+4 2 0 1 0 20 0 0       1        7       255
+
+Субатомний^черпак
+4 4 0 2 0 35 0 0       9        7       255
+
+Кварк^Експрес
+4 6 0 3 0 60 0 0       25       7       255
+
+Гіперзрощувач^ван^Кріґа
+4 8 0 4 0 80 0 0       28       7       255
+
+Нановертун
+4 10 0 5 0 100 0 0     47       7       255
+
+Блокатор^шляхів
+5 3 40 0 1 30 0 0      33       1       255
+
+Молекулярні^пута
+5 7 50 0 1 20 0 0      16       0       255
+
+Скремблер^інтелекту
+5 7 50 0 1 20 0 0      14       0       255
+
+Дисипатор^Брунсвіка
+5 15 50 0 1 100 0 0    34       0       255
+
+Відкликач
+5 7 0 0 0 40 0 0       30       6       255
+
+Роззброювач
+5 5 60 0 1 30 0 0      38       0       255
+
+Розумна^бомба
+5 7 0 7 0 30 15 0      40       6       255
+
+Спотворювач^гравітації
+5 4 0 0 1 20 65 0      27       6       255
+
+Розганяч^флоту
+5 5 120 0 1 30 45 0     42       0       255
+
+Рентгенівські^мегаокуляри
+5 3 120 0 0 30 0 0     14       7       255
+
+Маскувальник
+5 3 0 0 0 30 0 0       15       7       255
+
+Зоряний^привід
+5 0 0 1 0 25 0 0       3        7       255
+
+Зоряний^гіперпривід
+5 0 0 2 0 50 0 0       19       7       255
+
+Позитронний^вишибала
+5 2 60 0 1 10 100 0     22       0       255
+
+Гравіметрична^катапульта
+5 3 0 0 1 15 0 0       21       6       255
+
+Мірмідонський^карбонізатор
+5 4 40 20 1 70 20 0    39       0 1 2 3 255
+
+Пристрій^стримування
+5 5 50 0 1 50 0 0      40       0       255
+
+Бластер^щитів
+5 7 50 0 1 30 0 0      49       0       255
+
+Самостріл
+5 10 50 0 1 60 0 0     53       0       255
+
+Дестабілізатор^шляхів
+5 7 40 0 1 40 0 0      33       1       255
+
+Тяговий^промінь
+5 3 120 0 1 30 65 0    34       0       255
+
+Канібалізатор
+5 0 0 0 1 20 5 20      35       6       255
+
+Експлуататор^рухомих^частин
+5 10 50 0 1 60 0 0     64       0       255
+
+Гіперобмінник
+5 3 120 0 1 20 0 0     48       0       255
+
+Гравіметричний^конденсор
+5 5 0 0 1 30 65 10     63       6       255
+
+Акутрон
+5 7 0 0 1 60 0 0       39       6       255
+
+Віддалена^ремонтна^станція
+5 30 0 0 0 70 5 0      60       6       255
+
+Жертовна^сфера
+5 3 70 0 0 20 6 0      30       0       255
+
+Шляховий^магнетрон
+5 10 50 0 1 50 0 0     50       1       255
+
+Дезінтегратор
+5 25 25 0 1 150 0 0    57       0       255
+
+Шляховий^ендоскоп
+5 10 50 0 0 20 0 0     58       1       255
+
+Тороїдальний^бластер
+5 0 0 0 1 20 40 0      23       6       255
+
+Гізмогрифер
+5 4 60 0 1 30 0 0      44       0       255
+
+Поповнювач
+5 8 0 0 1 60 0 0       18       6       255
+
+Бластер^спецпристроїв
+5 5 60 0 1 30 0 0      49       0       255
+
+Гіро-індуктор
+5 0 0 0 1 20 10 0      37       7       255
+                        
+Плазмовий^з'єднувач
+5 4 70 0 1 20 0 0      29       0       255
+
+Невразливізатор
+5 20 0 0 1 60 0 0      65       6       255
+
+Фазова^бомба
+5 4 25 0 1 40 0 0      13       3       255
+
+Колонізатор
+5 5 0 0 0 35 0 0       5        7       255
+
+Саморуйнотрон
+5 0 40 20 0 50 20 0    57       6       255
+
+Модуль^вторгнення
+5 10 0 0 0 70 0 0      8        7       255
+
+Конденсор^маси
+5 8 120 0 1 50 50 5    13       0       255
+
+Гіперпаливо
+5 0 0 0 0 20 40 0      36       6       255
+

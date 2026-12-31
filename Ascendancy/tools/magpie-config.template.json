@@ -1,0 +1,58 @@
+{
+  "language": "",
+  "showNotifyIcon": true,
+  "autoCheckForUpdates": false,
+  "checkForPreviewUpdates": false,
+  "simulateExclusiveFullscreen": false,
+  "countdownSeconds": 3,
+  "scalingModes": [
+    {
+      "name": "Ascendancy: CuNNy-DN (чисто, рекомендовано)",
+      "effects": [
+        { "name": "CuNNy\\CuNNy-4x8C-NVL-DN", "scalingType": 0 },
+        { "name": "CuNNy\\CuNNy-4x8C-NVL-DN", "scalingType": 0 },
+        { "name": "Lanczos", "scalingType": 1, "scale": { "x": 1.0, "y": 1.0 } }
+      ]
+    },
+    {
+      "name": "Ascendancy: FSRCNNX (резче, видно дизеринг)",
+      "effects": [
+        { "name": "FSRCNNX\\FSRCNNX", "scalingType": 0 },
+        { "name": "FSRCNNX\\FSRCNNX", "scalingType": 0 },
+        { "name": "Lanczos", "scalingType": 1, "scale": { "x": 1.0, "y": 1.0 } }
+      ]
+    },
+    {
+      "name": "Ascendancy: Anime4K Denoise (мягче)",
+      "effects": [
+        { "name": "Anime4K\\Anime4K_Upscale_Denoise_L", "scalingType": 0 },
+        { "name": "Anime4K\\Anime4K_Upscale_Denoise_L", "scalingType": 0 },
+        { "name": "Lanczos", "scalingType": 1, "scale": { "x": 1.0, "y": 1.0 } }
+      ]
+    },
+    {
+      "name": "Ascendancy: FSR 1.0 (быстро, для слабой видеокарты)",
+      "effects": [
+        { "name": "FSR\\FSR_EASU", "scalingType": 1, "scale": { "x": 1.0, "y": 1.0 } },
+        { "name": "FSR\\FSR_RCAS", "scalingType": 0, "parameters": { "sharpness": 0.87 } }
+      ]
+    }
+  ],
+  "profiles": [
+    {
+      "scalingMode": 0
+    },
+    {
+      "name": "Ascendancy (DOSBox)",
+      "packaged": false,
+      "pathRule": "",
+      "classNameRule": "SDL_app",
+      "launcherPath": "",
+      "autoScale": 1,
+      "launchParameters": "",
+      "scalingMode": 0,
+      "3DGameMode": true,
+      "autoHideCursorEnabled": false
+    }
+  ]
+}

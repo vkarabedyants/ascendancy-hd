@@ -1,0 +1,40 @@
+# Only our own work is kept here. The game's data, everything made from it and
+# downloaded programs stay on this computer: The Logic Factory holds the rights
+# to Ascendancy. Never add them with `git add -f`.
+
+# The original game and downloads
+/Ascendancy.zip
+/*.torrent
+/_src/
+/Ascendancy/GAME/
+/Ascendancy/DOSBox/
+/Ascendancy/Magpie/
+/Ascendancy/Ascendancy_manual.pdf
+/Ascendancy/configs/captures/
+
+# Unpacked archives, test copies, pictures and fonts made from the game's
+/_work/cob*/
+/_work/testgame/
+/_work/selftest/
+/_work/venv/
+/_work/*.png
+/_work/*.fnt
+/_work/hd/preview/
+*.COB
+*.cob
+*.SHP
+*.FLC
+*.SAV
+*.GAM
+
+# The HD version: compiler, builds, pack, the finished game
+/hd/toolchain/
+/hd/deps/
+/hd/build/
+/hd/work/
+/hd/pack/
+/AscendancyHD/
+
+__pycache__/
+*.pyc
+.claude/settings.local.json
