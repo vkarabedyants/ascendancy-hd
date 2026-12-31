@@ -157,6 +157,23 @@ std::uint32_t mix(std::uint32_t a, std::uint32_t b, std::uint32_t t) {
   return rb | g;
 }
 
+// The palette entries of the race colours, which the colour tables of the
+// races replace.
+constexpr bool is_race(std::uint32_t index) { return index >= 0x10 && index <= 0x13; }
+
+// The palette entry closest to colour `c` that is no race colour.
+std::uint32_t closest_other(std::uint32_t c, const HdColors& colors) {
+  std::uint32_t best = 0;
+  int d = distance(c, colors[0]);
+  for (std::uint32_t i = 1; i < colors.size() && d != 0; ++i) {
+    if (const int e = distance(c, colors[i]); e < d && !is_race(i)) {
+      d = e;
+      best = i;
+    }
+  }
+  return best;
+}
+
 std::optional<std::unique_ptr<HdStore>> g_store;
 
 }  // namespace
@@ -492,6 +509,11 @@ std::shared_ptr<HdFrame> HdStore::load(const std::string& file, std::size_t inde
       }
       f->base = f->pixels;
       for (std::size_t i = 0; i < total; ++i) {
+        // What lies beside the race's part has no race colour, though the
+        // original's pixel does: a colour table must not move it.
+        if (f->matte[i] != 255 && is_race(f->base[i] >> 24)) {
+          f->base[i] = (f->base[i] & 0xffffffU) | (closest_other(f->base[i], colors) << 24);
+        }
         if (const std::uint32_t m = f->matte[i]; m != 0) {
           const std::uint32_t at = f->shade[i] * 3U;
           const std::uint32_t k = std::min(at / 255U, 2U);

@@ -1,4 +1,4 @@
-// A show of the battle effects on the HD twin, for looking at and timing:
+// The HD pack with the game's files. A show of the battle effects on the HD twin, for looking at and timing:
 // every gizmo fired on the System Display of the install's RESUME.GAM. Run
 // by hand (`[.hdshow]`) with OA_DATA, OA_HD (the pack) and OA_SHOTS (the
 // folder of the pictures) set.
@@ -116,6 +116,37 @@ struct Show {
   game::ShipIndex other = game::kNone;
   test::UiRig rig;
 };
+
+// The flags' twin is the race's colour over a picture without it: a colour
+// table must not move that picture where the original's pixel is the race's
+// but the smooth outline has left it.
+TEST_CASE("hd: no race colour lies beside the race's part of a flag", "[hd]") {
+  OA_REQUIRE_GAME_FILES(files);
+  test::UiRig rig(files);
+  const ShapeTable& flags = rig.wm.shapes().get("DATA\\raceflag.shp");
+  const HdColors colors = [] {
+    HdColors c{};
+    for (std::size_t i = 0; i < c.size(); ++i) {
+      c[i] = static_cast<std::uint32_t>((i << 24) | (i * 0x010101U));
+    }
+    return c;
+  }();
+  std::size_t edges = 0;
+  for (std::size_t n = 0; n < flags.size(); ++n) {
+    if (!flags.at(n).hd) {
+      SKIP("OA_HD is not set to an HD pack");
+    }
+    const std::shared_ptr<HdFrame> f = flags.at(n).hd->frame(flags.at(n), colors);
+    for (std::size_t i = 0; i < f->matte.size(); ++i) {
+      if (f->matte[i] != 255) {
+        ++edges;
+        const std::uint32_t index = f->base[i] >> 24;
+        REQUIRE((index < 0x10 || index > 0x13));
+      }
+    }
+  }
+  CHECK(edges > 0);
+}
 
 TEST_CASE("hd show: every gizmo's effect", "[.hdshow]") {
   OA_REQUIRE_GAME_FILES(files);
