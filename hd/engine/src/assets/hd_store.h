@@ -15,10 +15,17 @@
 // size and its data: pictures in any format stb_image reads, planes as
 // zlib streams of width x height bytes.
 //
+// Version 2 is for things of light, the explosions: `kHdMoments` pictures for
+// each frame, all the frames' first ones, then all the second ones, and so
+// on, which show it on its way to the next frame. With flag 4 a picture is
+// light on black, its opacity made from its brightness; it may be larger than
+// the original's frame, by the same margin on both sides.
+//
 // A frame missing from the pack is made from the original's pixels, so a
 // partial pack is playable.
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -35,10 +42,17 @@ namespace oa {
 
 struct Shape;
 
+// The pictures of a frame that has some between it and the next one: one for
+// each tick it is shown.
+inline constexpr int kHdMoments = 4;
+
 // A picture ready to draw on the twin.
 struct HdFrame {
   int width = 0;
   int height = 0;
+  // How far the picture reaches beyond the original's frame, on each side.
+  int margin_x = 0;
+  int margin_y = 0;
   std::vector<std::uint32_t> pixels;  // 0xIIRRGGBB
   std::vector<std::uint8_t> alpha;    // empty when opaque everywhere
 
@@ -88,15 +102,17 @@ class HdArt {
   HdArt& operator=(const HdArt&) = delete;
 
   // The picture of `shape` (the frame this belongs to), decoded now unless
-  // it still is in memory. `colors` are the palette's.
-  std::shared_ptr<HdFrame> frame(const Shape& shape, const HdColors& colors);
+  // it still is in memory. `colors` are the palette's; `moment` is
+  // `HdCanvas::moment`, of use only to the files with `kHdMoments`.
+  std::shared_ptr<HdFrame> frame(const Shape& shape, const HdColors& colors, int moment = 0);
 
  private:
   friend class HdStore;
   HdStore& store_;
   std::string file_;
   std::size_t index_;
-  std::shared_ptr<HdFrame> frame_;
+  std::size_t bytes() const;
+  std::array<std::shared_ptr<HdFrame>, kHdMoments> frames_;
 };
 
 class HdStore {
@@ -116,7 +132,9 @@ class HdStore {
   // from `lo` (`width` x `height`, -1 for transparent); from `lo` alone
   // when the pack has none.
   std::shared_ptr<HdFrame> load(const std::string& file, std::size_t index, int width, int height,
-                                std::vector<std::int16_t> lo, const HdColors& colors);
+                                std::vector<std::int16_t> lo, const HdColors& colors, int moment = 0);
+  // The pictures a frame of the file has (1 or `kHdMoments`).
+  int moments(std::string_view file) const;
 
  private:
   friend class HdArt;
@@ -130,7 +148,11 @@ class HdStore {
   void forget(HdArt& art);
 
   std::filesystem::path folder_;
-  std::map<std::string, std::vector<Entry>, std::less<>> files_;
+  struct File {
+    std::vector<Entry> entries;
+    int moments = 1;
+  };
+  std::map<std::string, File, std::less<>> files_;
   std::list<HdArt*> recent_;
   std::map<HdArt*, std::list<HdArt*>::iterator> places_;
   std::size_t in_memory_ = 0;

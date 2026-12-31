@@ -148,6 +148,43 @@ TEST_CASE("hd: no race colour lies beside the race's part of a flag", "[hd]") {
   CHECK(edges > 0);
 }
 
+TEST_CASE("hd show: ships blown up", "[.hdblast]") {
+  OA_REQUIRE_GAME_FILES(files);
+  const char* folder = std::getenv("OA_SHOTS");
+  REQUIRE(folder != nullptr);
+  for (const std::size_t g : {std::size_t{0}, std::size_t{1}, std::size_t{3}}) {
+    Show r(files);
+    game::Ship& target = r.cosmos().ships[static_cast<std::size_t>(r.other)];
+    // Within the weapon's reach, before the camera.
+    r.cosmos().ships[static_cast<std::size_t>(r.mine)].position = {-350.0F, 1100.0F, 200.0F};
+    target.position = {150.0F, 1100.0F, 200.0F};
+    if (g < 3) {
+      target.hit_points = 1;
+      target.shield = 0;
+    }
+    REQUIRE(r.start(g));
+    CHECK((r.cosmos().ships[static_cast<std::size_t>(r.mine)].action_result & 1) != 0);
+    int ticks = 0;
+    double worst = 0;
+    double total = 0;
+    for (bool seen = false; ticks < 400; ++ticks) {
+      const auto t0 = std::chrono::steady_clock::now();
+      r.view().effect_tick();
+      const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+      worst = std::max(worst, ticks < 2 ? 0 : ms);
+      total += ms;
+      if (r.view().effect() == 0xff && seen) {
+        break;
+      }
+      seen = r.view().effect() != 0xff;
+      if (ticks % 4 == 1) {
+        r.shot(folder, std::format("boom{}_{:03}", g, ticks));
+      }
+    }
+    std::cout << std::format("gizmo {}: {} ticks, {:.1f} ms a tick, worst {:.1f}\n", g, ticks, total / (ticks + 1), worst);
+  }
+}
+
 TEST_CASE("hd show: every gizmo's effect", "[.hdshow]") {
   OA_REQUIRE_GAME_FILES(files);
   const char* folder = std::getenv("OA_SHOTS");

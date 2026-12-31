@@ -115,6 +115,9 @@ class BatModeWnd final : public GWindow {
     float depth = 0;                // +0x2f
     std::uint8_t fx_position = 0;   // +0x34 the effect positions index
     std::uint8_t flags = 0;         // +0x33 `ItemFlag`
+    // HD: the ticks the frame has been shown, for the explosions' pictures
+    // between the frames (`HdCanvas::set_moment`).
+    int shown = 0;
   };
 
   // An elevation-line foot quad (100 bytes, `PolyList`): the four corners and

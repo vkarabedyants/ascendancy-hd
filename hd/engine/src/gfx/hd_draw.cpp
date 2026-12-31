@@ -297,9 +297,9 @@ void hd_shape(HdCanvas& hd, const HdClip& clip, const Shape& shape, int x, int y
   if (!shape.hd || shape.empty()) {
     return;
   }
-  const std::shared_ptr<HdFrame> f = shape.hd->frame(shape, hd.colors());
-  const int ox = (x + shape.x0) * K;
-  const int oy = (y + shape.y0) * K;
+  const std::shared_ptr<HdFrame> f = shape.hd->frame(shape, hd.colors(), hd.moment());
+  const int ox = (x + shape.x0) * K - f->margin_x;
+  const int oy = (y + shape.y0) * K - f->margin_y;
   const Box b = Box{ox, oy, ox + f->width, oy + f->height}.cut(twin_box(clip));
   if (b.empty()) {
     return;
@@ -350,13 +350,13 @@ void hd_shape_scaled(HdCanvas& hd, const HdClip& clip, const Shape& shape, float
   if (!shape.hd || shape.empty() || scale_x <= 0.0F || scale_y <= 0.0F) {
     return;
   }
-  const std::shared_ptr<HdFrame> f = shape.hd->frame(shape, hd.colors());
+  const std::shared_ptr<HdFrame> f = shape.hd->frame(shape, hd.colors(), hd.moment());
   // Pixels fully or partly covered count from their edges here. The middle
   // of the hotspot's pixel stays where it is.
   const float hx = (x + 0.5F) * K;
   const float hy = (y + 0.5F) * K;
-  const float left = hx + (static_cast<float>(shape.x0) - 0.5F) * K * scale_x;
-  const float top = hy + (static_cast<float>(shape.y0) - 0.5F) * K * scale_y;
+  const float left = hx + ((static_cast<float>(shape.x0) - 0.5F) * K - static_cast<float>(f->margin_x)) * scale_x;
+  const float top = hy + ((static_cast<float>(shape.y0) - 0.5F) * K - static_cast<float>(f->margin_y)) * scale_y;
   const float right = left + static_cast<float>(f->width) * scale_x;
   const float bottom = top + static_cast<float>(f->height) * scale_y;
   constexpr float kFar = 1.0e6F;

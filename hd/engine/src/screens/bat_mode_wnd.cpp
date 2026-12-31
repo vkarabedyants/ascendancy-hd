@@ -216,6 +216,7 @@ void BatModeWnd::set_item_shape(Item& item, const ShapeTable& shapes, int frame)
   item.by1 = static_cast<std::int16_t>(b.y1);
   item.shapes = &shapes;
   item.frame = frame;
+  item.shown = 0;
 }
 
 void BatModeWnd::set_item_file(Item& item, int file, int frame) { set_item_shape(item, file_shapes(file), frame); }
@@ -703,8 +704,15 @@ void BatModeWnd::draw_list(const std::vector<int>& list) {
           vfx_line_draw(screen, pane_, item.x - ox, item.y - oy, to.x - ox, to.y - oy, kBeamColor);
           vfx_line_draw(screen, pane_, item.x, item.y, to.x, to.y, kBeamCore);
         } else {
+          HdCanvas* twin = item.kind == ItemKind::kEffect ? screen.hd() : nullptr;
+          if (twin != nullptr) {
+            twin->set_moment(item.shown);
+          }
           vfx_shape_transform_draw(screen, pane_, item.shapes->at(static_cast<std::size_t>(item.frame)), item.x, item.y,
                                    item.draw_scale, item.draw_scale);
+          if (twin != nullptr) {
+            twin->set_moment(0);
+          }
         }
       }
     }

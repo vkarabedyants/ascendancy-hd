@@ -35,6 +35,7 @@ namespace {
 
 constexpr std::uint32_t kFlagAlpha = 1;
 constexpr std::uint32_t kFlagMatte = 2;
+constexpr std::uint32_t kFlagLight = 4;
 constexpr std::size_t kMemoryBudget = std::size_t{700} << 20;
 constexpr int kBand = 64;
 
@@ -174,6 +175,74 @@ std::uint32_t closest_other(std::uint32_t c, const HdColors& colors) {
   return best;
 }
 
+// Makes `f` of a picture of light on black, `w` x `h`: a colour as bright as
+// it can be, and as opaque as gives back the picture over black. The hot parts
+// hide what is behind them, the glow only adds to it.
+bool from_light(HdFrame& f, std::uint32_t w, std::uint32_t h, const std::vector<std::span<const std::uint8_t>>& strips,
+                const HdColors& colors) {
+  const auto lo_w = static_cast<std::uint32_t>(f.width);
+  const auto lo_h = static_cast<std::uint32_t>(f.height);
+  if (w < lo_w || h < lo_h || w > 4096 || h > 4096 || ((w - lo_w) & 1U) != 0 || ((h - lo_h) & 1U) != 0) {
+    return false;
+  }
+  // One index for all: the brightest of the frame's colours, so that the
+  // fades of the palette take the glow along.
+  std::uint32_t index = 0;
+  std::uint32_t best = 0;
+  for (const std::int16_t v : f.lo) {
+    if (v >= 0) {
+      const std::uint32_t c = colors[static_cast<std::size_t>(v)];
+      if (const std::uint32_t sum = ((c >> 16) & 255U) + ((c >> 8) & 255U) + (c & 255U); sum > best && !is_race(static_cast<std::uint32_t>(v))) {
+        best = sum;
+        index = static_cast<std::uint32_t>(v);
+      }
+    }
+  }
+  const std::size_t total = std::size_t{w} * h;
+  std::vector<std::uint32_t> pixels(total);
+  std::vector<std::uint8_t> alpha(total);
+  const std::size_t rows = (h + strips.size() - 1) / strips.size();
+  std::atomic<bool> good = true;
+  parallel_for(static_cast<int>(strips.size()), [&](int s) {
+    const auto& data = strips[static_cast<std::size_t>(s)];
+    const std::size_t begin = std::min(total, static_cast<std::size_t>(s) * rows * w);
+    const std::size_t end = std::min(total, begin + rows * w);
+    int pw = 0;
+    int ph = 0;
+    int comp = 0;
+    const std::unique_ptr<stbi_uc, StbFree> px(
+        stbi_load_from_memory(data.data(), static_cast<int>(data.size()), &pw, &ph, &comp, 3));
+    if (!px || pw != static_cast<int>(w) || static_cast<std::size_t>(ph) * w != end - begin) {
+      good = false;
+      return;
+    }
+    const stbi_uc* p = px.get();
+    for (std::size_t i = begin; i < end; ++i, p += 3) {
+      const std::uint32_t top = std::max({p[0], p[1], p[2]});
+      if (top < 3) {  // the compression's noise
+        pixels[i] = index << 24;
+        alpha[i] = 0;
+        continue;
+      }
+      const std::uint32_t a = std::min(255U, top + top / 4);
+      const auto full = [&](std::uint32_t c) { return std::min(255U, (c * 255U + a / 2) / a); };
+      pixels[i] = (index << 24) | (full(p[0]) << 16) | (full(p[1]) << 8) | full(p[2]);
+      alpha[i] = static_cast<std::uint8_t>(a);
+    }
+  });
+  if (!good) {
+    return false;
+  }
+  f.margin_x = static_cast<int>(w - lo_w) / 2;
+  f.margin_y = static_cast<int>(h - lo_h) / 2;
+  f.width = static_cast<int>(w);
+  f.height = static_cast<int>(h);
+  f.pixels = std::move(pixels);
+  f.alpha = std::move(alpha);
+  f.refined = true;
+  return true;
+}
+
 std::optional<std::unique_ptr<HdStore>> g_store;
 
 }  // namespace
@@ -206,7 +275,7 @@ void HdFrame::refine(const HdColors& colors) {
     return;
   }
   refined = true;
-  if (lo.empty()) {
+  if (lo.empty() || margin_x != 0 || margin_y != 0) {
     return;
   }
   const auto fix = [&](std::vector<std::uint32_t>& px) {
@@ -307,10 +376,21 @@ const HdFrame& HdFrame::mip(int level) {
 
 HdArt::~HdArt() { store_.forget(*this); }
 
-std::shared_ptr<HdFrame> HdArt::frame(const Shape& shape, const HdColors& colors) {
-  if (frame_) {
+std::size_t HdArt::bytes() const {
+  std::size_t n = 0;
+  for (const auto& f : frames_) {
+    n += f ? f->bytes() : 0;
+  }
+  return n;
+}
+
+std::shared_ptr<HdFrame> HdArt::frame(const Shape& shape, const HdColors& colors, int moment) {
+  moment = std::clamp(moment, 0, store_.moments(file_) - 1);
+  std::shared_ptr<HdFrame>& mine = frames_[static_cast<std::size_t>(moment)];
+  if (mine) {
+    const std::shared_ptr<HdFrame> out = mine;
     store_.used(*this, 0);
-    return frame_;
+    return out;
   }
   const DecodedShape d = decode_shape(shape);
   std::vector<std::int16_t> lo(d.opaque.size());
@@ -318,8 +398,8 @@ std::shared_ptr<HdFrame> HdArt::frame(const Shape& shape, const HdColors& colors
   for (std::size_t i = 0; i < lo.size(); ++i) {
     lo[i] = d.opaque[i] ? std::int16_t{px[i]} : std::int16_t{-1};
   }
-  frame_ = store_.load(file_, index_, d.pixels.width(), d.pixels.height(), std::move(lo), colors);
-  const std::shared_ptr<HdFrame> out = frame_;
+  mine = store_.load(file_, index_, d.pixels.width(), d.pixels.height(), std::move(lo), colors, moment);
+  const std::shared_ptr<HdFrame> out = mine;
   store_.used(*this, out->bytes());
   return out;
 }
@@ -336,25 +416,30 @@ HdStore::HdStore(std::filesystem::path folder) : folder_(std::move(folder)) {
     Reader r{head, 4};
     const std::uint32_t version = r.u32();
     const std::uint32_t count = r.u32();
-    if (!in || std::memcmp(head.data(), "OAHD", 4) != 0 || version != 1 || count > 4096) {
+    if (!in || std::memcmp(head.data(), "OAHD", 4) != 0 || (version != 1 && version != 2) || count > 4096) {
       log_warning("HD pack: {} is not a frames file", e.path().filename().string());
       continue;
     }
     std::vector<std::uint8_t> table(std::size_t{count} * 12);
     in.read(reinterpret_cast<char*>(table.data()), static_cast<std::streamsize>(table.size()));
     Reader t{table};
-    std::vector<Entry> entries(count);
-    for (Entry& x : entries) {
+    File file{std::vector<Entry>(count), version == 2 ? kHdMoments : 1};
+    for (Entry& x : file.entries) {
       const std::uint64_t low = t.u32();
       x.offset = low | (std::uint64_t{t.u32()} << 32);
       x.size = t.u32();
     }
-    files_.emplace(e.path().stem().string(), std::move(entries));
+    files_.emplace(e.path().stem().string(), std::move(file));
   }
   log_info("HD pack {}: {} files", folder_.string(), files_.size());
 }
 
 bool HdStore::has(std::string_view file) const { return files_.find(file) != files_.end(); }
+
+int HdStore::moments(std::string_view file) const {
+  const auto it = files_.find(file);
+  return it == files_.end() ? 1 : it->second.moments;
+}
 
 std::string HdStore::key(std::string_view file) {
   const std::size_t slash = file.find_last_of("\\/");
@@ -407,15 +492,15 @@ std::shared_ptr<const HdFont> HdStore::font(std::string_view file, std::size_t c
 }
 
 std::shared_ptr<HdFrame> HdStore::load(const std::string& file, std::size_t index, int width, int height,
-                                       std::vector<std::int16_t> lo, const HdColors& colors) {
+                                       std::vector<std::int16_t> lo, const HdColors& colors, int moment) {
   auto f = std::make_shared<HdFrame>();
   f->width = width * kHdScale;
   f->height = height * kHdScale;
   f->lo_width = width;
   f->lo_height = height;
   f->lo = std::move(lo);
-  const auto w = static_cast<std::size_t>(f->width);
-  const std::size_t total = w * static_cast<std::size_t>(f->height);
+  auto w = static_cast<std::size_t>(f->width);
+  std::size_t total = w * static_cast<std::size_t>(f->height);
   f->pixels.resize(total);
   const std::vector<std::uint8_t> indices = spread(f->lo, width, height);
   const auto index_of = [&](int x, int y) {
@@ -448,10 +533,15 @@ std::shared_ptr<HdFrame> HdStore::load(const std::string& file, std::size_t inde
 
   const auto from_pack = [&]() -> bool {
     const auto it = files_.find(file);
-    if (it == files_.end() || index >= it->second.size() || it->second[index].offset == 0) {
+    if (it == files_.end()) {
       return false;
     }
-    const Entry& e = it->second[index];
+    const std::vector<Entry>& entries = it->second.entries;
+    const std::size_t place = index + entries.size() / static_cast<std::size_t>(it->second.moments) * static_cast<std::size_t>(moment);
+    if (place >= entries.size() || entries[place].offset == 0) {
+      return false;
+    }
+    const Entry& e = entries[place];
     std::vector<std::uint8_t> data(e.size);
     std::ifstream in(folder_ / "frames" / (file + ".hdp"), std::ios::binary);
     in.seekg(static_cast<std::streamoff>(e.offset));
@@ -464,6 +554,14 @@ std::shared_ptr<HdFrame> HdStore::load(const std::string& file, std::size_t inde
     const std::uint32_t fh = r.u32();
     const std::uint32_t flags = r.u32();
     const std::uint32_t strips = r.u32();
+    if ((flags & kFlagLight) != 0) {
+      if (strips == 0 || strips > 64) {
+        return false;
+      }
+      std::vector<std::span<const std::uint8_t>> parts(strips);
+      std::ranges::generate(parts, [&] { return r.chunk(); });
+      return from_light(*f, fw, fh, parts, colors);
+    }
     if (fw != static_cast<std::uint32_t>(f->width) || fh != static_cast<std::uint32_t>(f->height) || strips == 0 ||
         strips > 64) {
       return false;
@@ -529,6 +627,9 @@ std::shared_ptr<HdFrame> HdStore::load(const std::string& file, std::size_t inde
   if (from_pack()) {
     return f;
   }
+  if (moment != 0) {
+    return load(file, index, width, height, std::move(f->lo), colors);
+  }
 
   // The original's pixels.
   const bool holes = std::ranges::any_of(f->lo, [](std::int16_t v) { return v < 0; });
@@ -560,10 +661,8 @@ void HdStore::used(HdArt& art, std::size_t added) {
   in_memory_ += added;
   while (in_memory_ > kMemoryBudget && recent_.size() > 1) {
     HdArt* last = recent_.back();
-    if (last->frame_) {
-      in_memory_ -= std::min(in_memory_, last->frame_->bytes());
-      last->frame_.reset();
-    }
+    in_memory_ -= std::min(in_memory_, last->bytes());
+    last->frames_ = {};
     places_.erase(last);
     recent_.pop_back();
   }
@@ -574,9 +673,7 @@ void HdStore::forget(HdArt& art) {
   if (it == places_.end()) {
     return;
   }
-  if (art.frame_) {
-    in_memory_ -= std::min(in_memory_, art.frame_->bytes());
-  }
+  in_memory_ -= std::min(in_memory_, art.bytes());
   recent_.erase(it->second);
   places_.erase(it);
 }

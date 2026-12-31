@@ -251,6 +251,11 @@ void BatModeWnd::effect_tick() {
   refresh(false);
   draw(1);
   ++tick_;
+  for (std::size_t i = 0; i < item_count_; ++i) {
+    if (items_[i].kind == ItemKind::kEffect) {
+      ++items_[i].shown;
+    }
+  }
   if (done) {
     state_ = State::kIdle;
     wm_.kill_timer(id_, kMessageEffectTick);

@@ -146,6 +146,58 @@ TEST_CASE("hd: the pack's fonts serve the original's font and a longer translati
   CHECK_FALSE(store.font("data\\bigfont.fnt", 3, 2, {1, 0, 2}));
 }
 
+TEST_CASE("hd: explosions are light, with pictures between the frames", "[hd]") {
+  // 12 x 8 pixels, black but for (5, 3) of (200, 100, 0), (5, 4) white,
+  // (0, 0) of (40, 20, 10) and (11, 7) of (2, 2, 2).
+  constexpr std::array<std::uint8_t, 86> kPng = {
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00,
+      0x00, 0x0c, 0x00, 0x00, 0x00, 0x08, 0x08, 0x02, 0x00, 0x00, 0x00, 0x42, 0x86, 0x89, 0xa6, 0x00, 0x00, 0x00,
+      0x1d, 0x49, 0x44, 0x41, 0x54, 0x78, 0xda, 0x63, 0xd0, 0x10, 0xe1, 0x62, 0x18, 0x38, 0x70, 0x22, 0x85, 0x08,
+      0x45, 0xff, 0xff, 0xff, 0x67, 0x18, 0x50, 0xc0, 0xc4, 0xc4, 0x04, 0x00, 0x9e, 0xf3, 0x04, 0x76, 0xc1, 0xf0,
+      0xe7, 0x81, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82};
+  std::string picture;
+  for (const std::uint32_t v : {12U, 8U, 4U, 1U, static_cast<std::uint32_t>(kPng.size())}) {
+    put_u32(picture, v);
+  }
+  picture.append(kPng.begin(), kPng.end());
+  // One frame: its first and its third moment.
+  std::string file = "OAHD";
+  put_u32(file, 2);
+  put_u32(file, kHdMoments);
+  const auto size = static_cast<std::uint32_t>(picture.size());
+  for (const std::uint32_t offset : {60U, 0U, 60U + size, 0U}) {
+    put_u32(file, offset);
+    put_u32(file, 0);
+    put_u32(file, offset == 0 ? 0 : size);
+  }
+  const test::TempDir dir("oa_hd");
+  write_file(dir.path / "frames" / "boom_shp.hdp", file + picture + picture);
+  HdStore store(dir.path);
+  CHECK(store.moments("boom_shp") == kHdMoments);
+  CHECK(store.moments("other_shp") == 1);
+  HdColors colors{};
+  colors[7] = 0x07ffffffU;
+  for (int moment = 0; moment < kHdMoments; ++moment) {
+    const auto f = store.load("boom_shp", 0, 1, 1, {7}, colors, moment);
+    REQUIRE(f->width == 12);
+    REQUIRE(f->height == 8);
+    CHECK(f->margin_x == 4);
+    CHECK(f->margin_y == 2);
+    // As opaque as it is bright, and over black the same picture.
+    CHECK(f->alpha[3 * 12 + 5] == 250);
+    CHECK(f->pixels[3 * 12 + 5] == 0x07cc6600U);
+    CHECK(f->alpha[4 * 12 + 5] == 255);
+    CHECK(f->alpha[0] == 50);
+    CHECK(f->alpha[1] == 0);
+    CHECK(f->alpha[7 * 12 + 11] == 0);
+  }
+  // A picture smaller than the frame is not one of it: the original's.
+  const auto other = store.load("boom_shp", 0, 4, 4, std::vector<std::int16_t>(16, 7), colors);
+  CHECK(other->width == 16);
+  CHECK(other->margin_x == 0);
+  CHECK(other->alpha.empty());
+}
+
 TEST_CASE("hd: films with a picture outside the screen are refused", "[hd]") {
   const test::TempDir dir("oa_film");
   const auto film = [&](const char* name, std::array<std::uint32_t, 4> box) {

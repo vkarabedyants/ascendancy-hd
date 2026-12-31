@@ -87,6 +87,12 @@ class HdCanvas {
     return r;
   }
 
+  // How far the frame of the effect drawn next is on its way to the
+  // following one, in the game's ticks: the explosions have pictures between
+  // the original's frames (`HdStore`).
+  void set_moment(int ticks) { moment_ = ticks; }
+  int moment() const { return moment_; }
+
   // A film is playing: its frames change the palette as they go. The twin is
   // not drawn by the screen's functions; it holds the HD pictures of the
   // film's frames when there are some (`film_target`), else the 8-bit screen
@@ -110,6 +116,7 @@ class HdCanvas {
   std::shared_ptr<VgaPalette> palette_;
   HdColors colors_{};
   Rect dirty_;
+  int moment_ = 0;
   bool film_ = false;
   bool film_shown_ = false;
   std::shared_ptr<VgaPalette> film_target_;
