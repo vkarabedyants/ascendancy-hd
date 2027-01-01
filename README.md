@@ -17,6 +17,8 @@ An HD engine and a complete Ukrainian translation for *Ascendancy*, the space st
 - battle explosions drawn anew as light: flames, sparks, glow and shock waves, with four pictures for each original one;
 - living suns with a corona, galaxies, shots and star lanes drawn anew, and a sky of far stars behind every system that turns with the camera;
 - race colours, the rules and the saves stay the original's: the 640x480 screen is still drawn underneath, and tests compare it with the unmodified engine byte for byte;
+- a third, stronger opponent, **Antagonizer+**: the authors' own Antagonizer AI with a mistake of theirs corrected, so that it replaces outdated warships. In trial galaxies it was ahead of the original Antagonizer on 88-100% of the maps by day 3000;
+- hints in the research tree (Ukrainian): what a technology and everything it unlocks give, with numbers from the game's own tables;
 - saves of the DOS version load;
 - any picture can be replaced with your own PNG.
 
@@ -111,7 +113,7 @@ HD-рушій і повний український переклад гри *As
 
 > **Самої гри тут немає.** Потрібна ваша власна копія. У репозиторії немає файлів гри, її картинок, звуків, шрифтів чи збільшеної графіки: HD-графіку інструменти роблять на вашому комп'ютері з вашої копії.
 
-- **HD-версія** працює у Windows без DOSBox: картинка 2560x1920 замість 640x480, нові шрифти, збільшений нейромережею вступний фільм, перемальовані вибухи, сонця, галактики й постріли, зоряне небо за кожною системою. F12 будь-коли перемикає графіку на оригінальну. Збереження DOS-версії підходять.
+- **HD-версія** працює у Windows без DOSBox: картинка 2560x1920 замість 640x480, нові шрифти, збільшений нейромережею вступний фільм, перемальовані вибухи, сонця, галактики й постріли, зоряне небо за кожною системою. Є підказки в дереві технологій і сильніший суперник Antagonizer+. F12 будь-коли перемикає графіку на оригінальну. Збереження DOS-версії підходять.
 - **Переклад**: інтерфейс, довідка, навчання, історії рас, дипломатія, титри. Працює і в HD-версії, і в оригінальній грі для DOS.
 - **Як зібрати**: кроки 1-5 в [англійському розділі](#build-the-hd-version), команди ті самі. Потім запустіть `AscendancyHD\Играть HD.bat`.
 - **Лише переклад для DOS**: [окремий розділ](#ukrainian-translation-for-the-dos-game).
@@ -125,7 +127,7 @@ HD-движок и полный украинский перевод игры *As
 
 > **Самой игры здесь нет.** Нужна ваша собственная копия. В репозитории нет файлов игры, её картинок, звуков, шрифтов и увеличенной графики: HD-графику инструменты делают на вашем компьютере из вашей копии.
 
-- **HD-версия** работает в Windows без DOSBox: картинка 2560x1920 вместо 640x480, новые шрифты, увеличенный нейросетью вступительный фильм, перерисованные взрывы, солнца, галактики и выстрелы, звёздное небо за каждой системой. F12 в любой момент переключает графику на исходную. Сохранения DOS-версии подходят.
+- **HD-версия** работает в Windows без DOSBox: картинка 2560x1920 вместо 640x480, новые шрифты, увеличенный нейросетью вступительный фильм, перерисованные взрывы, солнца, галактики и выстрелы, звёздное небо за каждой системой. Есть подсказки в дереве технологий и более сильный соперник Antagonizer+. F12 в любой момент переключает графику на исходную. Сохранения DOS-версии подходят.
 - **Языки**: украинский и английский. Русского перевода нет.
 - **Как собрать**: шаги 1-5 в [английском разделе](#build-the-hd-version), команды те же. Затем запустите `AscendancyHD\Играть HD.bat`.
 - **Подробности**: как всё устроено, что проверено и что нет, описано в [`ДОКУМЕНТАЦИЯ.md`](Ascendancy/ДОКУМЕНТАЦИЯ.md).

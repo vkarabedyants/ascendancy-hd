@@ -83,6 +83,19 @@ constexpr int kInfoPictureHeight = 0x48;
 constexpr int kRingOffset = 27;  // half the ring's height (line ends)
 constexpr int kHoverDistance = 25;
 
+// The hints (the remake's): the delays in ticks of the 100 Hz clock, the box
+// and its colours.
+constexpr std::uint32_t kHintDwell = 20;    // on another item before the column turns to it
+constexpr std::uint32_t kHintLinger = 150;  // off the item before the column leaves it
+constexpr int kHintWidth = 200;
+constexpr int kHintMargin = 6;
+constexpr int kHintGap = 4;       // between the paragraphs
+constexpr int kHintDistance = 30;  // from the item's centre
+constexpr std::uint8_t kHintFrame = 0x6c;
+constexpr std::string_view kHintName = "|027|";   // yellow
+constexpr std::string_view kHintText = "|243|";   // white
+constexpr std::string_view kHintMinor = "|110|";  // pale blue
+
 int race_text_color(int color) { return color * 4 + 0x13; }
 
 bool knows(const game::Research& research, std::uint16_t item, std::uint8_t race) {
@@ -355,6 +368,8 @@ bool ResWnd::handle_event(int type, int a, int b) {
       redraw_title_ = true;
       redraw_info_ = true;
       hovered_ = kNone;
+      focus_ = candidate_ = hint_item_ = kNone;
+      hint_fruit_.reset();
       GWindow::handle_event(type, a, b);
       wm_.set_timer(id_, kTimer, 0, 0, 0);
       return false;
@@ -375,6 +390,7 @@ bool ResWnd::handle_event(int type, int a, int b) {
           wm_.services().sound.play_sfx(0);
           redraw_tree_ = true;
           redraw_info_ = true;
+          candidate_ = kNone;
           game::research_set_project(research, session->player_race, static_cast<std::uint8_t>(hovered_));
         }
       }
@@ -479,6 +495,9 @@ bool ResWnd::handle_event(int type, int a, int b) {
         const float delta = game::f32(static_cast<double>(step) * wm_.rotation_speed());
         camera_.position[1] = game::f32(static_cast<double>(camera_.position[1]) + delta);
         redraw_tree_ = true;
+      }
+      if (research_hints()) {
+        update_hint();
       }
       if (redraw_tree_) {
         draw(kDrawNormal);
@@ -602,14 +621,132 @@ void ResWnd::draw_tree() {
   }
 }
 
+void ResWnd::update_hint() {
+  const int x = wm_.input().x;
+  const int y = wm_.input().y;
+  const std::uint32_t now = wm_.services().ticks();
+  const auto inside = [x, y](const Pane& p) { return p.x0 <= x && x <= p.x1 && p.y0 <= y && y <= p.y1; };
+  const bool in_column = inside(kInfoPane);
+  const std::uint16_t over = item_at(x, y);
+  std::uint16_t focus = focus_;
+  if (in_column || over == focus_) {
+    focus_seen_ = now;
+    candidate_ = kNone;
+  } else if (over == kNone) {
+    candidate_ = kNone;
+    if (now - focus_seen_ > kHintLinger) {
+      focus = kNone;
+    }
+  } else if (candidate_ != over) {
+    candidate_ = over;
+    candidate_since_ = now;
+  }
+  // A quick pass over other items on the way to the column changes nothing.
+  if (candidate_ != kNone && now - candidate_since_ >= kHintDwell) {
+    focus = candidate_;
+    focus_seen_ = now;
+    candidate_ = kNone;
+  }
+  if (focus != focus_) {
+    focus_ = focus;
+    draw_info();
+    redraw_tree_ = true;
+  }
+  const std::uint16_t item = over != kNone && over == focus_ ? focus_ : kNone;
+  std::optional<Fruit> fruit;
+  for (const FruitPlace& f : fruits_) {
+    if (inside(f.pane)) {
+      fruit = f.fruit;
+      break;
+    }
+  }
+  if (item != hint_item_ || fruit != hint_fruit_) {
+    hint_item_ = item;
+    hint_fruit_ = std::move(fruit);
+    redraw_tree_ = true;
+  }
+}
+
+void ResWnd::draw_hint() {
+  if (hint_item_ == kNone && !hint_fruit_) {
+    return;
+  }
+  const game::Session& session = *core();
+  const game::GameTables& tables = *session.tables;
+  std::vector<std::string> paragraphs;
+  const auto paragraph = [&](const Fruit& f, bool price) {
+    std::string text = std::string(kHintName) + f.name;
+    if (const std::string effect = fruit_effect(tables, f); !effect.empty()) {
+      text += '\n' + std::string(kHintText) + effect;
+    }
+    if (const std::string cost = price ? fruit_price(tables, f) : std::string(); !cost.empty()) {
+      text += '\n' + std::string(kHintMinor) + cost;
+    }
+    paragraphs.push_back(std::move(text));
+  };
+  if (hint_fruit_) {
+    paragraph(*hint_fruit_, true);
+  } else {
+    for (const Fruit& f : research_fruits(tables, hint_item_, wm_.static_string(kStringShips),
+                                          wm_.static_string(kStringLargeHull), wm_.static_string(kStringGiganticHull))) {
+      paragraph(f, false);
+    }
+    if (const std::string next = research_next(session.game->research, hint_item_); !next.empty()) {
+      paragraphs.push_back(std::string(kHintMinor) + next);
+    }
+  }
+  if (paragraphs.empty()) {
+    return;
+  }
+  GameFont& font = wm_.small_font();
+  const int width = kHintWidth - 2 * kHintMargin;
+  int height = 2 * kHintMargin - kHintGap;
+  int widest = 0;
+  for (const std::string& p : paragraphs) {
+    int w = 0;
+    height += font.wrapped_height(p, width, &w) + kHintGap;
+    widest = std::max(widest, w);
+  }
+  // The box lies inside the tree's pane, which every drawing wipes: beside
+  // the item, or at the column's edge for a fruit.
+  const int box = widest + 2 * kHintMargin + 1;
+  int x = pane_.x1 - box - 2;
+  int y = pane_.y0;
+  if (hint_fruit_) {
+    for (const FruitPlace& f : fruits_) {
+      if (f.fruit == *hint_fruit_) {
+        y = (f.pane.y0 + f.pane.y1 - height) / 2;
+      }
+    }
+  } else {
+    const ScreenPoint p = screen_[hint_item_];
+    const int right = pane_.x0 + p.x + kHintDistance;
+    x = right + box <= pane_.x1 ? right : std::max(pane_.x0 + p.x - kHintDistance - box, pane_.x0 + 2);
+    y = pane_.y0 + p.y - height / 2;
+  }
+  y = std::clamp(y, pane_.y0 + 2, std::max(pane_.y0 + 2, pane_.y1 - height - 2));
+  Image8& screen = wm_.screen();
+  const Pane frame{x, y, x + box, y + height};
+  vfx_pane_wipe(screen, frame, kHintFrame);
+  vfx_pane_wipe(screen, Pane{frame.x0 + 1, frame.y0 + 1, frame.x1 - 1, frame.y1 - 1}, kBackColor);
+  hint_box_ = frame;
+  font.pane() = frame;
+  int top = kHintMargin + 1;
+  for (const std::string& p : paragraphs) {
+    top += font.draw_wrapped(screen, kHintMargin + 1, top, p, 0, kDefault, 0xff, width) + kHintGap;
+  }
+}
+
 void ResWnd::draw_info() {
   const game::Session& session = *core();
   const game::Research& research = session.game->research;
   const std::uint8_t player = session.player_race;
   Image8& screen = wm_.screen();
   vfx_pane_wipe(screen, kInfoPane, 0);
+  fruits_.clear();
   const std::uint16_t project = project_of(session);
-  const std::uint16_t shown = hovered_ != kNone ? hovered_ : project;
+  const std::uint16_t pointed = research_hints() ? focus_ : hovered_;
+  const std::uint16_t shown = pointed != kNone ? pointed : project;
   if (shown == kNone) {
     return;
   }
@@ -617,7 +754,7 @@ void ResWnd::draw_info() {
   font.pane() = kInfoPane;
   int color = kDefault;
   if (shown == project) {
-    if (shown != hovered_) {
+    if (shown != pointed) {
       color = race_text_color(session.game->cosmos.races.at(player).color);
     }
     font.draw_wrapped(screen, 0, 10, wm_.static_string(kStringCurrentProject), kFontCenterH, color, kDefault,
@@ -637,7 +774,7 @@ void ResWnd::draw_info() {
   if (unseen(research, shown, player)) {
     ring = kRingNew;
   }
-  if (shown == hovered_) {
+  if (shown == pointed) {
     ring = kRingHovered;
   }
   vfx_shape_draw(screen, top, wm_.shapes().get(kRingFile).at(static_cast<std::size_t>(ring)), at.x, at.y);
@@ -672,6 +809,9 @@ void ResWnd::draw_info() {
     pane.y1 = name_bottom + kInfoPictureHeight;
     return pane;
   };
+  const auto place = [&](Fruit::Kind kind, std::size_t index, const std::string& name, int from) {
+    fruits_.push_back({Pane{kInfoPane.x0, kInfoPane.y0 + from, kInfoPane.x1, kInfoPane.y0 + y - 1}, Fruit{kind, index, name}});
+  };
   const game::GameTables& tables = *session.tables;
   const ShapeTable& small_ship = wm_.shared_shapes(kSmallShips + player);
   for (std::size_t i = 0; i < game::PlanItemTable::kItems; ++i) {
@@ -680,36 +820,43 @@ void ResWnd::draw_info() {
     }
     allows();
     const bool ship = i == kItemShip;
-    y += font.draw_wrapped(screen, 0, y, ship ? wm_.static_string(kStringShips) : tables.planitems.items[i].name,
-                           kFontCenterH, color, kDefault, kInfoWidth);
+    const int from = y;
+    const std::string& name = ship ? wm_.static_string(kStringShips) : tables.planitems.items[i].name;
+    y += font.draw_wrapped(screen, 0, y, name, kFontCenterH, color, kDefault, kInfoWidth);
     const Pane pane = picture_pane(y);
     const Shape& shape = ship ? small_ship.at(0) : wm_.shared_shapes(kPlanItemShapes).at(i);
     const std::int32_t scale = ship ? 0x8000 : kScaleOne;
     const PolyPoint c = center_shape(pane, shape);
     vfx_shape_transform_draw(screen, pane, shape, c.x, c.y, scale, scale);
     y += kInfoPictureHeight;
+    place(Fruit::Kind::kItem, i, name, from);
   }
   for (std::size_t i = 0; i < game::kGizmoCount; ++i) {
     if (tables.gizmos[i].research_requirement != shown) {
       continue;
     }
     allows();
+    const int from = y;
     y += font.draw_wrapped(screen, 0, y, tables.gizmos[i].name, kFontCenterH, color, kDefault, kInfoWidth);
     const Pane pane = picture_pane(y);
     const Shape& shape = wm_.shared_shapes(kGizmoShapes).at(i);
     const PolyPoint c = center_shape(pane, shape);
     vfx_shape_draw(screen, pane, shape, c.x, c.y);
     y += kInfoPictureHeight;
+    place(Fruit::Kind::kGizmo, i, tables.gizmos[i].name, from);
   }
   if (shown == kResearchLargeHull || shown == kResearchGiganticHull) {
     allows();
     const bool gigantic = shown == kResearchGiganticHull;
-    y += font.draw_wrapped(screen, 0, y, wm_.static_string(gigantic ? kStringGiganticHull : kStringLargeHull),
-                           kFontCenterH, color, kDefault, kInfoWidth);
+    const int from = y;
+    const std::string& name = wm_.static_string(gigantic ? kStringGiganticHull : kStringLargeHull);
+    y += font.draw_wrapped(screen, 0, y, name, kFontCenterH, color, kDefault, kInfoWidth);
     const Pane pane = picture_pane(y);
     const Shape& shape = small_ship.at(gigantic ? 3 : 2);
     const PolyPoint c = center_shape(pane, shape);
     vfx_shape_transform_draw(screen, pane, shape, c.x, c.y, 0x8000, 0x8000);
+    y += kInfoPictureHeight;
+    place(Fruit::Kind::kHull, gigantic ? 3 : 2, name, from);
   }
 }
 
@@ -736,6 +883,7 @@ void ResWnd::draw(int /*mode*/) {
     draw_info();
     redraw_info_ = false;
   }
+  draw_hint();
   if (redraw_title_) {
     draw_title();
     redraw_title_ = false;

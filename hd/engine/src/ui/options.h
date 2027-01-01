@@ -6,7 +6,7 @@
 //
 // `options.cfg` is text, one `key=value` per line (`#` starts a comment):
 //
-//     variant=standard        # or antagonizer: the variant of new games
+//     variant=standard        # or antagonizer, antagonizer-plus: new games
 //     fullscreen=1            # or 0: a window
 //     stretch=1               # the full screen filled; no line: 4:3
 //     scaling=smooth          # or sharp, or hd (with an HD pack)

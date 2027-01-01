@@ -229,14 +229,16 @@ PlanShape PlanWnd::square_shape(std::uint16_t square) const {
 bool PlanWnd::handle_event(int type, int a, int b) {
   switch (type) {
     case kEventActivate: {
-      // The remake greys the panels that do nothing on another species'
-      // planet (all but PLPOP's planet dialog).
+      // The remake greys the build panel on another species' planet, where
+      // it does nothing. The pictures of the research, the industry and the
+      // prosperity stay in colour, as in the original: greyed, they looked
+      // broken.
       const game::Session* s = session();
       const game::Planet* p = planet();
       const bool foreign = s != nullptr && p != nullptr && p->owner != s->player_race;
       for (const char* name : {"PLRES", "PLIND", "PLPRO", "PLPOP", "PLBUILD"}) {
         if (GWindow* w = wm_.find_window(name)) {
-          w->set_greyed(foreign && std::string_view(name) != "PLPOP");
+          w->set_greyed(foreign && std::string_view(name) == "PLBUILD");
           w->handle_event(kEventActivate, a, b);
         }
       }

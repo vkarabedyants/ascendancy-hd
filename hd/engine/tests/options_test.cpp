@@ -57,6 +57,8 @@ int options_y() {
 // OK and Cancel (`options_wnd.cpp`: rows from y 72 every 60, the choices'
 // columns 258..422 and 445..609, OK and Cancel at y 424).
 constexpr int choice_x(int c) { return c == 0 ? 340 : 527; }
+// The three variants' columns: 258..360, 383..485 and 508..610.
+constexpr int variant_x(int c) { return 309 + 125 * c; }
 constexpr int row_y(int row) { return 72 + 60 * row + 14; }
 constexpr int kOkX = 340;
 constexpr int kCancelX = 527;
@@ -191,15 +193,16 @@ TEST_CASE("the options screen: the selected choices stand out from the others, h
   rig.click(318, options_y());
   REQUIRE(rig.wm.current_screen() == kScreenOptions);
   // A background pixel of choice `c` of row `row` (the columns from x 258
-  // and 445, the rows 28 high from y 72), off its caption.
-  const auto background = [&](int c, int row) { return rig.wm.screen().at(c == 0 ? 261 : 448, 72 + 60 * row + 3); };
+  // and 445, the variants' second from 383, the rows 28 high from y 72), off
+  // its caption.
+  const auto background = [&](int c, int row) { return rig.wm.screen().at(c == 0 ? 261 : row == kVariant ? 386 : 448, 72 + 60 * row + 3); };
   // Standard (the default variant) selected, Antagonizer not.
   CHECK(background(0, kVariant) == kSelectedColor);
   CHECK(background(1, kVariant) == GWindow::kBackColor);
-  rig.move(choice_x(0), row_y(kVariant));
+  rig.move(variant_x(0), row_y(kVariant));
   CHECK(background(0, kVariant) == kSelectedHotColor);
   test::write_shot(rig, "options_screen_selected_hot");
-  rig.move(choice_x(1), row_y(kVariant));
+  rig.move(variant_x(1), row_y(kVariant));
   CHECK(background(0, kVariant) == kSelectedColor);
   CHECK(background(1, kVariant) == GWindow::kHotBackColor);
 
@@ -272,10 +275,10 @@ TEST_CASE("the options screen: a pick applies at once, Cancel reverts, OK and Es
 
   rig.click(318, options_y());
   REQUIRE(rig.wm.current_screen() == kScreenOptions);
-  rig.move(choice_x(1), row_y(kVariant));
+  rig.move(variant_x(1), row_y(kVariant));
   test::write_shot(rig, "options_screen");
   for (const Row row : {kVariant, kDisplay, kScaling}) {
-    rig.click(choice_x(1), row_y(row));
+    rig.click(row == kVariant ? variant_x(1) : choice_x(1), row_y(row));
   }
   // In force at once.
   CHECK(rig.game.new_game_variant() == game::Variant::kAntagonizer);
@@ -293,7 +296,7 @@ TEST_CASE("the options screen: a pick applies at once, Cancel reverts, OK and Es
 
   // Opened again: the picks were reverted. Esc (as Back) keeps and saves.
   rig.click(318, options_y());
-  rig.click(choice_x(1), row_y(kVariant));
+  rig.click(variant_x(1), row_y(kVariant));
   rig.key(SDLK_ESCAPE);
   CHECK(rig.wm.current_screen() == 0);
   CHECK(rig.game.new_game_variant() == game::Variant::kAntagonizer);
@@ -301,7 +304,7 @@ TEST_CASE("the options screen: a pick applies at once, Cancel reverts, OK and Es
 
   rig.click(318, options_y());
   for (const Row row : {kVariant, kDisplay, kScaling}) {
-    rig.click(choice_x(1), row_y(row));
+    rig.click(row == kVariant ? variant_x(1) : choice_x(1), row_y(row));
   }
   rig.click(kOkX, kButtonsY);
   CHECK(rig.wm.current_screen() == 0);
@@ -377,7 +380,7 @@ TEST_CASE("Alt+Enter saves the fullscreen setting at once, also on the options s
   // reverts the pick and keeps the window's state.
   rig.click(318, options_y());
   REQUIRE(rig.wm.current_screen() == kScreenOptions);
-  rig.click(choice_x(1), row_y(kVariant));
+  rig.click(variant_x(1), row_y(kVariant));
   CHECK(display_choice(1) == kSelectedColor);
   alt_enter();
   CHECK(load_options(file) == RemakeOptions{.fullscreen = false});
@@ -398,7 +401,7 @@ TEST_CASE("Alt+Enter saves the fullscreen setting at once, also on the options s
 
   // OK keeps the picks with the toggled state.
   rig.click(318, options_y());
-  rig.click(choice_x(1), row_y(kVariant));
+  rig.click(variant_x(1), row_y(kVariant));
   alt_enter();
   rig.pass();
   rig.click(kOkX, kButtonsY);

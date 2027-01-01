@@ -29,6 +29,8 @@ oa_add_module(oa_screens
     plan_wnd.cpp
     # The research screen (reswin.cpp).
     res_wnd.cpp
+    # The remake's hints on it: what a technology gives.
+    res_hints.cpp
     screens.cpp
     # The ship design screen (shipwin.cpp).
     ship_des_wnd.cpp

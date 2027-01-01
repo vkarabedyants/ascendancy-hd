@@ -61,6 +61,7 @@ void load_translations(const std::filesystem::path& path) {
   }
   std::erase(text, '\r');
   Translations& t = translations();
+  t = Translations{};
   std::size_t pos = 0;
   while (pos < text.size()) {
     const std::size_t end = std::min(text.find('\n', pos), text.size());
@@ -82,6 +83,12 @@ std::string_view tr(std::string_view english) {
   const auto& texts = translations().texts;
   const auto it = texts.find(english);
   return it == texts.end() ? english : std::string_view(it->second);
+}
+
+std::string_view tr_phrase(std::string_view key) {
+  const auto& texts = translations().texts;
+  const auto it = texts.find(key);
+  return it == texts.end() ? std::string_view() : std::string_view(it->second);
 }
 
 std::string_view translated_help() { return translations().help; }

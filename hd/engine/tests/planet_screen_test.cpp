@@ -167,7 +167,7 @@ TEST_CASE("Planet screen dialogs and keys", "[planet]") {
   CHECK(r.rig.wm.current_screen() != kScreenPlanet);
 }
 
-TEST_CASE("Planet screen: the remake greys the panels that do nothing on a foreign planet", "[planet]") {
+TEST_CASE("Planet screen: the remake greys the build panel of a foreign planet, not its pictures", "[planet]") {
   OA_REQUIRE_GAME_FILES(files);
   PlanetRig r(files, "Zoroaster III");
   const auto greyed = [&](const char* name) { return r.rig.wm.find_window(name)->greyed(); };
@@ -189,10 +189,10 @@ TEST_CASE("Planet screen: the remake greys the panels that do nothing on a forei
   c.selected_planet = foreign;
   r.rig.wm.set_screen(kScreenPlanet, true);
   r.rig.pass();
-  for (const char* name : {"PLRES", "PLIND", "PLPRO", "PLBUILD"}) {
-    CHECK(greyed(name));
+  CHECK(greyed("PLBUILD"));
+  for (const char* name : {"PLRES", "PLIND", "PLPRO", "PLPOP"}) {
+    CHECK_FALSE(greyed(name));
   }
-  CHECK_FALSE(greyed("PLPOP"));
   write_shot(r.rig, "planet_foreign");
   // Clicks do nothing (as in the original); PLPOP's planet dialog opens.
   r.rig.click(60, 50);

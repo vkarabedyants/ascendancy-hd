@@ -348,7 +348,8 @@ PlanetIndex antag_race_ai_choose_colony_site(const Session& session, const Race&
 
 // `Ship_obsolescence` ANTAG 0x4a1cc: the mean level deficit of the parts
 // against the race's best. Original bug kept: the category is read from the
-// gizmo whose id is the slot number, not from the installed gizmo.
+// gizmo whose id is the slot number, not from the installed gizmo. The
+// Antagonizer+ reads the installed gizmo's.
 std::int32_t ship_obsolescence(const Session& session, const Ship& ship, RaceIndex race) {
   const auto& gizmos = session.tables->gizmos;
   // The level of a best gizmo; none (-1) reads the bytes before the table,
@@ -360,6 +361,7 @@ std::int32_t ship_obsolescence(const Session& session, const Ship& ship, RaceInd
   const std::int8_t shield = ship_best_gizmo_for_race(session, kCategoryShield, race);
   const std::int8_t lane_drive =
       ship_race_has_gizmo(session, ship, kGizmoStarLaneHyperdrive) ? kGizmoStarLaneHyperdrive : kGizmoStarLaneDrive;
+  const bool corrected = session.game->variant == Variant::kAntagonizerPlus;
   std::int32_t deficit = 0;
   std::int32_t n = 0;
   for (std::int32_t i = 0; i < ship.slot_count; ++i) {
@@ -368,7 +370,7 @@ std::int32_t ship_obsolescence(const Session& session, const Ship& ship, RaceInd
       continue;
     }
     std::int32_t best = -1;
-    switch (gizmos.at(static_cast<std::size_t>(i)).category) {
+    switch (gizmos.at(static_cast<std::size_t>(corrected ? g : i)).category) {
       case kCategoryWeapon:
         best = level_of(weapon);
         break;

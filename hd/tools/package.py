@@ -90,11 +90,24 @@ README = '''ASCENDANCY HD
   Играть HD.bat                              - на украинском
   Играть HD - Antagonizer (сильный ИИ).bat   - на украинском, новые игры с
                                                усиленным ИИ Antagonizer
+  Играть HD - Antagonizer+ (самый сильный ИИ).bat
+                                             - то же с исправленной ошибкой
+                                               авторов: соперники вовремя меняют
+                                               старые корабли и намного сильнее
   Play HD (English).bat                      - оригинальный английский текст
 
 Переведено всё: меню, справка, обучение, истории рас, дипломатия, титры
 вступления. По-английски остаются имена звёзд и кораблей в старых сохранениях
 и в уроках: они записаны внутри сохранений. В новых играх звёзды украинские.
+
+Уровень ИИ действует на новые игры, сохранение помнит свой. Его можно выбрать
+и в игре: "Налаштування" -> "Варіант гри".
+
+Подсказки
+---------
+На экране исследований наведите указатель на технологию: рядом появится
+подсказка, что она даёт и к чему ведёт. Справа, под словом "Відкриває",
+наведите на здание или устройство: подсказка назовёт его действие и цену.
 
 Экран
 -----
@@ -176,6 +189,9 @@ def main():
     text('Играть HD - Antagonizer (сильный ИИ).bat',
          BAT.format(what='Ascendancy HD in Ukrainian, new games with the Antagonizer AI', data='ua',
                     more=uk + ' --variant antagonizer'), 'ascii')
+    text('Играть HD - Antagonizer+ (самый сильный ИИ).bat',
+         BAT.format(what='Ascendancy HD in Ukrainian, new games with the corrected Antagonizer AI', data='ua',
+                    more=uk + ' --variant antagonizer-plus'), 'ascii')
     text('Play HD (English).bat', BAT.format(what='Ascendancy HD, original English text', data='en', more=''), 'ascii')
     text('КАК ИГРАТЬ HD.txt', README)
     total = sum(os.path.getsize(os.path.join(f, n)) for f, _, ns in os.walk(OUT) for n in ns)

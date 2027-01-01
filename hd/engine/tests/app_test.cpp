@@ -45,6 +45,9 @@ TEST_CASE("command line: the options screen's settings overridden", "[app]") {
   CHECK_FALSE(none.variant.has_value());
   const CommandLine o = parse({"--variant", "antagonizer", "--fullscreen", "--smooth"});
   CHECK(o.variant == game::Variant::kAntagonizer);
+  CHECK(game::parse_variant("antagonizer-plus") == game::Variant::kAntagonizerPlus);
+  CHECK(game::is_antagonizer(game::Variant::kAntagonizerPlus));
+  CHECK_FALSE(game::is_antagonizer(game::Variant::kStandard));
   CHECK(o.fullscreen == true);
   CHECK(o.scaling == Scaling::kSmooth);
   CHECK(parse({"--window", "--variant", "standard"}).fullscreen == false);

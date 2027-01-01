@@ -573,7 +573,7 @@ SaveImage parse_save(std::span<const std::uint8_t> data, std::optional<RawAddres
       in.fail("unknown data after the window state");
     }
     const std::uint32_t variant = in.u32();
-    if (variant != static_cast<std::uint32_t>(Variant::kAntagonizer)) {
+    if (!is_antagonizer(static_cast<Variant>(variant))) {
       in.fail(std::format("unknown game variant {}", variant));
     }
     image.variant = static_cast<Variant>(variant);
@@ -656,7 +656,7 @@ SaveImage save_game(const Session& session) {
   const Cosmos& cosmos = game.cosmos;
   SaveImage image;
   image.cosmos_address = session.cosmos_address != 0             ? session.cosmos_address
-                         : game.variant == Variant::kAntagonizer ? kAntagCosmosAddress
+                         : is_antagonizer(game.variant) ? kAntagCosmosAddress
                                                                  : kPatchCosmosAddress;
   // The header: the game's summary over the stale stack bytes.
   image.header = session.stale_header;

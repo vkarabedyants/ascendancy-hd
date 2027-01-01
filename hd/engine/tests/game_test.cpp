@@ -133,6 +133,8 @@ TEST_CASE("the variant is a trailer after the window state, absent for Standard"
   REQUIRE(bytes.size() == file.size() + 8);
   CHECK(std::equal(file.begin(), file.end(), bytes.begin()));
   CHECK(parse_save(bytes).variant == Variant::kAntagonizer);
+  image.variant = Variant::kAntagonizerPlus;
+  CHECK(parse_save(serialize_save(image)).variant == Variant::kAntagonizerPlus);
   bytes.back() = 9;
   CHECK_THROWS_AS(parse_save(bytes), DataError);
 }

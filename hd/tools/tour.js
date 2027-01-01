@@ -20,7 +20,7 @@ const T = {
   days: [R + ',click:510:67,-150,click:510:67,-150,click:510:67,-150'],
   film1: ['-120,click:318:211,-700'], film2: ['-120,click:318:211,-1700'],
 };
-const run = (exe, args, env) => new Promise(r => { const p = spawn(exe, args, { env: { ...process.env, ...env } }); let o = ''; p.stderr.on('data', d => o += d); p.stdout.on('data', d => o += d); const t = setTimeout(() => p.kill('SIGKILL'), 60000); p.on('close', c => { clearTimeout(t); r([c, o]); }); });
+const run = (exe, args, env) => new Promise(r => { const p = spawn(exe, args, { env: { ...process.env, ...env } }); let o = ''; p.stderr.on('data', d => o += d); p.stdout.on('data', d => o += d); const t = setTimeout(() => p.kill('SIGKILL'), 240000); p.on('close', c => { clearTimeout(t); r([c, o]); }); });
 fs.mkdirSync(out, { recursive: true });
 const frames = k => k.split(',').reduce((n, s) => n + (s[0] === '-' ? +s.slice(1) || 1 : s.startsWith('click') ? 2 : s.startsWith('shift') ? 5 : 1), 0);
 (async () => {

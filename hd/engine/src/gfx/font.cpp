@@ -1,5 +1,6 @@
 #include "gfx/font.h"
 
+#include <algorithm>
 #include <cstdlib>
 #include <vector>
 
@@ -99,17 +100,7 @@ void GameFont::draw_string(Image8& window, int x, int y, std::string_view text, 
   }
 }
 
-int GameFont::draw_wrapped(Image8& window, int x, int y, std::string_view text, int flags, int color, int background,
-                           int width) {
-  if ((flags & kFontWipe) != 0 && background != 0xff) {
-    vfx_pane_wipe(window, pane_, static_cast<std::uint8_t>(background == kDefault ? background_ : background));
-  }
-  translate_[kTextColor] = static_cast<std::uint8_t>(color == kDefault ? kTextColor : color);
-  if (width < 1) {
-    width = pane_.x1 - pane_.x0;
-  }
-  // The wrap, on a copy split at line ends and at the last space that fits.
-  std::string buf(text);
+std::vector<std::size_t> GameFont::wrap(std::string& buf, int width) {
   std::vector<std::size_t> starts{0};
   std::size_t ls = 0;
   std::size_t p = 0;
@@ -135,6 +126,32 @@ int GameFont::draw_wrapped(Image8& window, int x, int y, std::string_view text, 
       ++p;
     }
   }
+  return starts;
+}
+
+int GameFont::wrapped_height(std::string_view text, int width, int* widest) {
+  std::string buf(text);
+  const std::vector<std::size_t> starts = wrap(buf, width);
+  if (widest != nullptr) {
+    *widest = 0;
+    for (const std::size_t start : starts) {
+      *widest = std::max(*widest, string_width(std::string_view(buf.c_str() + start)));
+    }
+  }
+  return (font_.height + 2) * static_cast<int>(starts.size());
+}
+
+int GameFont::draw_wrapped(Image8& window, int x, int y, std::string_view text, int flags, int color, int background,
+                           int width) {
+  if ((flags & kFontWipe) != 0 && background != 0xff) {
+    vfx_pane_wipe(window, pane_, static_cast<std::uint8_t>(background == kDefault ? background_ : background));
+  }
+  translate_[kTextColor] = static_cast<std::uint8_t>(color == kDefault ? kTextColor : color);
+  if (width < 1) {
+    width = pane_.x1 - pane_.x0;
+  }
+  std::string buf(text);
+  const std::vector<std::size_t> starts = wrap(buf, width);
   const int lines = static_cast<int>(starts.size());
   const int lh = font_.height + 2;
   const int h = lh * lines;

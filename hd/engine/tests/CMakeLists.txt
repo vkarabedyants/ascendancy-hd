@@ -34,6 +34,7 @@ add_executable(oa_tests
   end_game_test.cpp
   # The research screen.
   research_screen_test.cpp
+  res_hints_test.cpp
   # The System Display's effect animations.
   star_system_fx_test.cpp
   # The planet status list.

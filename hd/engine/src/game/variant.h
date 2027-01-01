@@ -1,7 +1,9 @@
 // Game variants (`docs/HANDOFF.md`): the rules and AI of `PATCH.EXE` v1.6.5
 // (Standard) or of `ANTAG.EXE` (Antagonizer), chosen for a new game and kept
-// in its saves (`game/save.h`). The list is open-ended: a later variant gets
-// an enum value and an entry of `kVariants`.
+// in its saves (`game/save.h`), or Antagonizer+: the Antagonizer with its
+// authors' mistake in `ship_obsolescence` (`antag_ai.cpp`) put right, so
+// that it replaces its outdated warships. The list is open-ended: a later
+// variant gets an enum value and an entry of `kVariants`.
 #pragma once
 
 #include <array>
@@ -11,7 +13,12 @@
 
 namespace oa::game {
 
-enum class Variant : std::uint32_t { kStandard = 0, kAntagonizer = 1 };
+enum class Variant : std::uint32_t { kStandard = 0, kAntagonizer = 1, kAntagonizerPlus = 2 };
+
+// Whether `variant` has the rules and the AI of `ANTAG.EXE`.
+constexpr bool is_antagonizer(Variant variant) {
+  return variant == Variant::kAntagonizer || variant == Variant::kAntagonizerPlus;
+}
 
 struct VariantInfo {
   Variant variant;
@@ -22,9 +29,10 @@ struct VariantInfo {
 };
 
 // Every variant, in the order the options screen lists them.
-inline constexpr std::array<VariantInfo, 2> kVariants{{
+inline constexpr std::array<VariantInfo, 3> kVariants{{
     {Variant::kStandard, "standard", "Standard"},
     {Variant::kAntagonizer, "antagonizer", "Antagonizer"},
+    {Variant::kAntagonizerPlus, "antagonizer-plus", "Antagonizer+"},
 }};
 
 // Returns the entry of `variant` (the first one, Standard, for a value

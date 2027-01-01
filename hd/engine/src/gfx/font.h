@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "assets/fnt.h"
 #include "assets/pal.h"
@@ -70,7 +71,15 @@ class GameFont {
   int draw_wrapped(Image8& window, int x, int y, std::string_view text, int flags, int color, int background,
                    int width);
 
+  // The height `draw_wrapped` gives `text` wrapped to `width`, and in
+  // `widest`, when given, the width of its longest line.
+  int wrapped_height(std::string_view text, int width, int* widest = nullptr);
+
  private:
+  // Splits `buf` with zeros at its line ends and at the last space that fits
+  // in `width`; returns where the lines start.
+  std::vector<std::size_t> wrap(std::string& buf, int width);
+
   Font font_;
   HazeTable translate_{};
   Pane pane_;

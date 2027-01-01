@@ -8,10 +8,12 @@
 
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <vector>
 
 #include "screens/camera3d.h"
+#include "screens/res_hints.h"
 #include "ui/gwindow.h"
 #include "ui/winmgr.h"
 
@@ -95,6 +97,19 @@ class ResWnd final : public GWindow {
   const std::array<std::uint16_t, kMaxItems>& draw_order() const { return order_; }
   std::uint16_t hovered() const { return hovered_; }
   std::uint32_t motion() const { return motion_; }
+  // The remake's hints: the item the info column tells of (`kNone`: the
+  // project), and the item or its fruit the hint on the screen is about.
+  std::uint16_t focus() const { return focus_; }
+  std::uint16_t hinted_item() const { return hint_item_; }
+  const std::optional<Fruit>& hinted_fruit() const { return hint_fruit_; }
+  // Where the last hint was drawn.
+  const Pane& hint_box() const { return hint_box_; }
+  // Where the info column drew the fruits.
+  struct FruitPlace {
+    Pane pane;
+    Fruit fruit;
+  };
+  const std::vector<FruitPlace>& fruit_places() const { return fruits_; }
 
  private:
   game::Session* core() const;
@@ -110,6 +125,11 @@ class ResWnd final : public GWindow {
   void draw_tree();
   void draw_info();
   void draw_title();
+  // The remake's hints (with a translation that has them, `res_hints.h`):
+  // the info column keeps the item pointed at while the pointer goes to its
+  // fruits, and a box tells what the item or the fruit pointed at gives.
+  void update_hint();
+  void draw_hint();
   // A button message: toggles the motion bits (`docs/11-screens.md`).
   void toggle_motion(int message, int button);
 
@@ -126,6 +146,16 @@ class ResWnd final : public GWindow {
   bool redraw_info_ = false;
   bool redraw_tree_ = false;
   std::uint32_t motion_ = 0;
+  // The hints: the column's item, the item the pointer has rested on and
+  // since when, the last time the pointer was on the column's item.
+  std::uint16_t focus_ = kNone;
+  std::uint16_t candidate_ = kNone;
+  std::uint32_t candidate_since_ = 0;
+  std::uint32_t focus_seen_ = 0;
+  std::uint16_t hint_item_ = kNone;
+  std::optional<Fruit> hint_fruit_;
+  Pane hint_box_;
+  std::vector<FruitPlace> fruits_;
 };
 
 // Adds `ResWnd` (TYPE 9) to `factory`.
