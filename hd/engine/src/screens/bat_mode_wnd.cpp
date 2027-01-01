@@ -16,6 +16,7 @@
 #include "game/planet.h"
 #include "game/session.h"
 #include "game/ship.h"
+#include "gfx/hd_sky.h"
 #include "gfx/vfx_poly.h"
 #include "screens/bat_control_wnd.h"
 #include "screens/cos_wnd.h"
@@ -704,6 +705,11 @@ void BatModeWnd::draw_list(const std::vector<int>& list) {
           vfx_line_draw(screen, pane_, item.x - ox, item.y - oy, to.x - ox, to.y - oy, kBeamColor);
           vfx_line_draw(screen, pane_, item.x, item.y, to.x, to.y, kBeamCore);
         } else {
+          if (item.kind == ItemKind::kStar) {
+            const double size = d(item.bx1 - item.bx0) * static_cast<std::uint32_t>(item.draw_scale) * d(kOneScale);
+            vfx_shine(screen, pane_, item.shapes->at(static_cast<std::size_t>(item.frame)), item.x, item.y,
+                      static_cast<float>(std::min(size * 4.0, 400.0)));
+          }
           HdCanvas* twin = item.kind == ItemKind::kEffect ? screen.hd() : nullptr;
           if (twin != nullptr) {
             twin->set_moment(item.shown);
@@ -905,6 +911,10 @@ void BatModeWnd::draw_caption() {
 
 void BatModeWnd::draw(int /*mode*/) {
   vfx_pane_wipe(wm_.screen(), pane_, background_);
+  if (const game::Session* s = core()) {  // HD: what the original leaves black
+    const auto star = static_cast<std::uint32_t>(s->game->cosmos.selected_star);
+    vfx_sky(wm_.screen(), pane_, {.rotation = camera_.rotation, .focal = camera_.focal, .cx = cx_, .cy = cy_, .seed = star + 1U});
+  }
   draw_list(backdrops_);
   draw_stars();
   draw_list(back_);

@@ -5,9 +5,12 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
+#include <iostream>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -17,6 +20,7 @@
 #include "assets/hd_store.h"
 #include "core/hd_canvas.h"
 #include "core/image.h"
+#include "gfx/hd_sky.h"
 #include "gfx/vfx.h"
 #include "test_dirs.h"
 #include "ui/hd_film.h"
@@ -146,15 +150,16 @@ TEST_CASE("hd: the pack's fonts serve the original's font and a longer translati
   CHECK_FALSE(store.font("data\\bigfont.fnt", 3, 2, {1, 0, 2}));
 }
 
+// 12 x 8 pixels, black but for (5, 3) of (200, 100, 0), (5, 4) white,
+// (0, 0) of (40, 20, 10) and (11, 7) of (2, 2, 2).
+constexpr std::array<std::uint8_t, 86> kPng = {
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00,
+    0x00, 0x0c, 0x00, 0x00, 0x00, 0x08, 0x08, 0x02, 0x00, 0x00, 0x00, 0x42, 0x86, 0x89, 0xa6, 0x00, 0x00, 0x00,
+    0x1d, 0x49, 0x44, 0x41, 0x54, 0x78, 0xda, 0x63, 0xd0, 0x10, 0xe1, 0x62, 0x18, 0x38, 0x70, 0x22, 0x85, 0x08,
+    0x45, 0xff, 0xff, 0xff, 0x67, 0x18, 0x50, 0xc0, 0xc4, 0xc4, 0x04, 0x00, 0x9e, 0xf3, 0x04, 0x76, 0xc1, 0xf0,
+    0xe7, 0x81, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82};
+
 TEST_CASE("hd: explosions are light, with pictures between the frames", "[hd]") {
-  // 12 x 8 pixels, black but for (5, 3) of (200, 100, 0), (5, 4) white,
-  // (0, 0) of (40, 20, 10) and (11, 7) of (2, 2, 2).
-  constexpr std::array<std::uint8_t, 86> kPng = {
-      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00,
-      0x00, 0x0c, 0x00, 0x00, 0x00, 0x08, 0x08, 0x02, 0x00, 0x00, 0x00, 0x42, 0x86, 0x89, 0xa6, 0x00, 0x00, 0x00,
-      0x1d, 0x49, 0x44, 0x41, 0x54, 0x78, 0xda, 0x63, 0xd0, 0x10, 0xe1, 0x62, 0x18, 0x38, 0x70, 0x22, 0x85, 0x08,
-      0x45, 0xff, 0xff, 0xff, 0x67, 0x18, 0x50, 0xc0, 0xc4, 0xc4, 0x04, 0x00, 0x9e, 0xf3, 0x04, 0x76, 0xc1, 0xf0,
-      0xe7, 0x81, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82};
   std::string picture;
   for (const std::uint32_t v : {12U, 8U, 4U, 1U, static_cast<std::uint32_t>(kPng.size())}) {
     put_u32(picture, v);
@@ -196,6 +201,97 @@ TEST_CASE("hd: explosions are light, with pictures between the frames", "[hd]") 
   CHECK(other->width == 16);
   CHECK(other->margin_x == 0);
   CHECK(other->alpha.empty());
+}
+
+TEST_CASE("hd: a light with a body hides what is behind its dark parts", "[hd]") {
+  // The body's opacity (zlib): 128 at (0, 0), 200 at (11, 7), 0 elsewhere.
+  constexpr std::array<std::uint8_t, 13> kBody = {0x78, 0xda, 0x6b, 0x60, 0xa0, 0x29, 0x38, 0x01, 0x00, 0x31, 0x28, 0x01, 0x49};
+  const test::TempDir dir("oa_hd");
+  const auto write = [&](const char* name, std::size_t body) {
+    std::string picture;
+    for (const std::uint32_t v : {12U, 8U, 4U | 1U, 1U, static_cast<std::uint32_t>(kPng.size())}) {
+      put_u32(picture, v);
+    }
+    picture.append(kPng.begin(), kPng.end());
+    put_u32(picture, static_cast<std::uint32_t>(body));
+    picture.append(kBody.begin(), kBody.begin() + static_cast<std::ptrdiff_t>(body));
+    std::string file = "OAHD";
+    for (const std::uint32_t v : {1U, 1U, 24U, 0U, static_cast<std::uint32_t>(picture.size())}) {
+      put_u32(file, v);
+    }
+    write_file(dir.path / "frames" / name, file + picture);
+  };
+  write("sun_shp.hdp", kBody.size());
+  write("cut_shp.hdp", kBody.size() / 2);
+  HdStore store(dir.path);
+  const auto f = store.load("sun_shp", 0, 1, 1, {7}, HdColors{});
+  REQUIRE(f->width == 12);
+  CHECK(f->margin_x == 4);
+  CHECK(f->alpha[0] == 128);
+  CHECK(f->alpha[1] == 0);
+  CHECK(f->alpha[3 * 12 + 5] == 250);
+  CHECK(f->alpha[7 * 12 + 11] == 200);
+  CHECK((f->pixels[7 * 12 + 11] & 255U) <= 4);
+  // Without the whole of it: the original's picture.
+  CHECK(store.load("cut_shp", 0, 1, 1, {7}, HdColors{})->width == 4);
+}
+
+TEST_CASE("hd: the sky is drawn in its pane of the twin only", "[hd]") {
+  Image8 plain(64, 48);
+  Image8 screen(64, 48);
+  screen.enable_hd();
+  screen.hd_canvas()->set_palette(ramp());
+  const Pane pane{8, 4, 55, 43};
+  SkyView view{.focal = 40, .cx = 24, .cy = 20, .seed = 3};
+  const auto draw = [&] {
+    vfx_pane_wipe(screen, Pane{0, 0, 63, 47}, 0);
+    vfx_sky(screen, pane, view);
+    const HdCanvas& hd = *screen.hd_canvas();
+    return std::vector<std::uint32_t>(hd.row(0), hd.row(0) + static_cast<std::ptrdiff_t>(hd.width()) * hd.height());
+  };
+  vfx_sky(plain, pane, view);  // no twin: nothing
+  const std::vector<std::uint32_t> first = draw();
+  CHECK(std::ranges::all_of(plain.pixels(), [](std::uint8_t v) { return v == 0; }));
+  CHECK(std::ranges::equal(plain.pixels(), screen.pixels()));
+  const std::uint32_t black = screen.hd_canvas()->colors()[0];
+  bool outside = true;
+  std::size_t lit = 0;
+  for (std::size_t i = 0; i < first.size(); ++i) {
+    const int x = static_cast<int>(i % (64 * kHdScale)) / kHdScale;
+    const int y = static_cast<int>(i / (64 * kHdScale)) / kHdScale;
+    if (x < pane.x0 || x > pane.x1 || y < pane.y0 || y > pane.y1) {
+      outside = outside && first[i] == black;
+    } else if ((first[i] & 0xffffffU) != 0) {
+      ++lit;
+    }
+  }
+  CHECK(outside);
+  CHECK(lit > 100);
+  // The same view is the same sky; a turned camera and another star's are not.
+  CHECK(draw() == first);
+  view.rotation = {0, 0, 1, 0, 1, 0, -1, 0, 0};
+  CHECK(draw() != first);
+  view.rotation = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+  CHECK(draw() == first);
+  view.seed = 4;
+  CHECK(draw() != first);
+}
+
+TEST_CASE("hd show: the cost of a turning sky", "[.hdsky]") {
+  Image8 screen(kScreenWidth, kScreenHeight);
+  screen.enable_hd();
+  screen.hd_canvas()->set_palette(ramp());
+  const Pane pane{6, 6, 466, 473};
+  for (const bool turning : {false, true}) {
+    const auto t0 = std::chrono::steady_clock::now();
+    for (int i = 0; i < 100; ++i) {
+      const float a = turning ? static_cast<float>(i) * 0.03F : 0;
+      vfx_sky(screen, pane, {.rotation = {std::cos(a), 0, std::sin(a), 0, 1, 0, -std::sin(a), 0, std::cos(a)},
+                             .focal = 700, .cx = 230, .cy = 233, .seed = 5});
+    }
+    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    std::cout << (turning ? "turning: " : "still: ") << ms / 100 << " ms\n";
+  }
 }
 
 TEST_CASE("hd: films with a picture outside the screen are refused", "[hd]") {

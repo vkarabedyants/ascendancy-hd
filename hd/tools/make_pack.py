@@ -25,6 +25,8 @@ HD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(HD, 'tools'))
 import blasts  # noqa: E402
 import gamefiles as gf  # noqa: E402
+import lights  # noqa: E402
+import pointers  # noqa: E402
 
 GAME = os.path.join(os.path.dirname(HD), 'Ascendancy', 'GAME')
 WORK = os.path.join(HD, 'work')
@@ -44,6 +46,8 @@ def group_of(key, w, h, race_share):
         return 'unused'
     if key in blasts.FILES:
         return 'blast'
+    if key in lights.GROUPS:
+        return lights.GROUPS[key]
     if key in ('cos_star_shp',):
         return 'star'
     if key in ('cos_ship_shp', 'shipicon_shp'):
@@ -121,15 +125,15 @@ def extract(only=()):
             on = px >= 0
             rgb = colors[px.clip(0)]
             race = on & (px >= 16) & (px <= 19)
-            group = group_of(key, w, h, race.sum() / on.sum())
+            group = 'pointer' if (key, i) in pointers.FRAMES else group_of(key, w, h, race.sum() / on.sum())
             name = f'{key}__{i}'
             plan.append({'file': key, 'frame': i, 'group': group, 'w': w, 'h': h, 'x0': x0, 'y0': y0,
                          'alpha': bool(not on.all()), 'race': round(float(race.sum() / on.sum()), 3)})
             Image.fromarray(np.dstack([rgb, on * 255]).astype(np.uint8)).save(
                 os.path.join(WORK, 'lo', name + '.png'), compress_level=1)
-            if group in ('unused', 'star', 'icon', 'planet'):
+            if group in ('unused', 'star', 'icon', 'planet', 'sun', 'pointer'):
                 continue
-            if group == 'blast':  # light on black, without the dithering
+            if group in ('blast', 'galaxy', 'bolt'):  # light on black, without the dithering
                 clean = undithered(np.pad(rgb * on[..., None], ((PAD, PAD), (PAD, PAD), (0, 0))).astype(float))
                 clean = clean + .6 * (clean - blur(clean, 1))
                 Image.fromarray(clean.clip(0, 255).astype(np.uint8)).save(
@@ -264,43 +268,6 @@ def blur(a, r):
     return (c[n:, n:] - c[:-n, n:] - c[n:, :-n] + c[:-n, :-n]) / (n * n)
 
 
-def draw_star(px, colors):
-    """A star or a planet of the map: a round glow with the original's light."""
-    h, w = px.shape
-    on = px >= 0
-    rgb = colors[px.clip(0)].astype(float) * on[..., None]
-    lum = rgb.max(2)
-    if lum.max() < 1:
-        return None
-    s = K * 4
-    ys, xs = np.mgrid[0:h * s, 0:w * s]
-    light = lum / lum.sum()
-    cy = ((np.arange(h) + .5) * light.sum(1)).sum() * s
-    cx = ((np.arange(w) + .5) * light.sum(0)).sum() * s
-    r = np.hypot(xs + .5 - cx, ys + .5 - cy) / s
-    yy, xx = np.mgrid[0:h, 0:w]
-    rr = np.hypot(xx + .5 - cx / s, yy + .5 - cy / s)
-    size = np.sqrt(on.sum() / np.pi)
-    # The original's colour by distance from the middle.
-    edges = np.arange(0, size + 1.5, .5)
-    prof = []
-    for e in edges:
-        k = np.exp(-((rr - e) / .45) ** 2)
-        prof.append((rgb * k[..., None]).sum((0, 1)) / max(k.sum(), 1e-6))
-    prof = np.array(prof)
-    prof[0] = rgb.reshape(-1, 3)[lum.argmax()]
-    out = np.dstack([np.interp(r, edges, prof[:, c]) for c in range(3)])
-    value = out.max(2)
-    alpha = np.clip((size + .35 - r) / .9, 0, 1) ** .8
-    peak = np.maximum(value, 1)
-    alpha = np.minimum(alpha, 1)
-    out = out * (np.maximum(value, 24) / peak)[..., None]
-    small = lambda a: a.reshape(h * K, s // K, w * K, s // K, -1).mean((1, 3))
-    a4 = small(alpha[..., None])[..., 0]
-    c4 = small(out * alpha[..., None]) / np.maximum(a4, 1e-3)[..., None]
-    return c4.clip(0, 255), a4.clip(0, 1) * 255
-
-
 def draw_icon(px):
     """A sign of a few pixels: its outline smoothed (shade 0..3 kept)."""
     on = px >= 0
@@ -383,8 +350,14 @@ def keep_sparks(alpha, on):
     return pic[K:-K, K:-K]
 
 
+# The pictures with a sky of their own.
+STARRY = ('_tmp', '_gif', '17np_shp', '10status_shp', 'help_shp')
+
+
 def specks(rgb, lo, on):
-    """Stars of a single pixel, which the network takes for noise and wipes, are drawn again as small dots of light."""
+    """Stars of a single pixel, which the network takes for noise and wipes, are drawn again as small dots of light.
+
+    Only for the pictures with a sky: elsewhere the lone pixels are dithering, and came back as coloured dots."""
     h, w = lo.shape[:2]
     rgb = np.asarray(rgb).astype(float)
     p = np.pad(lo, ((1, 1), (1, 1), (0, 0)), mode='edge')
@@ -413,7 +386,7 @@ def picture(p, lo_dir=os.path.join(WORK, 'lo')):
     on = lo[..., 3] > 0
     alpha = matte = shade = None
     g = p['group']
-    if g in ('star', 'icon'):
+    if g in ('star', 'icon', 'sun', 'galaxy', 'bolt', 'pointer', 'ball'):
         return None
     if g == 'planet':
         rgb, alpha = planet(p)
@@ -437,7 +410,9 @@ def picture(p, lo_dir=os.path.join(WORK, 'lo')):
     elif g == 'surface':
         rgb = surface(name, grow(lo[..., :3], on))
     else:
-        rgb = specks(up(PHOTO, name), lo[..., :3].astype(float), on)
+        rgb = up(PHOTO, name)
+        if p['file'].endswith(STARRY):
+            rgb = specks(rgb, lo[..., :3].astype(float), on)
     if g != 'race':
         rgb = true_colours(rgb, grow(lo[..., :3], on))
     return rgb, alpha, matte, shade
@@ -506,6 +481,22 @@ def blast_frame(job):
     return [blasts.encode(b.picture(i, step)[2]) for step in range(blasts.MOMENTS)]
 
 
+def shining(p, px, pal):
+    """A frame of what gives light (`lights.py`)."""
+    on, lo = px >= 0, pal[px.clip(0)].astype(float)
+    group, number = p['group'], p['frame']
+    if group == 'star' and number == 52:  # the question mark
+        return encode_frame(smooth_up(grow(lo, on), Image.BICUBIC), draw_icon(px), None, None)
+    if group == 'star':
+        drawn = lights.map_star(lo, on)
+    elif group == 'sun':
+        drawn = lights.sun(number, lo, on)
+    else:
+        big = up(PHOTO, f"{p['file']}__{number}.l").astype(np.float32)
+        drawn = lights.galaxy(number, lo, on, big) if group == 'galaxy' else lights.bolt(big)
+    return b'' if drawn is None else lights.encode(drawn)
+
+
 def pack_file(job):
     key, plan, pal, drawn = job
     blobs = []
@@ -513,9 +504,16 @@ def pack_file(job):
         if p['group'] in ('empty', 'unused'):
             blobs.append(b'')
             continue
-        if p['group'] == 'star':
-            d = draw_star(drawn[p['frame']], pal)
-            blobs.append(b'' if d is None else encode_frame(d[0], d[1], None, None))
+        if p['group'] in ('star', 'sun', 'galaxy', 'bolt'):
+            blobs.append(shining(p, drawn[p['frame']], pal))
+            continue
+        if p['group'] == 'ball':
+            look = [(pal[q.clip(0)] * (q >= 0)[..., None]).astype(float) for q in (drawn[p['frame']], drawn[p['frame'] % 2])]
+            big = up(PHOTO, f"{key}__{p['frame']}")
+            blobs.append(encode_frame(*lights.ball(p['frame'], look[0], drawn[p['frame']] >= 0, big, look[1]), None, None))
+            continue
+        if p['group'] == 'pointer':
+            blobs.append(encode_frame(*pointers.draw(key, p['frame'], p['w'], p['h']), None, None))
             continue
         if p['group'] == 'icon':
             px = drawn[p['frame']]
@@ -540,7 +538,12 @@ def pack_file(job):
 METHOD = {'picture': PHOTO, 'surface': PHOTO + ' without the dithering, + grain', 'race': CLEAN + ', race matte',
           'planet': "the game's own picture of the planet's screen, four times larger",
           'blast': PHOTO + ' without the dithering, as light; flames, sparks, glow and the pictures between drawn',
-          'star': 'drawn (glow)', 'icon': 'drawn (smoothed outline)', 'unused': 'left out: never shown',
+          'sun': "drawn as light: the original's broad colours, grain, corona",
+          'galaxy': PHOTO + ' without the dithering, as light; dust and small stars drawn',
+          'bolt': PHOTO + ' without the dithering, as light with a glow',
+          'star': 'drawn as light', 'icon': 'drawn (smoothed outline)', 'pointer': 'drawn',
+          'ball': "drawn from the original's colours; the beacon: " + PHOTO,
+          'unused': 'left out: never shown',
           'empty': 'no pixels in the original'}
 
 
@@ -563,7 +566,7 @@ def pack(only=()):
         if key in blasts.FILES:
             moving += [(key, plan, i) for i in range(len(plan))]
             continue
-        need = any(p['group'] in ('star', 'icon') for p in plan)
+        need = any(p['group'] in ('star', 'icon', 'sun', 'galaxy', 'bolt', 'pointer', 'ball') for p in plan)
         jobs.append((key, plan, pal, [None if f is None else f[2] for f in frames[key]] if need else None))
     total = 0
     with ProcessPoolExecutor(6) as ex:
@@ -640,6 +643,31 @@ def check_blast(key, plan, pal, table, data):
     return bad
 
 
+# A glow is added, so there may be more light than in the original: how alike, how far off in hue, how much light.
+LIKE = {'sun': (.90, .12, (.6, 1.9)), 'galaxy': (.72, .16, (.5, 4)), 'bolt': (.80, .22, (.5, 4)), 'star': (.80, .25, (.4, 6))}
+
+
+def check_light(what, p, pal, lo, blob):
+    """A picture of light: around its place, where the original has it, in its colours."""
+    flags, pic = blasts.decode(blob)
+    h, w = pic.shape[:2]
+    mx, my = w - p['w'] * K, h - p['h'] * K
+    if flags != (blasts.LIGHT | (lights.SOLID if p['group'] == 'sun' and lights.SUNS[p['frame']][0] else 0)):
+        return [f'{what}: flags {flags}']
+    if min(mx, my) < 0 or mx % 2 or my % 2 or max(w, h) > 2048:
+        return [f'{what}: {w}x{h} for {p["w"]}x{p["h"]}']
+    part = pic[my // 2:h - my // 2, mx // 2:w - mx // 2].reshape(p['h'], K, p['w'], K, 3).mean((1, 3))
+    want = pal[lo.clip(0)] * (lo >= 0)[..., None]
+    a, b = (blur(np.pad(x.astype(float), ((8, 8), (8, 8), (0, 0))), 2) for x in (part, want))
+    like = np.corrcoef(a.max(2).ravel(), b.max(2).ravel())[0, 1]
+    hue = np.abs(a.sum((0, 1)) / a.sum() - b.sum((0, 1)) / b.sum()).max()
+    gain = a.sum() / b.sum()
+    low, far, (least, most) = LIKE[p['group']]
+    if like < low or hue > far or not least < gain < most:
+        return [f'{what} ({p["group"]}): likeness {like:.2f}, hue off by {hue:.2f}, light {gain:.2f}']
+    return []
+
+
 def check_file(job):
     key, plan, pal, table = job
     bad = []
@@ -656,6 +684,10 @@ def check_file(job):
         if p['group'] in ('empty', 'unused'):
             continue
         what = f"{key} {p['frame']}"
+        o, n = struct.unpack_from('<QI', data, 12 + 12 * p['frame'])
+        if p['group'] in LIKE and not (p['group'] == 'star' and p['frame'] == 52) and o:
+            bad += check_light(what, p, pal, lo, data[o:o + n])
+            continue
         got = read_frame(data, p['frame'])
         if got is None:
             if p['group'] != 'star' or pal[lo[lo >= 0]].max() > 0:
@@ -681,15 +713,16 @@ def check_file(job):
         yy, xx = np.mgrid[0:p['h'], 0:p['w']]
         shift = np.hypot((a1 * xx).sum() / a1.sum() - xx[on].mean(), (a1 * yy).sum() / a1.sum() - yy[on].mean()) \
             if a1.sum() else 99
+        drawn = p['group'] == 'pointer'  # a few pixels of outline: a smooth one covers them differently
         tiny = p['group'] in ('star', 'icon') or on.sum() < 60 or on.mean() < .03
-        if not (.4 if tiny else .85) < area < (2.2 if tiny else 1.15) or shift > (1.5 if tiny else .6):
+        if not (.4 if tiny else .85) < area < (2.2 if tiny else 1.15) or shift > (1.5 if tiny else 1.2 if drawn else .6):
             bad.append(f'{what} ({p["group"]}): area {area:.2f}, shift {shift:.2f}')
         # Colour: the mean of the picture, and of its blocks.
         both = on & (a1 > .5)
         if both.any() and p['group'] != 'star':
             mean = np.abs(c1[both].mean(0) - want[both].mean(0)).max()
             local = np.abs(blur(np.where(both[..., None], c1 - want, 0), 2)).mean()
-            if mean > 14 or local > 14:
+            if mean > (25 if drawn else 14) or local > 14:
                 bad.append(f'{what} ({p["group"]}): colour off by {mean:.0f}, locally {local:.0f}')
     return bad
 

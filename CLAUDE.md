@@ -44,7 +44,7 @@ The validator reports no errors now, only a dozen length warnings: any ERROR is 
 
 ```powershell
 pwsh -File hd\build.ps1 -Tests                         # build the engine (compiler in hd\toolchain)
-_work\venv\Scripts\python.exe hd\tools\make_pack.py pack [prefix..]   # upscaled pictures -> hd\pack
+_work\venv\Scripts\python.exe hd\tools\make_pack.py pack [prefix..]   # upscaled pictures -> hd\pack (explosions take 8 min, the rest under one: name prefixes)
 _work\venv\Scripts\python.exe hd\tools\make_pack.py check            # every frame: loads, 4x, right place
 _work\venv\Scripts\python.exe hd\tools\package.py  # hd\ + translations -> AscendancyHD\ (keeps its saves)
 node hd\tools\tour.js <data folder> <out> [filter] [parallel]  # screens: 640x480 frame must equal the original engine's
@@ -86,7 +86,7 @@ The game renders 640x480 in 256 colors, so image quality comes only from scaling
 
 ### HD version (`hd/`, output `AscendancyHD/`)
 
-`hd/engine` is OpenAscendance (C++20, SDL3, MIT) with an HD layer. The game's 8-bit 640x480 screen is untouched and must stay bit-exact; beside it lives a 2560x1920 twin (`HdCanvas`, pixels `0xIIRRGGBB`, II = palette index), and each `vfx_*` drawing function draws in both (`src/gfx/hd_draw.cpp`). `HdStore` (`src/assets/hd_store.cpp`) reads the pack and falls back to the enlarged original for a missing frame; `override/<file>/<n>.png` replaces a frame. The battle's explosions are not enlarged frames but light drawn by `hd/tools/blasts.py` (`.hdp` version 2: four moments per original frame, chosen by `HdCanvas::set_moment`, opacity from brightness, margins beyond the original's frame). Race-coloured frames carry a matte and a shade plane, so palette tables recolour them. Full screen stretches the 4:3 picture over the display unless `options.cfg` says otherwise (`Display::place`). `tr()` translates the engine's own texts from `hd/lang/uk.txt`.
+`hd/engine` is OpenAscendance (C++20, SDL3, MIT) with an HD layer. The game's 8-bit 640x480 screen is untouched and must stay bit-exact; beside it lives a 2560x1920 twin (`HdCanvas`, pixels `0xIIRRGGBB`, II = palette index), and each `vfx_*` drawing function draws in both (`src/gfx/hd_draw.cpp`). `HdStore` (`src/assets/hd_store.cpp`) reads the pack and falls back to the enlarged original for a missing frame; `override/<file>/<n>.png` replaces a frame. The battle's explosions are not enlarged frames but light drawn by `hd/tools/blasts.py` (`.hdp` version 2: four moments per original frame, chosen by `HdCanvas::set_moment`, opacity from brightness, margins beyond the original's frame). Suns, galaxies, shots, map stars and lane balls are drawn by `hd/tools/lights.py` (light too; a sun adds its body's opacity, flags 4|1), pointers by `hd/tools/pointers.py`. The sky and the sun's shine in the system view are the engine's own (`src/gfx/hd_sky.cpp`), in the twin only; the star map has none on purpose, extra stars would read as real ones. Race-coloured frames carry a matte and a shade plane, so palette tables recolour them. Full screen stretches the 4:3 picture over the display unless `options.cfg` says otherwise (`Display::place`). `tr()` translates the engine's own texts from `hd/lang/uk.txt`.
 
 The pack is made by a neural network on a shared Intel GPU, which can silently return garbage under load: `make_pack.py` checks every output against its source, and nothing should skip that check.
 

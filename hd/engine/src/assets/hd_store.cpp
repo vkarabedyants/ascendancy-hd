@@ -177,9 +177,10 @@ std::uint32_t closest_other(std::uint32_t c, const HdColors& colors) {
 
 // Makes `f` of a picture of light on black, `w` x `h`: a colour as bright as
 // it can be, and as opaque as gives back the picture over black. The hot parts
-// hide what is behind them, the glow only adds to it.
+// hide what is behind them, the glow only adds to it. `body`, when there is
+// one, is the opacity of what shines: a dark part of it hides as well.
 bool from_light(HdFrame& f, std::uint32_t w, std::uint32_t h, const std::vector<std::span<const std::uint8_t>>& strips,
-                const HdColors& colors) {
+                const std::vector<std::uint8_t>& body, const HdColors& colors) {
   const auto lo_w = static_cast<std::uint32_t>(f.width);
   const auto lo_h = static_cast<std::uint32_t>(f.height);
   if (w < lo_w || h < lo_h || w > 4096 || h > 4096 || ((w - lo_w) & 1U) != 0 || ((h - lo_h) & 1U) != 0) {
@@ -219,12 +220,13 @@ bool from_light(HdFrame& f, std::uint32_t w, std::uint32_t h, const std::vector<
     const stbi_uc* p = px.get();
     for (std::size_t i = begin; i < end; ++i, p += 3) {
       const std::uint32_t top = std::max({p[0], p[1], p[2]});
-      if (top < 3) {  // the compression's noise
+      const std::uint32_t solid = body.empty() ? 0U : body[i];
+      if (top < 3 && solid == 0) {  // the compression's noise
         pixels[i] = index << 24;
         alpha[i] = 0;
         continue;
       }
-      const std::uint32_t a = std::min(255U, top + top / 4);
+      const std::uint32_t a = std::max({std::min(255U, top + top / 4), solid, 1U});
       const auto full = [&](std::uint32_t c) { return std::min(255U, (c * 255U + a / 2) / a); };
       pixels[i] = (index << 24) | (full(p[0]) << 16) | (full(p[1]) << 8) | full(p[2]);
       alpha[i] = static_cast<std::uint8_t>(a);
@@ -560,7 +562,17 @@ std::shared_ptr<HdFrame> HdStore::load(const std::string& file, std::size_t inde
       }
       std::vector<std::span<const std::uint8_t>> parts(strips);
       std::ranges::generate(parts, [&] { return r.chunk(); });
-      return from_light(*f, fw, fh, parts, colors);
+      std::vector<std::uint8_t> body;
+      if ((flags & kFlagAlpha) != 0) {
+        if (fw > 4096 || fh > 4096) {
+          return false;
+        }
+        body = inflate(r.chunk(), std::size_t{fw} * fh);
+        if (body.empty()) {
+          return false;
+        }
+      }
+      return from_light(*f, fw, fh, parts, body, colors);
     }
     if (fw != static_cast<std::uint32_t>(f->width) || fh != static_cast<std::uint32_t>(f->height) || strips == 0 ||
         strips > 64) {
