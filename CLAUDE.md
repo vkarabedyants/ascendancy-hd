@@ -8,7 +8,7 @@ A Windows 11 port and Ukrainian localization of the DOS game Ascendancy (1995): 
 
 `Ascendancy/ДОКУМЕНТАЦИЯ.md` (in Russian) is the project log: current status, what is still unverified in-game, next steps, and the reasoning behind graphics and font choices. Read it before continuing work and update it when status changes. `Ascendancy/КАК ИГРАТЬ.txt` is the player-facing readme.
 
-The git repository holds only our own work: tools, translations, documents, launchers and the HD engine. The game's data, everything derived from it (archives, `_work/cob*`, `hd/pack`, `AscendancyHD/`) and downloaded binaries are ignored, so they cannot be recovered from history; never add them.
+The git repository is public on GitHub (`README.md` is its front page) and holds only our own work: tools, translations, documents, launchers and the HD engine. The game's data, everything derived from it (archives, `_work/cob*`, `hd/pack`, `AscendancyHD/`) and downloaded binaries are ignored, so they cannot be recovered from history; never add them.
 
 ## Commands
 

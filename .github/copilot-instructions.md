@@ -51,7 +51,7 @@ Useful format-specific commands:
 - Extract a COB archive: `node tools\cob.js extract Ascendancy\GAME\ASCEND00.COB _work\cob00`
 - Inspect a font: `node tools\fnt.js info Ascendancy\GAME\smfont.fnt`
 - Render a font sheet: `node tools\fnt.js sheet Ascendancy\GAME\smfont.fnt _work\sheet.png`
-- Rebuild UTF-8 Ukrainian fonts into an archive: `node tools\build-fonts.js Ascendancy\GAME\ASCEND01.COB Ascendancy\GAME\ASCEND01.COB _work`
+- Rebuild UTF-8 Ukrainian fonts into an archive: `node tools\build-fonts.js Ascendancy\GAME\ASCEND01.COB Ascendancy\GAME\ASCUA01.COB _work` (never the same file twice: that would overwrite the original)
 - Build the intro font: `_work\venv\Scripts\python.exe tools\intro_font.py _work\cob02\data\intro.fnt _work\intro-uk.fnt C:\Windows\Fonts\palatinlin.ttf`
 
 There is no package manifest, formal unit-test runner, or configured linter. Structural validation is the primary automated check.
