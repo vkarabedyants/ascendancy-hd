@@ -41,6 +41,7 @@
 namespace oa {
 
 struct Shape;
+struct HdGlobe;
 
 // The pictures of a frame that has some between it and the next one: one for
 // each tick it is shown.
@@ -72,6 +73,8 @@ struct HdFrame {
 
   // Halved copies, for the draws at a smaller scale (made when first used).
   std::vector<std::unique_ptr<HdFrame>> mips;
+  // A planet's picture laid out flat (`hd_globe_of`, made when first used).
+  std::shared_ptr<const std::vector<HdGlobe>> globe;
 
   std::size_t bytes() const;
   // Gives each pixel the index of the neighbouring original pixel whose

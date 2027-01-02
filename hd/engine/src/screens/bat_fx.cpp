@@ -13,6 +13,7 @@
 #include "game/race.h"
 #include "game/session.h"
 #include "game/ship.h"
+#include "gfx/hd_light.h"
 #include "gfx/vfx_poly.h"
 #include "screens/bat_control_wnd.h"
 #include "screens/bat_mode_wnd.h"
@@ -26,6 +27,7 @@ using game::f32;
 double d(float v) { return static_cast<double>(v); }
 
 // The gizmos with an effect of their own (`BatModeWnd_effect_tick`).
+constexpr std::uint8_t kFlashColor = 0xf3;
 constexpr int kGizmoFleetDisperser = 40;
 constexpr int kGizmoGravityDistorter = 39;
 constexpr int kGizmoLaneBlocker = 32;
@@ -289,12 +291,15 @@ bool BatModeWnd::fx_move() {
     item.fx_position = 0;
     fx_pos_[0] = ship.position;
     phase_ = 0;
+    begin_trail(item, ship.position);
     if (ship.moves != 0 && ship.power != 0) {
       wm_.services().sound.play_sfx(kSfxThrust);
     }
   }
   if (phase_ == 0) {
-    if (step_toward(fx_pos_[0], ship.action_point, 20.0F)) {
+    const bool there = step_toward(fx_pos_[0], ship.action_point, 20.0F);
+    extend_trail(fx_pos_[0]);
+    if (there) {
       if ((ship.action_result & game::kActionReached) != 0 && ship.target_kind == game::kTargetLane) {
         const auto lane = game::lane_at(*s, ship.target);
         if (lane && game::ship_can_enter_lane(*s, ship, s->game->cosmos.lanes[static_cast<std::size_t>(*lane)])) {
@@ -1161,6 +1166,9 @@ void BatModeWnd::fx_draw_item(const Item& shown) {
   }
   level = std::clamp(level, 0, 9);
   if (item.shapes != nullptr) {
+    // HD: the flash lights up the space around.
+    const float size = static_cast<float>(item.bx1 - item.bx0) * static_cast<float>(static_cast<std::uint32_t>(item.draw_scale)) / 65536.0F;
+    vfx_glow_line(screen, pane_, item.x, item.y, item.x, item.y, kFlashColor, size * 1.1F, 0.07F * static_cast<float>(level));
     vfx_shape_transform_draw(screen, pane_, item.shapes->at(static_cast<std::size_t>(item.frame)), item.x, item.y,
                              item.draw_scale, item.draw_scale,
                              &wm_.services().gsystem.haze_tables().at(static_cast<std::size_t>(11 + level)));

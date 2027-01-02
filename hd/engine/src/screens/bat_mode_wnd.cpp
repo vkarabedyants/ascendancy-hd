@@ -16,6 +16,7 @@
 #include "game/planet.h"
 #include "game/session.h"
 #include "game/ship.h"
+#include "gfx/hd_draw.h"
 #include "gfx/hd_sky.h"
 #include "gfx/vfx_poly.h"
 #include "screens/bat_control_wnd.h"
@@ -65,6 +66,12 @@ constexpr float kPickX = 0.00125F;            // 0x8045d, 0x80465
 constexpr float kPickZ = 0.002F;              // 0x80461
 // The pointer's off-view marker (`+0x1d0e` = 1e6): no move cursor.
 constexpr float kNoCursor = 1000000.0F;
+
+// HD: ticks between the drawings of the turning planets, and while a trail
+// fades; how long a trail glows.
+constexpr std::uint32_t kLiveTicks = 6;
+constexpr std::uint32_t kLiveTrailTicks = 3;
+constexpr float kTrailTicks = 160;
 
 // The colours of the view.
 constexpr std::uint8_t kLineAbove = 0x90;
@@ -453,6 +460,7 @@ void BatModeWnd::center_on_item(int i) {
 }
 
 void BatModeWnd::open_star() {
+  trails_.clear();
   build_scene();
   const game::Session* s = core();
   if (s == nullptr) {
@@ -615,6 +623,7 @@ void BatModeWnd::project_scene() {
     item.x = p.x;
     item.y = p.y;
     item.depth = t[2];
+    item.seen = t;
     item.unprojected = 0;
     if (item.kind == ItemKind::kEffect) {
       item.depth = f32(d(item.depth) + -1.0);
@@ -672,6 +681,9 @@ void BatModeWnd::draw_list(const std::vector<int>& list) {
   Image8& screen = wm_.screen();
   for (const int k : list) {
     const Item& item = items_[static_cast<std::size_t>(k)];
+    if (&list != &backdrops_) {
+      draw_trails(&list == &front_, item.depth);
+    }
     if ((item.kind == ItemKind::kBackdrop && backdrops_on_ == 0) || item.kind == ItemKind::kFree) {
       continue;
     }
@@ -682,9 +694,15 @@ void BatModeWnd::draw_list(const std::vector<int>& list) {
       if (item.kind == ItemKind::kCursor && state_ == State::kMoveElevation) {
         color = kWhite;
       }
-      vfx_line_draw(screen, pane_, item.foot_x, item.foot_y, item.x, item.y, color);
+      draw_elevation(item, color);
     }
     if ((item.flags & kFlagHidden) == 0) {
+      std::optional<HdLight> light = light_on(item);
+      const HdSpin spin = light && light->ball ? spin_of(item) : HdSpin{};
+      if (light && light->ball) {
+        light->spin = &spin;
+      }
+      const HdLit lit(screen, light ? &*light : nullptr);
       if ((item.flags & kFlagCustomDraw) != 0) {
         fx_draw_item(item);
       } else if (item.shapes != nullptr) {
@@ -701,6 +719,7 @@ void BatModeWnd::draw_list(const std::vector<int>& list) {
             oy = game::chop(dx * q + 0.5);
             ox = game::chop(q * dx + 0.5);
           }
+          vfx_glow_line(screen, pane_, item.x, item.y, to.x, to.y, kBeamColor, 16, 0.8F);
           vfx_line_draw(screen, pane_, item.x + ox, item.y + oy, to.x + ox, to.y + oy, kBeamColor);
           vfx_line_draw(screen, pane_, item.x - ox, item.y - oy, to.x - ox, to.y - oy, kBeamColor);
           vfx_line_draw(screen, pane_, item.x, item.y, to.x, to.y, kBeamCore);
@@ -709,6 +728,10 @@ void BatModeWnd::draw_list(const std::vector<int>& list) {
             const double size = d(item.bx1 - item.bx0) * static_cast<std::uint32_t>(item.draw_scale) * d(kOneScale);
             vfx_shine(screen, pane_, item.shapes->at(static_cast<std::size_t>(item.frame)), item.x, item.y,
                       static_cast<float>(std::min(size * 4.0, 400.0)));
+          } else if (item.kind == ItemKind::kLaneEnd) {
+            const double size = d(item.bx1 - item.bx0) * static_cast<std::uint32_t>(item.draw_scale) * d(kOneScale);
+            vfx_shine(screen, pane_, item.shapes->at(static_cast<std::size_t>(item.frame)), item.x, item.y,
+                      static_cast<float>(size * 1.5), 1.3F);
           }
           HdCanvas* twin = item.kind == ItemKind::kEffect ? screen.hd() : nullptr;
           if (twin != nullptr) {
@@ -721,6 +744,9 @@ void BatModeWnd::draw_list(const std::vector<int>& list) {
           }
         }
       }
+    }
+    if (item.kind == ItemKind::kPlanet && (item.flags & kFlagHidden) == 0) {
+      draw_air(item);
     }
     const double rs = static_cast<double>(static_cast<std::uint32_t>(item.draw_scale)) * d(kOneScale);
     const float frs = f32(rs);
@@ -740,6 +766,200 @@ void BatModeWnd::draw_list(const std::vector<int>& list) {
                       static_cast<std::int16_t>(x1), static_cast<std::int16_t>(y1), kWhite);
     }
   }
+  if (&list != &backdrops_) {
+    draw_trails(&list == &front_, 0);
+  }
+}
+
+std::optional<HdLight> BatModeWnd::light_on(const Item& item) const {
+  if (wm_.screen().hd() == nullptr || item.shapes == nullptr || (item.kind != ItemKind::kPlanet && item.kind != ItemKind::kShip)) {
+    return std::nullopt;
+  }
+  const auto star = std::ranges::find(items_, ItemKind::kStar, &Item::kind);
+  const float away = f32(game::length(item.seen));
+  if (star == items_.end() || star->shapes == nullptr || !(away > 0)) {
+    return std::nullopt;
+  }
+  const Vec3 to = game::sub(transform_mat34(camera_.view, {0, 0, 0}), item.seen);
+  const float far = f32(game::length(to));
+  if (!(far > 0)) {
+    return std::nullopt;
+  }
+  // The sun's way as seen along the line to the item: right, down, away.
+  const Vec3 f = {item.seen[0] / away, item.seen[1] / away, item.seen[2] / away};
+  const float flat = std::sqrt(f[0] * f[0] + f[2] * f[2]);
+  const Vec3 r = {f[2] / flat, 0, -f[0] / flat};
+  const Vec3 down = {f[1] * r[2], f[2] * r[0] - f[0] * r[2], -f[1] * r[0]};
+  const auto part = [&](const Vec3& axis) { return (to[0] * axis[0] + to[1] * axis[1] + to[2] * axis[2]) / far; };
+  const float size = static_cast<float>(static_cast<std::uint32_t>(item.draw_scale)) * kOneScale * kHdScale;
+  HdLight light;
+  light.ball = item.kind == ItemKind::kPlanet;
+  const HdDisc disc = vfx_disc_of(wm_.screen(), item.shapes->at(static_cast<std::size_t>(item.frame)));
+  light.cx = (static_cast<float>(pane_.x0 + item.x) + kHalf) * kHdScale + disc.x * size;
+  light.cy = (static_cast<float>(pane_.y0 + item.y) + kHalf) * kHdScale + disc.y * size;
+  light.radius = std::max(1.0F, (light.ball ? disc.radius : static_cast<float>(item.bx1 - item.bx0 + 1) * kHalf) * size);
+  // Nearer than the sun, a planet would only show its night: the light is
+  // taken to come from nearer the viewer, and a little from above.
+  light.to_sun = {part(r), part(down) - 0.15F, part(f) - 0.95F};
+  const float all = std::hypot(light.to_sun[0], light.to_sun[1], light.to_sun[2]);
+  for (float& v : light.to_sun) {
+    v /= all;
+  }
+  const HdColour sun = vfx_colour_of(wm_.screen(), star->shapes->at(static_cast<std::size_t>(star->frame)));
+  for (std::size_t i = 0; i < 3; ++i) {
+    light.sun[i] = 0.62F + 0.38F * sun[i];
+  }
+  return light;
+}
+
+HdSpin BatModeWnd::spin_of(const Item& item) const {
+  const game::Session* s = core();
+  const int type = s != nullptr ? s->game->cosmos.planets[static_cast<std::size_t>(item.object)].type : -1;
+  return hd_spin_of(item.object, type, wm_.services().ticks());
+}
+
+void BatModeWnd::live() {
+  if (wm_.screen().hd() == nullptr || wm_.in_modal()) {
+    return;
+  }
+  const std::uint32_t now = wm_.services().ticks();
+  if (BatControlWnd* ctrl = control(); ctrl != nullptr && now - panel_tick_ >= kLiveTicks) {
+    panel_tick_ = now;
+    ctrl->live();
+  }
+  if (state_ == State::kAnimating) {
+    return;  // drawn all the time
+  }
+  const bool planets = std::ranges::find(items().begin(), items().end(), ItemKind::kPlanet, &Item::kind) != items().end();
+  if ((!planets && trails_.empty()) || now - live_tick_ < (trails_.empty() ? kLiveTicks : kLiveTrailTicks)) {
+    return;
+  }
+  draw(kDrawNormal);
+}
+
+void BatModeWnd::begin_trail(const Item& item, const Vec3& from) {
+  const game::Session* s = core();
+  if (wm_.screen().hd() == nullptr || s == nullptr) {
+    return;
+  }
+  const game::Cosmos& c = s->game->cosmos;
+  Trail trail;
+  trail.ship = item.object;
+  trail.points.push_back({from, wm_.services().ticks()});
+  trail.size = static_cast<float>(item.bx1 - item.bx0 + item.by1 - item.by0) / 4;
+  trail.color = race_color_base(c, c.ships[static_cast<std::size_t>(item.object)].owner);
+  trails_.push_back(std::move(trail));
+}
+
+void BatModeWnd::extend_trail(const Vec3& to) {
+  if (trails_.empty()) {
+    return;
+  }
+  Trail& trail = trails_.back();
+  trail.points.push_back({to, wm_.services().ticks()});
+  if (trail.points.size() != 2) {
+    return;
+  }
+  // The same way on after the turn before: one trail.
+  const auto before = std::ranges::find_if(trails_, [&](const Trail& t) {
+    const Vec3 way = game::sub(t.points.back().at, t.points.front().at);
+    const Vec3 on = game::sub(to, trail.points.front().at);
+    const double both = game::length(way) * game::length(on);
+    return &t != &trail && t.ship == trail.ship && game::length(game::sub(trail.points.front().at, t.points.back().at)) < 1 &&
+           d(way[0]) * on[0] + d(way[1]) * on[1] + d(way[2]) * on[2] > 0.999 * both;
+  });
+  if (before != trails_.end()) {
+    trail.points.insert(trail.points.begin(), before->points.begin(), before->points.end());
+    trails_.erase(before);
+  }
+}
+
+void BatModeWnd::draw_trails(bool above, float depth) {
+  const std::uint32_t now = wm_.services().ticks();
+  const float grid_y = f32(d(distance_) * d(kGridDrop) + target_[1]);
+  for (Trail& trail : trails_) {
+    if (trail.drawn || trail.points.size() < 2) {
+      continue;
+    }
+    const Vec3& head = trail.points.back().at;
+    Vec3 b = transform_mat34(camera_.view, head);
+    if (!(grid_y < head[1]) != above || b[2] < depth) {
+      continue;
+    }
+    trail.drawn = true;
+    // A ship flies straight: the two ends of what still glows are enough.
+    const auto left = [&](const Trail::Point& p) { return 1 - static_cast<float>(now - p.tick) / kTrailTicks; };
+    const auto oldest = std::ranges::find_if(trail.points, [&](const Trail::Point& p) { return left(p) > 0; });
+    if (oldest == trail.points.end()) {
+      continue;
+    }
+    Vec3 a = transform_mat34(camera_.view, oldest->at);
+    const float near = std::max(camera_.near_plane, 1.0F);
+    if (a[2] < near && b[2] < near) {
+      continue;
+    }
+    const auto cut = [&](Vec3& p, const Vec3& other) {  // what is behind the viewer
+      if (p[2] < near) {
+        const float t = (near - p[2]) / (other[2] - p[2]);
+        p = {std::lerp(p[0], other[0], t), std::lerp(p[1], other[1], t), near};
+      }
+    };
+    cut(a, b);
+    cut(b, a);
+    const auto end = [&](const Vec3& p, float wide, float power) {
+      const float scale = std::clamp(default_distance_ * kScaleMin / p[2], kScaleMin, kScaleMax) * kOneScale;
+      const auto focal = static_cast<float>(camera_.focal);
+      return HdTrailEnd{static_cast<float>(cx_) + p[0] * focal / p[2], static_cast<float>(cy_) + p[1] * focal / p[2],
+                        trail.size * scale * wide, power};
+    };
+    HdTrailEnd tail = end(a, 0.22F, left(*oldest) * 0.4F);
+    const HdTrailEnd nose = end(b, 0.62F, left(trail.points.back()));
+    // The fire reaches out from behind the ship however short its way is.
+    const float long_enough = nose.half * 4.4F;
+    if (const float way = std::hypot(tail.x - nose.x, tail.y - nose.y); way > 0.5F && way < long_enough) {
+      tail.x = nose.x + (tail.x - nose.x) * long_enough / way;
+      tail.y = nose.y + (tail.y - nose.y) * long_enough / way;
+      tail.power = 0;
+    }
+    vfx_trail(wm_.screen(), pane_, tail, nose, trail.color);
+  }
+}
+
+void BatModeWnd::draw_air(const Item& item) {
+  const game::Session* s = core();
+  std::optional<HdLight> light = light_on(item);
+  if (s == nullptr || !light) {
+    return;
+  }
+  const HdSpin spin = spin_of(item);
+  light->spin = &spin;
+  Image8& screen = wm_.screen();
+  const game::Planet& planet = s->game->cosmos.planets[static_cast<std::size_t>(item.object)];
+  if (planet.owner != game::kNoOwner) {
+    vfx_towns(screen, pane_, *light, static_cast<std::uint32_t>(item.object) + 1U,
+              std::min(20 + 7 * static_cast<int>(planet.population), 260));
+  }
+  vfx_air_of(screen, pane_, *light, item.shapes->at(static_cast<std::size_t>(item.frame)));
+}
+
+void BatModeWnd::draw_elevation(const Item& item, std::uint8_t color) {
+  Image8& screen = wm_.screen();
+  const HdCanvas* twin = screen.hd();
+  if (twin == nullptr || item.kind == ItemKind::kCursor) {
+    vfx_line_draw(screen, pane_, item.foot_x, item.foot_y, item.x, item.y, color);
+    return;
+  }
+  HdFarLine line{.a = {static_cast<float>(item.foot_x), static_cast<float>(item.foot_y)},
+                 .b = {static_cast<float>(item.x), static_cast<float>(item.y)},
+                 .half = 1.0F};
+  const std::uint32_t ink = twin->colors()[color];
+  for (std::size_t i = 0; i < HdFarLine::kLooks; ++i) {
+    const float t = static_cast<float>(i) / static_cast<float>(HdFarLine::kLooks - 1);
+    line.looks[i] = {.colour = {static_cast<float>((ink >> 16) & 255U), static_cast<float>((ink >> 8) & 255U),
+                                static_cast<float>(ink & 255U)},
+                     .cover = 0.45F + 0.4F * t};
+  }
+  vfx_far_line_draw(screen, pane_, item.foot_x, item.foot_y, item.x, item.y, color, line);
 }
 
 void BatModeWnd::fill_quad(const Quad& quad) {
@@ -782,6 +1002,55 @@ void BatModeWnd::draw_grid() {
   const auto project = [&](const Vec3& v) {
     return project_point(transform_mat34(camera_.view, v), camera_.focal, cx_, cy_);
   };
+  // HD: the grid is fine, gone at its rim, and lit around the sun.
+  const HdCanvas* const twin = screen.hd();
+  const auto star = std::ranges::find(items_, ItemKind::kStar, &Item::kind);
+  const HdColour sun = twin != nullptr && star != items_.end() && star->shapes != nullptr
+                           ? vfx_colour_of(screen, star->shapes->at(static_cast<std::size_t>(star->frame)))
+                           : HdColour{};
+  const auto far_line = [&](Vec3 a, Vec3 b, bool major) {
+    HdFarLine line{.a = {}, .b = {}, .half = major ? 0.9F : 0.7F};
+    Vec3 va = transform_mat34(camera_.view, a);
+    Vec3 vb = transform_mat34(camera_.view, b);
+    const float near = std::max(camera_.near_plane, 1.0F);
+    if (va[2] < near && vb[2] < near) {
+      return line;
+    }
+    const auto cut = [&](Vec3& v, Vec3& p, const Vec3& w, const Vec3& q) {
+      if (v[2] < near) {
+        const float t = (near - v[2]) / (w[2] - v[2]);
+        for (std::size_t k = 0; k < 3; ++k) {
+          v[k] += t * (w[k] - v[k]);
+          p[k] += t * (q[k] - p[k]);
+        }
+      }
+    };
+    cut(va, a, vb, b);
+    cut(vb, b, va, a);
+    const auto flat = [&](const Vec3& v) {
+      return HdPoint{v[0] * camera_.focal / v[2] + static_cast<float>(cx_), v[1] * camera_.focal / v[2] + static_cast<float>(cy_)};
+    };
+    line.a = flat(va);
+    line.b = flat(vb);
+    const std::uint32_t ink = twin->colors()[major ? kGridMajor : kGridMinor];
+    const float rim = grid_radius_ * kHalf;
+    for (std::size_t i = 0; i < HdFarLine::kLooks; ++i) {
+      const float t = static_cast<float>(i) / static_cast<float>(HdFarLine::kLooks - 1);
+      // Even steps on the screen are not even ones on the grid.
+      const float w = t / vb[2] / ((1 - t) / va[2] + t / vb[2]);
+      const Vec3 p = {a[0] + w * (b[0] - a[0]), a[1], a[2] + w * (b[2] - a[2])};
+      const float out = std::hypot(p[0] - target_[0], p[2] - target_[2]) / rim;
+      const float edge = std::clamp((1 - out) / 0.50F, 0.0F, 1.0F);
+      const float off = f32(game::length(p)) / (0.30F * rim);
+      const float shine = 1 / (1 + off * off);
+      HdFarLine::Look& look = line.looks[i];
+      for (std::size_t k = 0; k < 3; ++k) {
+        look.colour[k] = static_cast<float>((ink >> (16 - 8 * k)) & 255U) + 130 * shine * sun[k];
+      }
+      look.cover = (major ? 0.85F : 0.50F) * edge * (2 - edge) + 0.25F * shine * edge;
+    }
+    return line;
+  };
   for (int pass = 0; pass < 2; ++pass) {
     float c = static_cast<float>(start);
     int bright_index = -1;
@@ -811,7 +1080,10 @@ void BatModeWnd::draw_grid() {
         } else if (minor) {
           color = kGridMinor;
         }
-        if (color != -1) {
+        if (color != -1 && twin != nullptr) {
+          vfx_far_line_draw(screen, pane_, pa.x, pa.y, pb.x, pb.y, static_cast<std::uint8_t>(color),
+                            far_line(a, b, color == kGridMajor));
+        } else if (color != -1) {
           vfx_line_draw(screen, pane_, pa.x, pa.y, pb.x, pb.y, static_cast<std::uint8_t>(color));
         }
       }
@@ -910,6 +1182,11 @@ void BatModeWnd::draw_caption() {
 }
 
 void BatModeWnd::draw(int /*mode*/) {
+  live_tick_ = wm_.services().ticks();
+  std::erase_if(trails_, [&](const Trail& t) { return static_cast<float>(live_tick_ - t.points.back().tick) >= kTrailTicks; });
+  for (Trail& trail : trails_) {
+    trail.drawn = false;
+  }
   vfx_pane_wipe(wm_.screen(), pane_, background_);
   if (const game::Session* s = core()) {  // HD: what the original leaves black
     const auto star = static_cast<std::uint32_t>(s->game->cosmos.selected_star);
@@ -1490,6 +1767,8 @@ bool BatModeWnd::handle_event(int type, int a, int b) {
       }
       if ((actions_ & 5) != 0) {
         refresh();
+      } else {
+        live();
       }
       return false;
     case kMessageStopAction:

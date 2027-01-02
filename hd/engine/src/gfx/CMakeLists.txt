@@ -4,6 +4,8 @@ oa_add_module(oa_gfx
     gsystem.cpp
     # The drawing functions on the HD twin.
     hd_draw.cpp
+    hd_globe.cpp
+    hd_light.cpp
     hd_sky.cpp
     vfx.cpp
     # The polygon rasterizers and the scaled shape draw.

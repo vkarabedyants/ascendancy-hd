@@ -3,6 +3,8 @@
 // smooth lines and outlines. Positions and clip boxes are in screen pixels.
 #pragma once
 
+#include <array>
+#include <cstddef>
 #include <cstdint>
 #include <span>
 #include <string_view>
@@ -29,6 +31,20 @@ void hd_translate(HdCanvas& hd, const HdClip& clip, const HazeTable& table);
 // The line between the screen pixels (x0, y0) and (x1, y1): as thick as the
 // original's when level or upright, finer and smooth otherwise.
 void hd_line(HdCanvas& hd, const HdClip& clip, int x0, int y0, int x1, int y1, std::uint8_t color);
+// A line of a 3D view as the twin has it: fine, its ends between the screen's
+// pixels, and its look changing on the way.
+struct HdFarLine {
+  struct Look {
+    std::array<float, 3> colour{};  // 0..255
+    float cover = 1;
+  };
+  static constexpr std::size_t kLooks = 17;
+  HdPoint a;
+  HdPoint b;
+  float half = 0.8F;  // half its width, in twin pixels
+  std::array<Look, kLooks> looks{};  // from `a` to `b`, evenly on the screen
+};
+void hd_far_line(HdCanvas& hd, const HdClip& clip, const HdFarLine& line, std::uint8_t color);
 void hd_dot(HdCanvas& hd, const HdClip& clip, int x, int y, std::uint8_t color);
 void hd_ellipse(HdCanvas& hd, const HdClip& clip, int x, int y, int rx, int ry, bool filled, std::uint8_t color);
 

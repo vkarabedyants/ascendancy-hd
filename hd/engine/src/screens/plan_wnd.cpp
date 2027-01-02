@@ -8,6 +8,7 @@
 
 #include "core/c_format.h"
 #include "core/error.h"
+#include "core/hd_canvas.h"
 #include "game/address.h"
 #include "game/cosmos.h"
 #include "game/float_math.h"
@@ -18,6 +19,8 @@
 #include "game/research.h"
 #include "game/ship.h"
 #include "game/ship_design.h"
+#include "gfx/hd_light.h"
+#include "gfx/hd_sky.h"
 #include "screens/ship_des_wnd.h"
 #include "ui/help_wnd.h"
 
@@ -36,6 +39,10 @@ constexpr int kScreenShapes = 44;   // 17np.shp
 
 // `17np.shp` frames.
 constexpr int kStarfield = 4;
+constexpr int kSkyX = 7;
+constexpr int kSkyY = 0x73;
+constexpr int kPlanetX = 0x198;
+constexpr int kPlanetY = 0x128;
 constexpr int kListBorder = 5;
 constexpr int kPipFirst = 1;  // 1 working, 2 idle, 3 room to grow
 
@@ -640,10 +647,12 @@ void PlanWnd::draw(int /*mode*/) {
   Image8& screen = wm_.screen();
   const ShapeTable& np = wm_.shared_shapes(kScreenShapes);
   if (frame_ != -1) {
-    vfx_shape_draw(screen, pane_, np.at(kStarfield), 7, 0x73);
+    vfx_shape_draw(screen, pane_, np.at(kStarfield), kSkyX, kSkyY);
+    draw_sky(np.at(kStarfield), *p);
     if ((flags_ & kPlanetPicture) != 0) {
       const ShapeTable& planal = wm_.shapes().get(std::format("data\\planal{:02d}.shp", p->type));
-      vfx_shape_draw(screen, pane_, planal.at(p->size), 0x198, 0x128);
+      vfx_shape_draw(screen, pane_, planal.at(p->size), kPlanetX, kPlanetY);
+      draw_air(planal.at(p->size));
     }
     vfx_shape_draw(screen, pane_, np.at(static_cast<std::size_t>(frame_)), 0, 0);
   }
@@ -655,6 +664,35 @@ void PlanWnd::draw(int /*mode*/) {
     vfx_shape_draw(screen, Pane{0x70, 0x70, 0x210, 0x1ac}, np.at(kListBorder), 0, 0);
   }
   draw_children();
+}
+
+void PlanWnd::draw_sky(const Shape& field, const game::Planet& p) {
+  // The sky of the planet's system, another part of it for each planet.
+  const float turn = 1.3F * static_cast<float>(p.orbit);
+  constexpr float kLean = 0.35F;
+  const float c = std::cos(turn);
+  const float s = std::sin(turn);
+  const float cl = std::cos(kLean);
+  const float sl = std::sin(kLean);
+  const Pane pane{pane_.x0 + kSkyX + field.x0, pane_.y0 + kSkyY + field.y0, pane_.x0 + kSkyX + field.x1,
+                  pane_.y0 + kSkyY + field.y1};
+  vfx_sky(wm_.screen(), pane,
+          {.rotation = {c, 0, -s, sl * s, cl, sl * c, cl * s, -sl, cl * c},
+           .focal = 520,
+           .cx = (pane.x1 - pane.x0) / 2,
+           .cy = (pane.y1 - pane.y0) / 2,
+           .seed = static_cast<std::uint32_t>(p.star) + 1U});
+}
+
+void PlanWnd::draw_air(const Shape& ball) {
+  const HdDisc disc = vfx_disc_of(wm_.screen(), ball);
+  HdLight light;
+  light.cx = (static_cast<float>(pane_.x0 + kPlanetX) + 0.5F + disc.x) * kHdScale;
+  light.cy = (static_cast<float>(pane_.y0 + kPlanetY) + 0.5F + disc.y) * kHdScale;
+  light.radius = disc.radius * kHdScale;
+  // The pictures are lit from the upper right.
+  light.to_sun = {0.50F, -0.42F, -0.757F};
+  vfx_air_of(wm_.screen(), pane_, light, ball);
 }
 
 void PlanWnd::draw_surface(const game::Session& s, const game::Planet& p) {

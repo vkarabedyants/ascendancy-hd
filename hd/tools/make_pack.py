@@ -309,10 +309,80 @@ def planet(p):
     on = big[..., 3] > 0
     clean = undithered(grow(big[..., :3], on))
     rgb = clean + .5 * (clean - blur(clean, 1))
-    alpha = undithered((on * 255.)[..., None])[..., 0]
+    # The original's disc has the steps of its pixels, flat at the top and the sides: a true one of its size.
+    (cy, cx), r = middle(on.astype(float)), np.sqrt(on.sum() / np.pi)
+    y, x = np.mgrid[0:on.shape[0], 0:on.shape[1]]
+    alpha = (r - np.hypot(y - cy, x - cx) + .5).clip(0, 1) * 255
     size = (p['w'] * K, p['h'] * K)
     fit = lambda a: np.array(Image.fromarray(a.astype(np.float32)).resize(size, Image.BICUBIC))
     return np.dstack([fit(rgb[..., k]) for k in range(3)]), fit(alpha).clip(0, 255)
+
+
+def disc(rgb, on):
+    """A ball's picture with a true circle of the original's area for its edge.
+
+    The original's edge has steps, whose dark pixels the network keeps: the last ones take the colours from within."""
+    (cy, cx), r = (middle(on.astype(float)) + .5) * K - .5, np.sqrt(on.sum() / np.pi) * K
+    y, x = np.mgrid[0:on.shape[0] * K, 0:on.shape[1] * K]
+    far = np.hypot(y - cy, x - cx)
+    edge = r - 2 * K  # beyond it, a mirror of what is before it
+    back = np.where(far > edge, 2 * edge - far, far).clip(0) / np.maximum(far, 1)
+    sy = np.clip(cy + (y - cy) * back, 0, rgb.shape[0] - 1.001)
+    sx = np.clip(cx + (x - cx) * back, 0, rgb.shape[1] - 1.001)
+    iy, ix = sy.astype(int), sx.astype(int)
+    fy, fx = (sy - iy)[..., None], (sx - ix)[..., None]
+    out = (rgb[iy, ix] * (1 - fx) + rgb[iy, ix + 1] * fx) * (1 - fy) + \
+          (rgb[iy + 1, ix] * (1 - fx) + rgb[iy + 1, ix + 1] * fx) * fy
+    return out, (r - far + .5).clip(0, 1) * 255
+
+
+# The pictures of things that stand on a slab, a diamond seen from the side.
+SLABS = ('planitem_shp', 'gizmos_shp')
+
+
+def rims(rgb, alpha, on):
+    """The lower edges of a slab: steps of two pixels in the original, which the network turns into teeth.
+
+    There the picture is averaged along the edge over one step, so that the edge and its light line are straight."""
+    h, w = on.shape
+    low = np.where(on.any(0), h - 1 - np.argmax(on[::-1], 0), -99).astype(float)
+    rgb, alpha = rgb.astype(float), alpha.astype(float)
+    y, x = np.mgrid[0:h * K, 0:w * K]
+    for slope in (.5, -.5):
+        # The columns where the lowest pixels go down (up) by one every two.
+        here = np.zeros(w, bool)
+        for c in range(w - 8):
+            part = low[c:c + 9]
+            if part.min() >= 0 and np.abs(part - part[4] - slope * (np.arange(9) - 4)).max() <= .8:
+                here[c + 1:c + 8] = True
+        if here.sum() < 10:
+            continue
+        # The line of the edge through them, in the twin's pixels.
+        cols = np.nonzero(here)[0]
+        base = np.median(low[cols] - slope * cols)
+        edge = ((base + 1) + slope * ((x + .5) / K)) * K - (y + .5)  # how far above the edge
+        near = np.clip(1.4 - np.abs(edge - 3) / 9, 0, 1) * np.repeat(blur_row(here), K)[None]
+        a, c = np.zeros(alpha.shape), np.zeros(rgb.shape)
+        for t in range(-K, K):
+            dy = slope * (t + .5)
+            k = int(np.floor(dy))
+            for n, part in ((k, 1 - (dy - k)), (k + 1, dy - k)):
+                moved = lambda p: np.roll(np.pad(p, ((8, 8), (8, 8)) + ((0, 0),) * (p.ndim - 2), mode='edge'),
+                                          (-n, -t), (0, 1))[8:-8, 8:-8]
+                one = moved(alpha) * part / (2 * K)
+                a += one
+                c += one[..., None] * moved(rgb)
+        c /= np.maximum(a, 1e-3)[..., None]
+        near = near * (a > 1)
+        rgb += (c - rgb) * near[..., None]
+        alpha += (a - alpha) * near
+    return rgb, alpha
+
+
+def blur_row(on):
+    """1 inside a run of columns, falling to 0 at its ends."""
+    a = np.pad(on.astype(float), 2, mode='edge')
+    return np.minimum.reduce([a[k:len(a) - 4 + k] for k in range(5)]) * .6 + on * .4
 
 
 def middle(a):
@@ -415,6 +485,11 @@ def picture(p, lo_dir=os.path.join(WORK, 'lo')):
             rgb = specks(rgb, lo[..., :3].astype(float), on)
     if g != 'race':
         rgb = true_colours(rgb, grow(lo[..., :3], on))
+    if g == 'surface':
+        rgb, alpha = disc(rgb, on)
+    if p['file'] in SLABS and alpha is not None:
+        rgb, alpha = rims(rgb, alpha, on)
+        rgb, alpha = rgb.clip(0, 255), alpha.clip(0, 255)
     return rgb, alpha, matte, shade
 
 

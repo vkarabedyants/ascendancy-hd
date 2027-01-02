@@ -13,6 +13,7 @@
 #include "core/watcom_qsort.h"
 #include "game/session.h"
 #include "game/state.h"
+#include "gfx/hd_sky.h"
 #include "screens/neg_wnd.h"
 #include "screens/new_game_wnd.h"
 
@@ -624,6 +625,17 @@ void CosWnd::draw_items() {
   }
   const game::Session& s = *core;
   const game::Cosmos& c = s.game->cosmos;
+  // HD: faint gas, no stars but the real ones. Each galaxy has its own.
+  const std::array<float, 12>& v = camera_.view;
+  vfx_sky(screen, pane_,
+          {.rotation = {v[0], v[1], v[2], v[4], v[5], v[6], v[8], v[9], v[10]},
+           .focal = camera_.focal,
+           .cx = cx_,
+           .cy = cy_,
+           .seed = std::bit_cast<std::uint32_t>(c.stars[0].position[0]) | 1U,
+           .stars = false,
+           .gas = 2.0F,
+           .clear_rows = kLabelNameDy});
   const auto player_bit = static_cast<std::uint8_t>(1U << s.player_race);
   const auto color_base = [&](std::size_t race) { return static_cast<std::uint8_t>(c.races[race].color * 4 + 0x13); };
   const std::uint8_t player_color = color_base(s.player_race);

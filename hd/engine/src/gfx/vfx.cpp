@@ -91,7 +91,12 @@ void vfx_pane_wipe(Image8& window, const Pane& pane, std::uint8_t color) {
   }
 }
 
-void vfx_line_draw(Image8& window, const Pane& pane, int x0, int y0, int x1, int y1, std::uint8_t color) {
+namespace {
+
+// The line of both functions below; `far` is how the twin has it, if not as
+// the screen.
+void draw_line(Image8& window, const Pane& pane, int x0, int y0, int x1, int y1, std::uint8_t color,
+               const HdFarLine* far) {
   const ClipBox c = clip_box(window, pane);
   if (c.x1 < c.x0 || c.y1 < c.y0) {
     return;
@@ -101,7 +106,16 @@ void vfx_line_draw(Image8& window, const Pane& pane, int x0, int y0, int x1, int
   y0 += pane.y0;
   y1 += pane.y0;
   if (HdCanvas* hd = window.hd()) {
-    hd_line(*hd, hd_clip(c), x0, y0, x1, y1, color);
+    if (far == nullptr) {
+      hd_line(*hd, hd_clip(c), x0, y0, x1, y1, color);
+    } else {
+      HdFarLine line = *far;
+      for (HdPoint* const p : {&line.a, &line.b}) {
+        p->x += static_cast<float>(pane.x0);
+        p->y += static_cast<float>(pane.y0);
+      }
+      hd_far_line(*hd, hd_clip(c), line, color);
+    }
   }
   const int dx = x1 - x0;
   const int dy = y1 - y0;
@@ -224,6 +238,17 @@ void vfx_line_draw(Image8& window, const Pane& pane, int x0, int y0, int x1, int
       x += carry ? step_x : 0;
     }
   }
+}
+
+}  // namespace
+
+void vfx_line_draw(Image8& window, const Pane& pane, int x0, int y0, int x1, int y1, std::uint8_t color) {
+  draw_line(window, pane, x0, y0, x1, y1, color, nullptr);
+}
+
+void vfx_far_line_draw(Image8& window, const Pane& pane, int x0, int y0, int x1, int y1, std::uint8_t color,
+                       const HdFarLine& far) {
+  draw_line(window, pane, x0, y0, x1, y1, color, &far);
 }
 
 void vfx_pixel_write(Image8& window, const Pane& pane, int x, int y, std::uint8_t color) {

@@ -74,6 +74,8 @@ class BatControlWnd final : public GWindow {
   // system's sun, name, type and controlling race.
   void draw(int mode) override;
   void draw_hilite(int /*mode*/) override {}
+  // HD: the planets shown drawn again, for they turn (`BatModeWnd::live`).
+  void live();
   // The remake's planet picture: with a planet selected that a click in the
   // view would open (`BatModeWnd::can_open_selected_planet`), the
   // selected object's picture at the top of the panel takes the left

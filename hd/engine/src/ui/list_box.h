@@ -65,6 +65,9 @@ class ListBox final : public GWindow {
   void set_draw_item(DrawItem draw) { draw_item_ = std::move(draw); }
   void set_item_height(ItemHeight height) { item_height_ = std::move(height); }
 
+  // The rows of `which` drawn again, as they are.
+  void draw_rows(const std::function<bool(const Item&)>& which);
+
   // `ListBox_add_item` (0x2e1ac): appends a row of `height` pixels (-1: the
   // line height), drawing the list again with `redraw`; returns its index.
   int add_item(std::string text, int height = -1, bool redraw = false);

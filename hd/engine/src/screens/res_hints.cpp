@@ -1,11 +1,14 @@
 #include "screens/res_hints.h"
 
+#include <algorithm>
 #include <array>
 #include <format>
 #include <initializer_list>
 #include <string_view>
 
 #include "game/state.h"
+#include "gfx/font.h"
+#include "ui/gwindow.h"
 #include "ui/tr.h"
 
 namespace oa {
@@ -25,6 +28,10 @@ constexpr std::uint8_t kGenerator = 4;
 // GZ_PASSIVE of `gizmos.txt`: a device that works by being there. The rules
 // charge no power for it and test no range, whatever the table says.
 constexpr std::uint16_t kPassive = 1U << 7;
+
+constexpr int kHintMargin = 6;
+constexpr int kHintGap = 4;  // between the paragraphs
+constexpr std::uint8_t kHintFrame = 0x6c;
 
 // The translation's phrase `key` with its `%d` replaced by `numbers`, in
 // order.
@@ -178,6 +185,40 @@ std::string research_next(const game::Research& research, std::uint16_t item) {
     }
   }
   return names.empty() ? names : std::string(tr_phrase("@next")) + ' ' + names + '.';
+}
+
+std::string fruit_hint(const game::GameTables& tables, const Fruit& fruit, bool price) {
+  std::string text = std::string(kHintName) + fruit.name;
+  if (const std::string effect = fruit_effect(tables, fruit); !effect.empty()) {
+    text += '\n' + std::string(kHintText) + effect;
+  }
+  if (const std::string cost = price ? fruit_price(tables, fruit) : std::string(); !cost.empty()) {
+    text += '\n' + std::string(kHintMinor) + cost;
+  }
+  return text;
+}
+
+HintBox::HintBox(GameFont& font, std::vector<std::string> paragraphs, int width)
+    : font_(font), paragraphs_(std::move(paragraphs)), text_(width - 2 * kHintMargin), height_(2 * kHintMargin - kHintGap) {
+  int widest = 0;
+  for (const std::string& p : paragraphs_) {
+    int w = 0;
+    height_ += font_.wrapped_height(p, text_, &w) + kHintGap;
+    widest = std::max(widest, w);
+  }
+  box_ = widest + 2 * kHintMargin + 1;
+}
+
+Pane HintBox::draw(Image8& screen, int x, int y) const {
+  const Pane frame{x, y, x + box_, y + height_};
+  vfx_pane_wipe(screen, frame, kHintFrame);
+  vfx_pane_wipe(screen, Pane{frame.x0 + 1, frame.y0 + 1, frame.x1 - 1, frame.y1 - 1}, GWindow::kBackColor);
+  font_.pane() = frame;
+  int top = kHintMargin + 1;
+  for (const std::string& p : paragraphs_) {
+    top += font_.draw_wrapped(screen, kHintMargin + 1, top, p, 0, kDefault, 0xff, text_) + kHintGap;
+  }
+  return frame;
 }
 
 }  // namespace oa

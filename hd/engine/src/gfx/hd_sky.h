@@ -22,6 +22,12 @@ struct SkyView {
   int cy = 0;
   // Another sky for each.
   std::uint32_t seed = 0;
+  // The star map has the gas alone: more stars would look like places to go.
+  bool stars = true;
+  float gas = 1;
+  // The screen rows at the bottom where the gas is gone, for a text that is
+  // wiped to black.
+  int clear_rows = 0;
 
   bool operator==(const SkyView&) const = default;
 };
@@ -30,7 +36,7 @@ struct SkyView {
 void vfx_sky(Image8& window, const Pane& pane, const SkyView& view);
 
 // The light around a sun whose `shape` is drawn at (x, y) of `pane`, of
-// `radius` screen pixels, in the sun's own colour.
-void vfx_shine(Image8& window, const Pane& pane, const Shape& shape, int x, int y, float radius);
+// `radius` screen pixels, in the sun's own colour; `power` 1 is a sun's.
+void vfx_shine(Image8& window, const Pane& pane, const Shape& shape, int x, int y, float radius, float power = 1);
 
 }  // namespace oa

@@ -11,6 +11,8 @@
 
 #include "assets/hd_store.h"
 #include "core/parallel.h"
+#include "gfx/hd_globe.h"
+#include "gfx/hd_light.h"
 
 namespace oa {
 
@@ -226,6 +228,51 @@ void hd_line(HdCanvas& hd, const HdClip& clip, int x0, int y0, int x1, int y1, s
                 .cut(c));
 }
 
+void hd_far_line(HdCanvas& hd, const HdClip& clip, const HdFarLine& line, std::uint8_t color) {
+  const Box c = twin_box(clip);
+  const auto at = [](float v) { return v * K + kMiddle; };
+  const bool steep = std::abs(line.b.y - line.a.y) > std::abs(line.b.x - line.a.x);
+  const float a0 = at(steep ? line.a.y : line.a.x);
+  const float a1 = at(steep ? line.b.y : line.b.x);
+  const float b0 = at(steep ? line.a.x : line.a.y);
+  const float b1 = at(steep ? line.b.x : line.b.y);
+  constexpr float kFar = 1.0e6F;
+  if (c.empty() || !(std::max({std::abs(a0), std::abs(a1), std::abs(b0), std::abs(b1)}) < kFar) || std::abs(a1 - a0) < 0.5F) {
+    return;
+  }
+  const std::uint32_t index = static_cast<std::uint32_t>(color) << 24;
+  const float slope = (b1 - b0) / (a1 - a0);
+  const float half = line.half * std::sqrt(1.0F + slope * slope);
+  const int from = std::max(static_cast<int>(std::ceil(std::min(a0, a1))), steep ? c.y0 : c.x0);
+  const int to = std::min(static_cast<int>(std::floor(std::max(a0, a1))), (steep ? c.y1 : c.x1) - 1);
+  const int low = steep ? c.x0 : c.y0;
+  const int high = (steep ? c.x1 : c.y1) - 1;
+  for (int a = from; a <= to; ++a) {
+    const float t = std::clamp((static_cast<float>(a) - a0) / (a1 - a0), 0.0F, 1.0F) * static_cast<float>(HdFarLine::kLooks - 1);
+    const auto i = std::min(static_cast<std::size_t>(t), HdFarLine::kLooks - 2);
+    const float part = t - static_cast<float>(i);
+    const HdFarLine::Look& p = line.looks[i];
+    const HdFarLine::Look& q = line.looks[i + 1];
+    const float cover = std::lerp(p.cover, q.cover, part);
+    if (!(cover > 0.004F)) {
+      continue;
+    }
+    std::uint32_t ink = index;
+    for (std::size_t k = 0; k < 3; ++k) {
+      const float v = std::clamp(std::lerp(p.colour[k], q.colour[k], part), 0.0F, 255.0F);
+      ink |= static_cast<std::uint32_t>(v) << (16 - 8 * k);
+    }
+    const float m = b0 + (static_cast<float>(a) - a0) * slope;
+    const int first = std::max(low, static_cast<int>(std::ceil(std::max(m - half - 0.5F, -1.0F))));
+    const int last = std::min(high, static_cast<int>(std::floor(std::min(m + half + 0.5F, kFar))));
+    for (int b = first; b <= last; ++b) {
+      const float edge = std::min({half + 0.5F - std::abs(static_cast<float>(b) - m), 1.0F, 2 * half});
+      blend(steep ? hd.row(a)[b] : hd.row(b)[a], ink, edge * std::min(cover, 1.0F));
+    }
+  }
+  touch(hd, c);
+}
+
 void hd_dot(HdCanvas& hd, const HdClip& clip, int x, int y, std::uint8_t color) {
   const Box b = Box{x * K, y * K, (x + 1) * K, (y + 1) * K}.cut(twin_box(clip));
   const float cx = static_cast<float>(x * K) + kMiddle;
@@ -295,6 +342,10 @@ void hd_ellipse(HdCanvas& hd, const HdClip& clip, int x, int y, int rx, int ry, 
 
 void hd_shape(HdCanvas& hd, const HdClip& clip, const Shape& shape, int x, int y, const HazeTable* table) {
   if (!shape.hd || shape.empty()) {
+    return;
+  }
+  if (hd.light() != nullptr && table == nullptr) {
+    hd_shape_scaled(hd, clip, shape, static_cast<float>(x), static_cast<float>(y), 1, 1, nullptr);
     return;
   }
   const std::shared_ptr<HdFrame> f = shape.hd->frame(shape, hd.colors(), hd.moment());
@@ -371,6 +422,9 @@ void hd_shape_scaled(HdCanvas& hd, const HdClip& clip, const Shape& shape, float
   }
   if (table != nullptr) {
     f->refine(hd.colors());
+  } else if (hd.light() != nullptr && hd.light()->spin != nullptr) {
+    hd_globe_draw(hd, b.x0, b.y0, b.x1, b.y1, *f, *hd.light());
+    return;
   }
   int level = 0;
   for (float s = std::max(scale_x, scale_y); s <= 0.5F && level < 6; s *= 2.0F) {
@@ -385,6 +439,7 @@ void hd_shape_scaled(HdCanvas& hd, const HdClip& clip, const Shape& shape, float
   const int w = m.width;
   const int h = m.height;
   const bool solid = m.alpha.empty();
+  const HdLight* const light = hd.light();
   for_rows(b, [&](int j) {
     const double v = (j + 0.5 - static_cast<double>(top)) * dv - 0.5;
     const int v0 = static_cast<int>(std::floor(v));
@@ -424,6 +479,9 @@ void hd_shape_scaled(HdCanvas& hd, const HdClip& clip, const Shape& shape, float
       }
       t = t * edge_y >> 8;
       std::uint32_t c = mix(mix(p0[c0], p0[c1], fu), mix(p1[c0], p1[c1], fu), fv);
+      if (light != nullptr) {
+        c = (*light)(c, i, j);
+      }
       if (recolour) {
         c = (*recolour)(c);
       }

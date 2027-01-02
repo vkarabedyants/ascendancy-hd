@@ -17,6 +17,7 @@
 
 namespace oa {
 
+struct HdLight;
 struct VgaPalette;
 
 // Twin pixels per screen pixel, on each axis.
@@ -93,6 +94,10 @@ class HdCanvas {
   void set_moment(int ticks) { moment_ = ticks; }
   int moment() const { return moment_; }
 
+  // The light on the scaled pictures drawn next (`HdLit`); null: as painted.
+  void set_light(const HdLight* light) { light_ = light; }
+  const HdLight* light() const { return light_; }
+
   // A film is playing: its frames change the palette as they go. The twin is
   // not drawn by the screen's functions; it holds the HD pictures of the
   // film's frames when there are some (`film_target`), else the 8-bit screen
@@ -117,6 +122,7 @@ class HdCanvas {
   HdColors colors_{};
   Rect dirty_;
   int moment_ = 0;
+  const HdLight* light_ = nullptr;
   bool film_ = false;
   bool film_shown_ = false;
   std::shared_ptr<VgaPalette> film_target_;

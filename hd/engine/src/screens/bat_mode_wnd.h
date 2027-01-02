@@ -15,10 +15,13 @@
 
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <vector>
 
 #include "game/state.h"
+#include "gfx/hd_globe.h"
+#include "gfx/hd_light.h"
 #include "gfx/vfx_poly.h"
 #include "screens/camera3d.h"
 #include "ui/winmgr.h"
@@ -118,6 +121,7 @@ class BatModeWnd final : public GWindow {
     // HD: the ticks the frame has been shown, for the explosions' pictures
     // between the frames (`HdCanvas::set_moment`).
     int shown = 0;
+    Vec3 seen{};  // HD: its place as the camera sees it
   };
 
   // An elevation-line foot quad (100 bytes, `PolyList`): the four corners and
@@ -262,6 +266,21 @@ class BatModeWnd final : public GWindow {
   void project_scene();
   // `DrawList_draw` (0x15948) of `list`.
   void draw_list(const std::vector<int>& list);
+  // HD: the sun's light on a planet or ship; the fine line from its foot on
+  // the grid.
+  std::optional<HdLight> light_on(const Item& item) const;
+  // HD: how a planet has turned by now.
+  HdSpin spin_of(const Item& item) const;
+  // HD: the view drawn again now and then while nothing else draws it, for
+  // the planets turn and the trails fade.
+  void live();
+  // HD: the trails of the ships that fly, as far as they still glow: those
+  // nearer than `depth` stay for later. `above` the grid or below it.
+  void begin_trail(const Item& item, const Vec3& from);
+  void extend_trail(const Vec3& to);
+  void draw_trails(bool above, float depth);
+  void draw_air(const Item& item);
+  void draw_elevation(const Item& item, std::uint8_t color);
   // `PolyList_fill` (0x15da4) / `PolyList_outline_all` (0x15e1c).
   void fill_quad(const Quad& quad);
   void outline_quads();
@@ -395,6 +414,22 @@ class BatModeWnd final : public GWindow {
   std::array<int, kMaxEffectItems> fx_items_{};  // +0x4f44
   std::array<Vec3, kMaxEffectItems> fx_pos_{};   // +0x4f80
   std::int16_t fx_count_ = 0;                    // +0x5034
+
+  // HD: where a ship has just flown, and when (the services' ticks).
+  struct Trail {
+    struct Point {
+      Vec3 at{};
+      std::uint32_t tick = 0;
+    };
+    std::vector<Point> points;
+    std::int32_t ship = 0;
+    float size = 0;  // half the ship's picture, in its pixels
+    std::uint8_t color = 0;
+    bool drawn = false;  // in this drawing of the view
+  };
+  std::vector<Trail> trails_;
+  std::uint32_t live_tick_ = 0;   // of the last drawing of the view
+  std::uint32_t panel_tick_ = 0;  // and of the panel's planets
   bool skip_ = false;                            // +0x5036
 };
 

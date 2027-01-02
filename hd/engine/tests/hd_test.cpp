@@ -20,6 +20,9 @@
 #include "assets/hd_store.h"
 #include "core/hd_canvas.h"
 #include "core/image.h"
+#include "gfx/hd_draw.h"
+#include "gfx/hd_globe.h"
+#include "gfx/hd_light.h"
 #include "gfx/hd_sky.h"
 #include "gfx/vfx.h"
 #include "test_dirs.h"
@@ -277,6 +280,133 @@ TEST_CASE("hd: the sky is drawn in its pane of the twin only", "[hd]") {
   CHECK(draw() != first);
 }
 
+TEST_CASE("hd: the map's sky is gas without stars, gone behind its texts", "[hd]") {
+  Image8 screen(64, 48);
+  screen.enable_hd();
+  screen.hd_canvas()->set_palette(ramp());
+  const Pane pane{0, 0, 63, 47};
+  const auto brightest = [&](bool stars, int clear_rows, int from_row) {
+    vfx_pane_wipe(screen, pane, 0);
+    vfx_sky(screen, pane, {.focal = 40, .cx = 32, .cy = 24, .seed = 3, .stars = stars, .gas = 2, .clear_rows = clear_rows});
+    std::uint32_t most = 0;
+    for (int y = from_row * kHdScale; y < screen.hd_canvas()->height(); ++y) {
+      for (int x = 0; x < screen.hd_canvas()->width(); ++x) {
+        most = std::max(most, (screen.hd_canvas()->row(y)[x] >> 8) & 255U);
+      }
+    }
+    return most;
+  };
+  CHECK(brightest(true, 0, 0) > 120);
+  const std::uint32_t gas = brightest(false, 0, 0);
+  CHECK(gas > 2);
+  CHECK(gas < 110);
+  CHECK(brightest(false, 12, 40) <= 1);
+}
+
+TEST_CASE("hd: the sun lights a planet's near side, in the twin only", "[hd]") {
+  const HdLight light{.ball = true, .cx = 100, .cy = 100, .radius = 50, .to_sun = {-1, 0, 0}};
+  const auto green = [](std::uint32_t c) { return (c >> 8) & 255U; };
+  const std::uint32_t grey = 0x42808080U;
+  CHECK(green(light(grey, 60, 100)) > 128);
+  CHECK(green(light(grey, 140, 100)) < 80);
+  CHECK(green(light(grey, 140, 100)) > 20);  // its kind is still to be seen
+  CHECK((light(grey, 60, 100) >> 24) == 0x42);
+  CHECK(HdLight::day(-1) == 0);
+  CHECK(HdLight::day(1) == 1);
+
+  Image8 plain(64, 48);
+  Image8 screen(64, 48);
+  screen.enable_hd();
+  screen.hd_canvas()->set_palette(ramp());
+  const Pane pane{4, 4, 59, 43};
+  vfx_pane_wipe(screen, Pane{0, 0, 63, 47}, 0);
+  const HdLight ball{.ball = true, .cx = 20, .cy = 100, .radius = 40, .to_sun = {1, 0, 0}};
+  vfx_air(screen, pane, ball, {0.5F, 0.7F, 1}, 1);
+  vfx_towns(screen, pane, ball, 7, 300);
+  CHECK(std::ranges::equal(plain.pixels(), screen.pixels()));
+  const HdCanvas& hd = *screen.hd_canvas();
+  std::size_t lit = 0;
+  bool outside = false;
+  for (int y = 0; y < hd.height(); ++y) {
+    for (int x = 0; x < hd.width(); ++x) {
+      if ((hd.row(y)[x] & 0xffffffU) != (hd.colors()[0] & 0xffffffU)) {
+        ++lit;
+        outside = outside || x < pane.x0 * kHdScale || y < pane.y0 * kHdScale || x >= (pane.x1 + 1) * kHdScale || y >= (pane.y1 + 1) * kHdScale;
+      }
+    }
+  }
+  CHECK(lit > 50);
+  CHECK_FALSE(outside);
+  {
+    const HdLit lit_now(screen, &light);
+    CHECK(hd.light() == &light);
+  }
+  CHECK(hd.light() == nullptr);
+}
+
+TEST_CASE("hd: a far line is the original's on the screen and fine in the twin", "[hd]") {
+  Image8 plain(64, 48);
+  Image8 screen(64, 48);
+  screen.enable_hd();
+  screen.hd_canvas()->set_palette(ramp());
+  const Pane pane{4, 4, 59, 43};
+  for (Image8* const s : {&plain, &screen}) {
+    vfx_pane_wipe(*s, Pane{0, 0, 63, 47}, 0);
+  }
+  HdFarLine far{.a = {-20, 3.25F}, .b = {90, 30.5F}};
+  for (HdFarLine::Look& look : far.looks) {
+    look = {.colour = {0, 200, 0}, .cover = 1};
+  }
+  vfx_line_draw(plain, pane, -20, 3, 90, 31, 9);
+  vfx_far_line_draw(screen, pane, -20, 3, 90, 31, 9, far);
+  CHECK(std::ranges::equal(plain.pixels(), screen.pixels()));
+  const HdCanvas& hd = *screen.hd_canvas();
+  const int x = 30 * kHdScale;
+  int across = 0;
+  for (int y = 0; y < hd.height(); ++y) {
+    across += ((hd.row(y)[x] >> 8) & 255U) > 20 ? 1 : 0;
+    CHECK((hd.row(y)[pane.x0 * kHdScale - 1] & 0xff00U) == (hd.colors()[0] & 0xff00U));
+    CHECK((hd.row(y)[(pane.x1 + 1) * kHdScale] & 0xff00U) == (hd.colors()[0] & 0xff00U));
+  }
+  CHECK(across >= 1);
+  CHECK(across <= 3);
+  // Ends no screen can hold are left out, not drawn wild.
+  far.b = {1.0e9F, 5};
+  vfx_far_line_draw(screen, pane, 0, 0, 5, 5, 9, far);
+}
+
+TEST_CASE("hd: the glow of a line is in the twin only, around the line", "[hd]") {
+  Image8 screen(64, 48);
+  screen.enable_hd();
+  screen.hd_canvas()->set_palette(ramp());
+  const Pane pane{4, 4, 59, 43};
+  vfx_pane_wipe(screen, Pane{0, 0, 63, 47}, 0);
+  const std::vector<std::uint8_t> before(screen.pixels().begin(), screen.pixels().end());
+  const HdCanvas& hd = *screen.hd_canvas();
+  const auto light = [&](int x, int y) {
+    const std::uint32_t c = hd.row(y * kHdScale + 2)[x * kHdScale + 2];
+    return ((c >> 16) & 255U) + ((c >> 8) & 255U) + (c & 255U);
+  };
+  const std::uint32_t dark = light(2, 2);
+  // Level, upright, aslant either way, and a single point.
+  const std::array<std::array<int, 4>, 5> lines = {
+      {{10, 20, 40, 20}, {25, 5, 25, 35}, {10, 8, 40, 32}, {40, 8, 10, 32}, {25, 20, 25, 20}}};
+  for (const auto& [x0, y0, x1, y1] : lines) {
+    CAPTURE(x0, y0, x1, y1);
+    vfx_pane_wipe(screen, Pane{0, 0, 63, 47}, 0);
+    vfx_glow_line(screen, pane, x0, y0, x1, y1, 200, 4, 0.8F);
+    const int mx = pane.x0 + (x0 + x1) / 2;
+    const int my = pane.y0 + (y0 + y1) / 2;
+    CHECK(light(mx, my) > dark + 60);
+    CHECK(light(pane.x0 + x0, pane.y0 + y0) > dark + 60);
+    CHECK(light(pane.x0 + x1, pane.y0 + y1) > dark + 60);
+    const int away = x1 < x0 ? -12 : 12;
+    CHECK(light(mx + away, my - 12) == dark);
+    CHECK(light(2, my) == dark);  // outside the pane
+  }
+  CHECK(std::ranges::equal(before, screen.pixels()));
+}
+
 TEST_CASE("hd show: the cost of a turning sky", "[.hdsky]") {
   Image8 screen(kScreenWidth, kScreenHeight);
   screen.enable_hd();
@@ -292,6 +422,109 @@ TEST_CASE("hd show: the cost of a turning sky", "[.hdsky]") {
     const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
     std::cout << (turning ? "turning: " : "still: ") << ms / 100 << " ms\n";
   }
+}
+
+TEST_CASE("hd: a planet turns with its towns under its clouds", "[hd]") {
+  // A place on the near side goes right and comes back from the left.
+  HdSpin spin;
+  CHECK(hd_spot(spin, 0, 0)[2] > 0.99F);
+  spin.ground = 0.125;
+  CHECK(hd_spot(spin, 0, 0)[0] > 0.7F);
+  spin.ground = 0.5;
+  CHECK(hd_spot(spin, 0, 0)[2] < -0.99F);
+  CHECK(hd_clouds_at(spin, 0, 0) == 0);
+
+  // No clouds on a husk; on the others some of the sky is clear.
+  CHECK(hd_spin_of(3, 0, 0).clouds == 0);
+  for (int type = 1; type < 11; ++type) {
+    const HdSpin now = hd_spin_of(3, type, 1000);
+    const HdSpin later = hd_spin_of(3, type, 2000);
+    CHECK(now.ground >= 0);
+    CHECK(now.ground < 1);
+    CHECK(now.ground != later.ground);
+    int clear = 0;
+    int thick = 0;
+    for (int i = 0; i < 900; ++i) {
+      const float c = hd_clouds_at(now, static_cast<float>(i % 30) / 30.0F, static_cast<float>(i / 30) / 15.0F - 0.97F);
+      clear += c < 0.05F ? 1 : 0;
+      thick += c > 0.25F ? 1 : 0;
+    }
+    CHECK(clear > 300);
+    CHECK(thick > 30);
+  }
+
+  // A ball with a dark left and a bright right half: its light is evened out,
+  // and it stays within its circle and the clip.
+  HdFrame f;
+  f.width = 96;
+  f.height = 96;
+  f.pixels.resize(96U * 96U);
+  f.alpha.resize(96U * 96U);
+  for (int y = 0; y < 96; ++y) {
+    for (int x = 0; x < 96; ++x) {
+      const float dx = (static_cast<float>(x) - 47.5F) / 47;
+      const float dy = (static_cast<float>(y) - 47.5F) / 47;
+      const auto at = static_cast<std::size_t>(y * 96 + x);
+      f.alpha[at] = dx * dx + dy * dy < 1 ? 255 : 0;
+      f.pixels[at] = 0x07000000U | (static_cast<std::uint32_t>(70 + 45 * dx) * 0x010101U);
+    }
+  }
+  const std::vector<HdGlobe>& globe = hd_globe_of(f);
+  REQUIRE(globe.size() > 1);
+  CHECK(globe[1].width == globe[0].width / 2);
+  const auto value = [&](int x, int y) { return static_cast<int>(globe[0].pixels[static_cast<std::size_t>(y * globe[0].width + x)] & 255U); };
+  for (const int y : {globe[0].height / 4, globe[0].height / 2, globe[0].height * 3 / 4}) {
+    for (int x = 0; x < globe[0].width; ++x) {
+      CHECK(std::abs(value(x, y) - value((x + 1) % globe[0].width, y)) < 12);
+      CHECK(std::abs(value(x, y) - 56) < 16);
+    }
+  }
+  HdCanvas hd(64, 48);
+  const HdLight light{.cx = 100, .cy = 90, .radius = 50, .to_sun = {0, 0, -1}, .spin = &spin};
+  hd_globe_draw(hd, 0, 0, 120, 192, f, light);
+  bool right = true;
+  for (int y = 0; y < hd.height(); ++y) {
+    for (int x = 0; x < hd.width(); ++x) {
+      const float far = std::hypot(static_cast<float>(x) + 0.5F - 100, static_cast<float>(y) + 0.5F - 90);
+      const bool drawn = (hd.row(y)[x] & 0xffffffU) != 0;
+      right = right && (drawn ? far < 51 && x < 120 : far > 49 || x >= 120);
+    }
+  }
+  CHECK(right);
+}
+
+TEST_CASE("hd: a trail and a text's shade are in the twin only, within the pane", "[hd]") {
+  Image8 plain(64, 48);
+  Image8 screen(64, 48);
+  screen.enable_hd();
+  screen.hd_canvas()->set_palette(ramp());
+  const Pane pane{4, 4, 59, 43};
+  vfx_pane_wipe(screen, Pane{0, 0, 63, 47}, 0);
+  HdCanvas& hd = *screen.hd_canvas();
+  const auto sum = [&](bool inside) {
+    std::uint64_t n = 0;
+    for (int y = 0; y < hd.height(); ++y) {
+      for (int x = 0; x < hd.width(); ++x) {
+        const bool in = x >= pane.x0 * kHdScale && y >= pane.y0 * kHdScale && x < (pane.x1 + 1) * kHdScale && y < (pane.y1 + 1) * kHdScale;
+        n += in == inside ? ((hd.row(y)[x] >> 8) & 255U) : 0;
+      }
+    }
+    return n;
+  };
+  const std::uint64_t dark = sum(true);
+  const std::uint64_t around = sum(false);
+  vfx_trail(screen, pane, {.x = 5, .y = 5, .half = 2}, {.x = 50, .y = 30, .half = 6}, 9);
+  CHECK(sum(true) == dark);  // burnt out
+  vfx_trail(screen, pane, {.x = -20, .y = -10, .half = 2, .power = 0.1F}, {.x = 50, .y = 30, .half = 6, .power = 1}, 9);
+  const std::uint64_t lit = sum(true);
+  CHECK(lit > dark + 1000);
+  const auto green = [&](int x, int y) { return (hd.row((pane.y0 + y) * kHdScale + 2)[(pane.x0 + x) * kHdScale + 2] >> 8) & 255U; };
+  CHECK(green(50, 30) > green(5, 4));
+  CHECK(green(10, 35) == green(5, 38));
+  vfx_dim(screen, pane, 45, 28, 80, 33, 3, 0.5F);
+  CHECK(sum(true) < lit);
+  CHECK(sum(false) == around);
+  CHECK(std::ranges::equal(plain.pixels(), screen.pixels()));
 }
 
 TEST_CASE("hd: films with a picture outside the screen are refused", "[hd]") {

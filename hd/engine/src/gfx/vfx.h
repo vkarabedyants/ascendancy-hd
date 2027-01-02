@@ -35,6 +35,11 @@ void vfx_pane_wipe(Image8& window, const Pane& pane, std::uint8_t color);
 // clipped to the pane first (Cohen-Sutherland, the original's roundings).
 void vfx_line_draw(Image8& window, const Pane& pane, int x0, int y0, int x1, int y1, std::uint8_t color);
 
+// The same, but the HD twin shows it as `far` (`gfx/hd_draw.h`).
+struct HdFarLine;
+void vfx_far_line_draw(Image8& window, const Pane& pane, int x0, int y0, int x1, int y1, std::uint8_t color,
+                       const HdFarLine& far);
+
 // `vfx_pixel_write` (0x57260): sets the pixel (x, y) of `pane` when inside.
 void vfx_pixel_write(Image8& window, const Pane& pane, int x, int y, std::uint8_t color);
 

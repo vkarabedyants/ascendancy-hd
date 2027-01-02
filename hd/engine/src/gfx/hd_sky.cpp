@@ -9,6 +9,8 @@
 #include "assets/hd_store.h"
 #include "core/hd_canvas.h"
 #include "core/parallel.h"
+#include "gfx/hd_light.h"
+#include "gfx/hd_noise.h"
 
 namespace oa {
 
@@ -22,11 +24,8 @@ constexpr int kRows = 16;
 
 using Colour = std::array<float, 3>;
 
-struct Vec {
-  float x;
-  float y;
-  float z;
-};
+using noise::clouds;
+using noise::Vec;
 
 Vec unit(Vec v) {
   const float n = 1.0F / std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
@@ -60,40 +59,6 @@ std::uint32_t bright_index(const HdColors& colors) {
     }
   }
   return best << 24;
-}
-
-// A number in 0..1 of a lattice point.
-float lattice(int x, int y, int z, std::uint32_t seed) {
-  std::uint32_t h = seed ^ (static_cast<std::uint32_t>(x) * 0x8da6b343U) ^ (static_cast<std::uint32_t>(y) * 0xd8163841U) ^
-                    (static_cast<std::uint32_t>(z) * 0xcb1ab31fU);
-  h = (h ^ (h >> 13)) * 0x5bd1e995U;
-  return static_cast<float>((h ^ (h >> 15)) & 0xffffU) / 65535.0F;
-}
-
-float noise(Vec p, std::uint32_t seed) {
-  const int x = static_cast<int>(std::floor(p.x));
-  const int y = static_cast<int>(std::floor(p.y));
-  const int z = static_cast<int>(std::floor(p.z));
-  const auto ease = [](float t) { return t * t * (3.0F - 2.0F * t); };
-  const float u = ease(p.x - static_cast<float>(x));
-  const float v = ease(p.y - static_cast<float>(y));
-  const float w = ease(p.z - static_cast<float>(z));
-  const auto line = [&](int j, int k) {
-    return std::lerp(lattice(x, y + j, z + k, seed), lattice(x + 1, y + j, z + k, seed), u);
-  };
-  return std::lerp(std::lerp(line(0, 0), line(1, 0), v), std::lerp(line(0, 1), line(1, 1), v), w);
-}
-
-// Noise of several sizes, about 0..1 with the middle at 0.5.
-float clouds(Vec p, std::uint32_t seed, std::uint32_t sizes = 5) {
-  float sum = 0;
-  float part = 0.5F;
-  for (std::uint32_t k = 0; k < sizes; ++k) {
-    sum += part * noise(p, seed + k * 101U);
-    part *= 0.55F;
-    p = {p.x * 2.1F + 7.3F, p.y * 2.1F + 1.9F, p.z * 2.1F + 4.1F};
-  }
-  return sum;
 }
 
 // An even but irregular offset for the last bit, or the dim slopes show as
@@ -197,11 +162,13 @@ void paint(Picture& out, const Sky& sky, int left, int top) {
   const float mx = static_cast<float>((left + view.cx) * K - out.box.x0) + (K - 1) / 2.0F;
   const float my = static_cast<float>((top + view.cy) * K - out.box.y0) + (K - 1) / 2.0F;
   const float focal = view.focal * K;
+  const float clear = static_cast<float>(view.clear_rows * K);
   {
     const int nx = (w + kCell - 1) / kCell + 1;
     const int ny = (h + kCell - 1) / kCell + 1;
     std::vector<Colour> cells(static_cast<std::size_t>(nx) * static_cast<std::size_t>(ny));
     parallel_for(ny, [&](int j) {
+      const float gas = view.gas * (clear > 0 ? std::clamp((static_cast<float>(h - j * kCell) - clear) / (2 * clear), 0.0F, 1.0F) : 1.0F);
       for (int i = 0; i < nx; ++i) {
         const Vec v = unit({(static_cast<float>(i * kCell) - mx) / focal, (static_cast<float>(j * kCell) - my) / focal, 1});
         // Back from the camera's axes to the galaxy's.
@@ -217,13 +184,14 @@ void paint(Picture& out, const Sky& sky, int left, int top) {
         band *= std::clamp((dust - 0.22F) * 2.2F, 0.0F, 1.6F);
         // Dark lanes along its middle.
         band *= 1.0F - 0.75F * std::exp(-high * high / 0.004F) * std::clamp((lanes - 0.42F) * 5.0F, 0.0F, 1.0F);
-        const float veil = std::clamp((wave - 0.50F) * 3.0F, 0.0F, 1.0F) * dust;  // gas far from the band
+        // Gas far from the band; more of it where it is all there is.
+        const float veil = std::clamp((wave - (view.stars ? 0.50F : 0.27F)) * 3.0F, 0.0F, 1.0F) * dust;
         const float warm = middle * middle;
         const float tint = std::clamp(lanes * 2.5F - 0.75F, 0.0F, 1.0F);  // from blue to purple
         cells[static_cast<std::size_t>(j * nx + i)] = {
-            (band * std::lerp(20.0F, 54.0F, warm) + veil * std::lerp(4.0F, 16.0F, tint)),
-            (band * std::lerp(29.0F, 35.0F, warm) + veil * std::lerp(9.0F, 4.0F, tint)),
-            (band * std::lerp(60.0F, 38.0F, warm) + veil * std::lerp(24.0F, 19.0F, tint))};
+            gas * (band * std::lerp(20.0F, 54.0F, warm) + veil * std::lerp(4.0F, 16.0F, tint)),
+            gas * (band * std::lerp(29.0F, 35.0F, warm) + veil * std::lerp(9.0F, 4.0F, tint)),
+            gas * (band * std::lerp(60.0F, 38.0F, warm) + veil * std::lerp(24.0F, 19.0F, tint))};
       }
     });
     parallel_for((h + kRows - 1) / kRows, [&](int part) {
@@ -253,6 +221,9 @@ void paint(Picture& out, const Sky& sky, int left, int top) {
         }
       }
     });
+  }
+  if (!view.stars) {
+    return;
   }
   for (const FarStar& s : sky.stars) {
     const float z = m[6] * s.at.x + m[7] * s.at.y + m[8] * s.at.z;
@@ -312,24 +283,14 @@ void vfx_sky(Image8& window, const Pane& pane, const SkyView& view) {
   hd->touch(box.x0 / K, box.y0 / K, (box.x1 - 1) / K, (box.y1 - 1) / K);
 }
 
-void vfx_shine(Image8& window, const Pane& pane, const Shape& shape, int x, int y, float radius) {
+void vfx_shine(Image8& window, const Pane& pane, const Shape& shape, int x, int y, float radius, float power) {
   HdCanvas* hd = window.hd();
   if (hd == nullptr || !shape.hd || shape.empty() || !(radius > 0)) {
     return;
   }
-  // The sun's colour: the mean of its picture, as bright as it can be.
-  const std::shared_ptr<HdFrame> f = shape.hd->frame(shape, hd->colors());
-  const HdFrame& small = f->mip(5);
-  Colour c{};
-  for (std::size_t i = 0; i < small.pixels.size(); ++i) {
-    const float a = small.alpha.empty() ? 1.0F : static_cast<float>(small.alpha[i]) / 255.0F;
-    for (std::size_t k = 0; k < 3; ++k) {
-      c[k] += a * static_cast<float>((small.pixels[i] >> (16 - 8 * k)) & 255U);
-    }
-  }
-  const float most = std::max({c[0], c[1], c[2], 1.0F});
+  Colour c = vfx_colour_of(window, shape);
   for (float& v : c) {
-    v *= 255.0F / most;
+    v *= 255.0F * power;
   }
   const Box box = twin_box(window, pane);
   const float mx = static_cast<float>((pane.x0 + x) * K) + (K - 1) / 2.0F;

@@ -1,5 +1,6 @@
 #include "screens/ship_des_wnd.h"
 
+#include <algorithm>
 #include <array>
 #include <memory>
 #include <stdexcept>
@@ -13,6 +14,8 @@
 #include "game/ship_design.h"
 #include "game/tables.h"
 #include "gfx/gsystem.h"
+#include "screens/res_hints.h"
+#include "ui/tr.h"
 
 namespace oa {
 
@@ -50,6 +53,15 @@ constexpr int kListLineHeight = 0x40;
 // clipped after the value.
 constexpr int kBarIcons = 15;
 constexpr int kBarStep = 14;
+
+// The hints (the remake's): the delay in ticks of the 100 Hz clock, longer on
+// a slot, where the pointer is to fit components; the width beside the list
+// (the grid's right part).
+constexpr int kTickHint = 0x7f01;
+constexpr std::uint32_t kHintDwell = 20;
+constexpr std::uint32_t kHintSlotDwell = 45;
+constexpr int kHintNarrow = kGridRight.x1 - kGridRight.x0 - 8;
+constexpr int kHintFromSlot = 40;
 
 int race_text_color(int color) { return color * 4 + 0x13; }
 
@@ -147,11 +159,18 @@ bool ShipDesWnd::handle_event(int type, int a, int b) {
       active_ = true;
       draw(kDrawNormal);
       broadcast_to_children(kEventActivate, a, b);
+      hint_.reset();
+      candidate_.reset();
+      if (research_hints()) {
+        wm_.set_timer(id_, kTickHint, 0, 0, 0);
+      }
       return false;
     case kEventDeactivate:
       shown_ = false;
       active_ = false;
       hovered_ = -1;
+      hint_.reset();
+      wm_.kill_timer(id_, kTickHint);
       if (ship_ != &template_ && ship_ != nullptr) {
         template_ = *ship_;
       }
@@ -243,6 +262,11 @@ bool ShipDesWnd::handle_event(int type, int a, int b) {
       }
       return false;
     }
+    case kTickHint:
+      if (active_ && shown_ && ship_ != nullptr && list_ != nullptr) {
+        update_hint();
+      }
+      return false;
     case kEventListHelp:
       // The list's help message (a row clicked in help mode): the
       // component's `gizhelp.txt` topic.
@@ -291,6 +315,70 @@ void ShipDesWnd::draw(int /*mode*/) {
     redraw_info_ = false;
   }
   draw_children();
+  draw_hint(*s);
+}
+
+std::optional<ShipDesWnd::Hint> ShipDesWnd::hint_at(int x, int y) const {
+  if (const int row = list_->row_at(x, y); row >= 0) {
+    return Hint{Hint::Place::kList, row, list_->item(row).data};
+  }
+  const auto inside = [x, y](const Pane& p) { return p.x0 <= x && x <= p.x1 && p.y0 <= y && y <= p.y1; };
+  if (selected_ != -1 && inside(kSelectedPane)) {
+    return Hint{Hint::Place::kSelected, 0, selected_};
+  }
+  if (const int slot = game::ship_design_slot_at(x, y, ship_->hull_size); slot >= 0) {
+    if (const int gizmo = ship_->slots.at(static_cast<std::size_t>(slot)).gizmo; gizmo != -1) {
+      return Hint{Hint::Place::kSlot, slot, gizmo};
+    }
+  }
+  return std::nullopt;
+}
+
+void ShipDesWnd::update_hint() {
+  const int x = wm_.input().x;
+  const int y = wm_.input().y;
+  const std::uint32_t now = wm_.services().ticks();
+  const std::optional<Hint> over = hint_at(x, y);
+  if (over != candidate_) {
+    candidate_ = over;
+    candidate_since_ = now;
+  }
+  std::optional<Hint> next = hint_ == over ? hint_ : std::nullopt;
+  if (over && !next && now - candidate_since_ >= (over->place == Hint::Place::kSlot ? kHintSlotDwell : kHintDwell)) {
+    next = over;
+  }
+  if (next == hint_) {
+    return;
+  }
+  redraw_dock_ = true;  // the box may lie on it
+  hint_ = next;
+  hint_x_ = x;
+  hint_y_ = y;
+  draw(kDrawNormal);
+}
+
+void ShipDesWnd::draw_hint(const game::Session& session) {
+  if (!hint_) {
+    return;
+  }
+  const Hint& h = *hint_;
+  const auto gizmo = static_cast<std::size_t>(h.gizmo);
+  std::string text =
+      fruit_hint(*session.tables, Fruit{Fruit::Kind::kGizmo, gizmo, session.tables->gizmos.at(gizmo).name}, true);
+  // A slot pointed at shows the selected component: the hint is about the
+  // one that is in it.
+  if (h.place == Hint::Place::kSlot && !read_only_) {
+    text = std::string(kHintMinor) + std::string(tr_phrase("@fitted")) + '\n' + text;
+  }
+  // Beside the list, over the grid; for the others over the dock, so that
+  // the slots stay in sight.
+  const bool list = h.place == Hint::Place::kList;
+  const HintBox box(wm_.small_font(), {std::move(text)}, list ? kHintNarrow : HintBox::kWidth);
+  const Pane& room = list ? kGridRight : kDockPane;
+  const auto fit = [](int at, int size, int low, int high) { return std::clamp(at, low + 2, std::max(low + 2, high - size - 2)); };
+  const int x = list ? room.x1 : hint_x_ - box.width() / 2;
+  const int y = list || hint_x_ > room.x1 ? hint_y_ - box.height() / 2 : hint_y_ - kHintFromSlot - box.height();
+  hint_box_ = box.draw(wm_.screen(), fit(x, box.width(), room.x0, room.x1), fit(y, box.height(), room.y0, room.y1));
 }
 
 void ShipDesWnd::draw_grid(const game::Ship& ship) {

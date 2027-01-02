@@ -8,6 +8,7 @@
 #include "game/cosmos.h"
 #include "game/planet.h"
 #include "game/ship.h"
+#include "gfx/hd_globe.h"
 #include "gfx/vfx_poly.h"
 #include "screens/bat_mode_wnd.h"
 
@@ -452,7 +453,7 @@ void BatControlWnd::draw_object_item(const Pane& row, int object, bool planet, b
     const game::Planet& p = c.planets[static_cast<std::size_t>(object)];
     const Shape& shape = wm_.shared_shapes(kPlanetShapes).at(static_cast<std::size_t>(p.size + p.type * 5));
     const PolyPoint at = center_shape(row, shape);
-    vfx_shape_draw(screen, row, shape, at.x, at.y);
+    vfx_planet_draw(screen, row, shape, at.x, at.y, object, p.type, wm_.services().ticks());
     int color = kTextColor;
     if (p.owner != game::kNoOwner) {
       const game::Race& owner = c.races[p.owner];
@@ -460,7 +461,9 @@ void BatControlWnd::draw_object_item(const Pane& row, int object, bool planet, b
       color = color_base(c, p.owner);
     }
     font.pane() = row;
-    font.draw_wrapped(screen, 0x12, 7, game::name_view(p.name), 0, color, 0xff, 0);
+    const std::string_view name = game::name_view(p.name);
+    vfx_dim(screen, row, 0x12, 8, 0x12 + font.string_width(name) - 1, 15, 7, 0.62F);
+    font.draw_wrapped(screen, 0x12, 7, name, 0, color, 0xff, 0);
     return;
   }
   const game::Ship& ship = c.ships[static_cast<std::size_t>(object)];
@@ -660,6 +663,22 @@ void BatControlWnd::draw(int mode) {
   small.pane() = kTitlePane;
   small.draw_wrapped(screen, kTitleTextX, 0x12, wm_.static_string(kStringStarTypes + star.type), 0, kTextColor, 0xff,
                      kTitleWidth);
+}
+
+void BatControlWnd::live() {
+  ListBox* rows = list();
+  if (wm_.screen().hd() == nullptr || rows == nullptr) {
+    return;
+  }
+  if (list_mode_ == kListMine || list_mode_ == kListOthers) {
+    rows->draw_rows([](const ListBox::Item& item) { return (item.data & kDataPlanet) != 0; });
+  } else if (list_mode_ == kListOrbital && selection_.kind == kObjectPlanet && shapes_ != nullptr) {
+    Image8& screen = wm_.screen();
+    const Pane rect = object_pane(*rows);
+    vfx_pane_wipe(screen, rect, 0);
+    draw_object_item(rect, selection_.object, true, false);
+    vfx_shape_draw(screen, rect, shapes_->at(kFramePlanet), kPanelPane.x0 - rect.x0, kPanelPane.y0 - rect.y0);
+  }
 }
 
 void BatControlWnd::list_help(int row) {

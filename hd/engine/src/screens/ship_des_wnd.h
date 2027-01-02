@@ -8,6 +8,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 
 #include "game/state.h"
 #include "ui/gwindow.h"
@@ -76,6 +77,20 @@ class ShipDesWnd final : public GWindow {
   // when the screen does not refit a ship.
   std::int32_t refit_cost(const game::Session& session) const;
 
+  // The remake's hints (with a translation that has them, `res_hints.h`):
+  // what the component under the pointer is, in the list, in a slot or as
+  // the selected one.
+  struct Hint {
+    enum class Place : std::uint8_t { kList, kSlot, kSelected };
+    Place place = Place::kList;
+    int index = 0;  // the list's row, the slot
+    int gizmo = 0;
+    bool operator==(const Hint&) const = default;
+  };
+  const std::optional<Hint>& hint() const { return hint_; }
+  // Where the last one was drawn.
+  const Pane& hint_box() const { return hint_box_; }
+
  private:
   game::Session* session() const;
   // `ShipDesWnd_select_category` (0x49a54) / `_fill_gizmo_list` (0x49124).
@@ -87,6 +102,9 @@ class ShipDesWnd final : public GWindow {
   void draw_info(const game::Session& session, const game::Ship& ship);
   // `ShipDesWnd_draw_gizmo_item` (0x48b34).
   void draw_gizmo_row(const Pane& row, int gizmo, bool hilite);
+  std::optional<Hint> hint_at(int x, int y) const;
+  void update_hint();
+  void draw_hint(const game::Session& session);
 
   game::Ship* ship_ = nullptr;  // +0xab
   std::int8_t selected_ = -1;   // +0xbb
@@ -100,6 +118,14 @@ class ShipDesWnd final : public GWindow {
   bool read_only_ = false;      // +0x233
   int hovered_ = -1;            // 0x8695c
   game::Ship template_;         // 0xf84bc, the last ship shown
+  // The hint shown, the one the pointer rests on and since when, and where
+  // the pointer was.
+  std::optional<Hint> hint_;
+  std::optional<Hint> candidate_;
+  std::uint32_t candidate_since_ = 0;
+  int hint_x_ = 0;
+  int hint_y_ = 0;
+  Pane hint_box_;
 };
 
 // Adds `ShipDesWnd` (TYPE 8) to `factory`.

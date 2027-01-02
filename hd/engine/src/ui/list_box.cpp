@@ -168,6 +168,18 @@ void ListBox::draw(int /*mode*/) {
   }
 }
 
+void ListBox::draw_rows(const std::function<bool(const Item&)>& which) {
+  for (int y = pane_.y0 + 1; const std::optional<RowSpan> span = row_span(y);) {
+    const Item& item = items_[static_cast<std::size_t>(span->index)];
+    if (which(item)) {
+      const Pane row{pane_.x0 + 1, span->y0, pane_.x1 - 1 - (scroll_bar_ ? bar_width_ : 0), span->y1};
+      vfx_pane_wipe(wm_.screen(), row, back_color_);
+      draw_item_(row, item, span->index == hover_);
+    }
+    y = span->y1 + 1;
+  }
+}
+
 std::optional<ListBox::RowSpan> ListBox::row_span(int y) const {
   int y0 = pane_.y0 + 1;
   bool last = false;
