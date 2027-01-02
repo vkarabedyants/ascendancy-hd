@@ -1,5 +1,6 @@
 #include "game/planet.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <optional>
@@ -550,6 +551,33 @@ void planet_wide_project_square(Session& session, const Planet& planet) {
 
 }  // namespace
 
+namespace {
+
+// Alien Hospitality on `planet`: every tenth day the races its owner has met
+// think better of the owner, by 1 + a tenth of the planet's industry, up to
+// the ceiling of `race_update_attitude_drift`. The original has this among
+// the projects that end, where a continuous one never gets, and credits the
+// player whoever owns the planet.
+void improve_relations(Session& session, const Planet& planet) {
+  constexpr std::int32_t kBest = 950;
+  Cosmos& cosmos = session.game->cosmos;
+  if (planet.project_item != kItemAlienHospitality || cosmos.day % 10 != 0) {
+    return;
+  }
+  for (std::size_t r = 0; r < static_cast<std::size_t>(cosmos.race_count); ++r) {
+    Race& race = cosmos.races[r];
+    if (r == planet.owner || race.extinct == -1 || race.relation.at(planet.owner) == kNotMet) {
+      continue;
+    }
+    std::int16_t& attitude = race.attitude[planet.owner];
+    if (attitude < kBest) {
+      attitude = static_cast<std::int16_t>(std::min(attitude + planet.industry / 10 + 1, kBest));
+    }
+  }
+}
+
+}  // namespace
+
 void planet_daily_update(Session& session, Planet& planet) {
   const GameTables& tables = *session.tables;
   Cosmos& cosmos = session.game->cosmos;
@@ -563,6 +591,9 @@ void planet_daily_update(Session& session, Planet& planet) {
     }
     const PlanetIndex index = planet_index(cosmos, planet);
     bool completed = false;
+    if (session.fixes) {
+      improve_relations(session, planet);
+    }
     if (planet.project_item != kNoItem && (item_of(tables, planet.project_item).flags & kItemContinuous) == 0) {
       // Hostile: +1 production for a weak AI planet (not in the Antagonizer,
       // ANTAG 0x352e0).
@@ -574,7 +605,8 @@ void planet_daily_update(Session& session, Planet& planet) {
       const std::uint16_t cost =
           wrap_u16(planet_project_cost(session, planet, planet.project_square, planet.project_item));
       if (planet.progress < cost) {
-        // Alien Hospitality: dead code, the item is continuous (original bug).
+        // Alien Hospitality: dead code, the item is continuous (original bug,
+        // put right by `improve_relations`).
         if (planet.project_item == kItemAlienHospitality && cosmos.day % 10 == 0) {
           for (std::int32_t r = 0; r < cosmos.race_count; ++r) {
             std::int16_t& attitude = cosmos.races[static_cast<std::size_t>(r)].attitude[session.player_race];

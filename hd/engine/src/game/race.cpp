@@ -72,6 +72,16 @@ std::int32_t race_ship_count(const Cosmos& cosmos, const Race& race) {
   return count;
 }
 
+std::int32_t race_fleet_size(const Cosmos& cosmos, const Race& race) {
+  std::int32_t size = 0;
+  for (const Ship& ship : cosmos.ships) {
+    if (ship.owner == race.index) {
+      size += ship.hull_size + 1;
+    }
+  }
+  return size;
+}
+
 std::int32_t race_count_planets(const Cosmos& cosmos, const Race& race) {
   std::int32_t count = 0;
   for (std::int16_t i = 0; i < cosmos.planet_count; ++i) {
@@ -334,9 +344,10 @@ bool race_use_special_ability(Session& session, Race& race, bool use) {
     }
     case kUngooma:
       // Every ship on a lane goes back to the star it left. Original bug: the
-      // loop stops at slot `ship_count` (the number of used slots).
-      for (std::int16_t i = 0; i < cosmos.ship_count; ++i) {
-        Ship& ship = cosmos.ships[static_cast<std::size_t>(i)];
+      // loop stops at slot `ship_count` (the number of used slots), so with
+      // free slots among them it misses the last ships.
+      for (std::size_t i = 0; i < (session.fixes ? kMaxShips : static_cast<std::size_t>(cosmos.ship_count)); ++i) {
+        Ship& ship = cosmos.ships[i];
         if (ship.owner != -1 && ship.location_kind == ShipLocation::kLane) {
           const Lane& lane = cosmos.lanes.at(static_cast<std::size_t>(ship.location));
           const StarIndex star = ship.position[1] == 0.0f ? lane.star_b : lane.star_a;

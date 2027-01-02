@@ -432,6 +432,7 @@ void run(const GameOptions& options, const GameFiles& files) {
   };
   game.core()->autoplay = options.autoplay || flag_file("flash.pop");
   game.core()->developer = options.developer || flag_file("nougat.lf");
+  game.core()->fixes = options.fixes;
   game.start(static_cast<std::uint32_t>(std::time(nullptr)), cosmos_txt ? &*cosmos_txt : nullptr);
   std::unique_ptr<WinMgr> wm_holder;
   WindowFactory factory = WindowFactory::standard();

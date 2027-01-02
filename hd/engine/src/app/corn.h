@@ -43,6 +43,8 @@ struct GameOptions {
   // `user_dir` or not.
   bool autoplay = false;
   bool developer = false;
+  // `game::Session::fixes`.
+  bool fixes = false;
 };
 
 // Runs the game from `install` until the player quits; returns the exit

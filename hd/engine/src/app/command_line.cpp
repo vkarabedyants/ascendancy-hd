@@ -207,6 +207,10 @@ CommandLine parse_command_line(std::span<const std::string_view> args) {
       o.nougat = true;
       continue;
     }
+    if (a == "--fixes") {
+      o.fixes = true;
+      continue;
+    }
     if (i + 1 >= args.size()) {
       throw usage_error();
     }

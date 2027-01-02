@@ -73,7 +73,7 @@ $root = (Resolve-Path "$PSScriptRoot\..\..\AscendancyHD").Path
 New-Item -ItemType Directory -Force "$Out\saves" | Out-Null
 $Out = (Resolve-Path $Out).Path
 Copy-Item "$root\saves\*" "$Out\saves" -Force
-$a = "--data data\$Data --hd hd --save-dir `"$Out\saves`" --variant $Variant $($Full ? '--fullscreen' : '--window')"
+$a = "--data data\$Data --hd hd --save-dir `"$Out\saves`" --fixes --variant $Variant $($Full ? '--fullscreen' : '--window')"
 if ($Keys) { $a += " --keys $Keys" }
 if ($Data -eq 'ua') { $a += ' --strings lang\uk.txt' }
 $t0 = Get-Date

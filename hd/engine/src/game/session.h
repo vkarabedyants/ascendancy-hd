@@ -60,6 +60,13 @@ struct Session {
   // player's ships and some events are not posted; 17: other events are not
   // posted). The day normally ends from the star map (12).
   std::int16_t screen = 12;
+  // Three mistakes of the original's authors put right (`--fixes`; off, the
+  // rules are the original's): Alien Hospitality improves relations
+  // (`planet_daily_update`), Ungooma's ability turns back every ship on a
+  // lane (`race_use_special_ability`), and the races are ranked by the size
+  // of their fleets, not the number of ships (`cosmos_rank_races`). Not in
+  // the saves.
+  bool fixes = false;
   // A stack slot the original reads uninitialised: the argument local of
   // `Race_diplomacy_turn` (0x3fb00, esp+4), which only the third-party
   // actions write. It holds what the calls before left at that address: the

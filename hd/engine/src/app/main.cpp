@@ -207,7 +207,8 @@ int main(int argc, char** argv) {
                          .seed = options.seed,
                          .trace = {},
                          .autoplay = options.pop,
-                         .developer = options.nougat};
+                         .developer = options.nougat,
+                         .fixes = options.fixes};
     if (options.trace) {
       game.trace = *options.trace;
     }

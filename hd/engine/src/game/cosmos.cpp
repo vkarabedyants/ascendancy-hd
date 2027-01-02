@@ -469,8 +469,9 @@ void cosmos_rank_races(Session& session) {
   for (std::int16_t r = 0; r < cosmos.race_count; ++r) {
     RaceRank& rank = cosmos.ranks[static_cast<std::size_t>(r)];
     const Race& race = cosmos.races[static_cast<std::size_t>(r)];
-    // Original bug kept: the fleet-size sum is overwritten by the count.
-    rank.fleet = static_cast<std::int16_t>(race_ship_count(cosmos, race));
+    // Original bug: the fleet-size sum is overwritten by the count.
+    rank.fleet =
+        static_cast<std::int16_t>(session.fixes ? race_fleet_size(cosmos, race) : race_ship_count(cosmos, race));
     rank.colonies = static_cast<std::int16_t>(race_count_planets(cosmos, race));
   }
   for (std::int16_t r = 0; r < cosmos.race_count; ++r) {

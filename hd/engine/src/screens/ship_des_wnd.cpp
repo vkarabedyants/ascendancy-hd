@@ -60,7 +60,7 @@ constexpr int kBarStep = 14;
 constexpr int kTickHint = 0x7f01;
 constexpr std::uint32_t kHintDwell = 20;
 constexpr std::uint32_t kHintSlotDwell = 45;
-constexpr int kHintNarrow = kGridRight.x1 - kGridRight.x0 - 8;
+constexpr int kHintNarrow = kGridRight.x1 - kGridRight.x0 - 12;
 constexpr int kHintFromSlot = 40;
 
 int race_text_color(int color) { return color * 4 + 0x13; }

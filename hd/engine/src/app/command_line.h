@@ -38,6 +38,8 @@
 // `--seed` starts as with a `cosmos.txt` of 50 stars, 7 races and that seed
 // (the original's developer file, read from the user folder otherwise): the
 // galaxies of the oracle's runs (`docs/12-oracle.md`).
+// `--fixes` puts three mistakes of the original's rules right
+// (`game::Session::fixes`), in loaded games too.
 // `--trace` replays a window-event trace (`tools/winevent.py`, the
 // original's third argument) from the first pass of the opening menu: the
 // traces of the oracle's runs.
@@ -67,7 +69,7 @@ namespace oa {
 inline constexpr std::string_view kUsageOptions =
     "[--data <install dir> | --setup] [--hd <pack dir>] [--strings <file>] [--save-dir <dir>] [--sharp | --smooth] [--fullscreen | --window] "
     "[--variant standard|antagonizer|antagonizer-plus] [--keys <k1,k2,...>] [--screenshot <file.bmp> [--frames N]] "
-    "[--seed N] [--trace <file.bin>]";
+    "[--fixes] [--seed N] [--trace <file.bin>]";
 
 struct CommandLine {
   std::optional<std::string> data_dir;
@@ -85,6 +87,8 @@ struct CommandLine {
   // The HD art pack, and the translations of the engine's own texts.
   std::optional<std::string> hd;
   std::optional<std::string> strings;
+  // The original authors' mistakes put right (`game::Session::fixes`).
+  bool fixes = false;
   bool pop = false;
   bool nougat = false;
 };

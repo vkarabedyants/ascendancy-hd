@@ -64,6 +64,13 @@ TEST_CASE("command line: the oracle's seed and a save folder for headless runs",
   CHECK_THROWS(parse({"--seed", "x"}));
 }
 
+TEST_CASE("command line: the original's rules unless --fixes is given", "[app]") {
+  CHECK_FALSE(parse({}).fixes);
+  const CommandLine o = parse({"--fixes", "--variant", "antagonizer-plus"});
+  CHECK(o.fixes);
+  CHECK(o.variant == game::Variant::kAntagonizerPlus);
+}
+
 TEST_CASE("command line: the hidden developer flags, left out of the usage line", "[app]") {
   const CommandLine none = parse({});
   CHECK_FALSE(none.pop);
